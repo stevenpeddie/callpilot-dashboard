@@ -43,7 +43,8 @@ const { JigsawSetup } = load('components/jigsaw/jigsaw-setup.tsx');
 const destinations = {
   'AI Calls': '/dashboard/ai-call-flow-options',
   'AI Agents': '/dashboard/ai-jigsaw/agents',
-  'AI Sales Agent': '/dashboard/ai-jigsaw/sales',
+  'Sales Lane': '/dashboard/ai-jigsaw/sales-lane',
+  'Tender Lane': '/dashboard/ai-jigsaw/tender-lane',
   'AI Providers': '/dashboard/ai-jigsaw/ai',
   'VoIP Business Lines': '/dashboard/ai-jigsaw/voip',
   'WhatsApp & SMS': '/dashboard/ai-jigsaw/whatsapp',
@@ -54,7 +55,7 @@ const destinations = {
   'Financials': '/dashboard/ai-jigsaw/xero',
   'Automations': '/dashboard/ai-jigsaw/automations',
 };
-const keys = ['ai-calls', 'agents', 'sales', 'ai', 'voip', 'whatsapp', 'microsoft365', 'calendar', 'ats', 'timesheets', 'xero'];
+const keys = ['ai-calls', 'agents', 'ai', 'voip', 'whatsapp', 'microsoft365', 'calendar', 'ats', 'timesheets', 'xero'];
 const overview = layers => ({
   organization: { uid: 'business-a', name: 'My Actual Business' }, mode: 'observation',
   layers, metrics: { contacts: 11, messages: 19, unread_alerts: 7, pending_actions: 3 },
@@ -86,7 +87,7 @@ test('overview cards and map use business connections instead of sample or infer
   assert.match(html, /aria-label="VoIP Business Lines: Not Connected"/);
   assert.match(html, /aria-label="CRM \/ ATS: Not Connected"/);
   assert.match(html, /Connected \(1\)/);
-  assert.match(html, /Not Connected \(10\)/);
+  assert.match(html, /Not Connected \(9\)/);
 });
 
 test('enabling and disabling a connection changes its status in both presentations and the legend', () => {
@@ -100,24 +101,24 @@ test('enabling and disabling a connection changes its status in both presentatio
   assert.match(disabled, /aria-label="WhatsApp &amp; SMS: Not Connected"/);
   assert.match(enabled, /Connected \(1\)/);
   assert.match(disabled, /Connected \(0\)/);
-  assert.match(disabled, /Not Connected \(11\)/);
+  assert.match(disabled, /Not Connected \(10\)/);
 });
 
 test('all connected and empty business accounts have accurate totals without counting Automations', () => {
   const connected = render(overview(keys.map(key => connection(key))));
   const empty = render(overview([]));
-  assert.match(connected, /Connected \(11\)/);
+  assert.match(connected, /Connected \(10\)/);
   assert.match(connected, /Not Connected \(0\)/);
-  assert.equal(cards(connected).filter(row => row.action === 'Manage').length, 11);
-  assert.equal(cards(empty).filter(row => row.action === 'Connect').length, 11);
+  assert.equal(cards(connected).filter(row => row.action === 'Manage').length, 10);
+  assert.equal(cards(empty).filter(row => row.action === 'Connect').length, 10);
   assert.match(empty, /aria-label="Automations: Your Workflow"/);
   assert.equal(cards(empty).find(row => row.name === 'Automations').action, 'Open');
 });
 
-test('every card and map node navigates to a real destination, including AI Sales Agent', () => {
+test('every card and map node navigates to a real destination, including Sales Lane and Tender Lane', () => {
   const html = render(overview([]));
   const renderedCards = cards(html);
-  assert.equal(renderedCards.length, 12);
+  assert.equal(renderedCards.length, 13);
   assert.deepEqual(Object.fromEntries(renderedCards.map(row => [row.name, row.href])), destinations);
   for (const [name, href] of Object.entries(destinations)) {
     const accessibleLabel = name.replaceAll('&', '&amp;');
@@ -145,4 +146,16 @@ test('setup renders ten working integration steps without asking for removed doc
   ]);
   assert.match(html, /Only an authorised administrator/);
   assert.doesNotMatch(html, /document types|candidate document mapping|JobAdder|Recruitment Direct|Sage|href="#"|ai-jigsaw-ui/);
+});
+
+test('Sales Lane and Tender Lane sit next to AI Agents, open as apps and are not counted as connections', () => {
+  const html = render(overview([]));
+  const names = cards(html).map(row => row.name);
+  assert.deepEqual(names.slice(0, 4), ['AI Calls', 'AI Agents', 'Sales Lane', 'Tender Lane']);
+  for (const name of ['Sales Lane', 'Tender Lane']) {
+    assert.equal(cards(html).find(row => row.name === name).action, 'Open');
+    assert.match(html, new RegExp(`aria-label="${name}: Open"`));
+  }
+  assert.match(html, /Not Connected \(10\)/);
+  assert.doesNotMatch(html, /AI Sales Agent/);
 });

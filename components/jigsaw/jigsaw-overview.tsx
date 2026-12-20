@@ -2,13 +2,13 @@
 
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
-import { BarChart3, Bot, CalendarDays, Clock3, Database, Mail, MessageCircle, Mic, Phone, RefreshCw, Sparkles, Zap, type LucideIcon } from 'lucide-react';
+import { BarChart3, Bot, CalendarDays, Clock3, Database, FileText, Mail, MessageCircle, Mic, Phone, RefreshCw, Sparkles, TrendingUp, Zap, type LucideIcon } from 'lucide-react';
 import type { Overview } from '@/services/jigsaw-service';
 import { JIGSAW_AUTOMATIONS, JIGSAW_HEADLINE, JIGSAW_SECTIONS } from './jigsaw-presentation';
 
 const ROOT = '/dashboard/ai-jigsaw';
 const ICONS: Record<string, LucideIcon> = {
-  'ai-calls': Mic, agents: Bot, sales: Sparkles, ai: Sparkles, voip: Phone,
+  'ai-calls': Mic, agents: Bot, sales: Sparkles, 'sales-lane': TrendingUp, 'tender-lane': FileText, ai: Sparkles, voip: Phone,
   whatsapp: MessageCircle, microsoft365: Mail, calendar: CalendarDays,
   ats: Database, timesheets: Clock3, xero: BarChart3, automations: Zap,
 };
@@ -20,27 +20,34 @@ export const OVERVIEW_LAYERS = JIGSAW_SECTIONS.map((section) => ({
   href: section.key === 'agents' ? `${ROOT}/agents` : section.href || `${ROOT}/${section.key}`,
 }));
 
+// Sales Lane and Tender Lane are apps, not connections: they are always ready to open.
+export const isLane = (key: string) => !!JIGSAW_SECTIONS.find((item) => item.key === key)?.lane;
+const LANE_COLOR = '#1677FF';
+
 export function isOverviewLayerConnected(overview: Overview, key: string): boolean {
   return overview.layers.some((layer) => layer.key === key && layer.enabled && layer.status === 'connected');
 }
 
-const MAP_POINTS = [
-  [520, 55, -34], [725, 78.4, -34], [875.1, 142.5, -34], [930, 230, 44],
-  [875.1, 317.5, 44], [725, 381.6, 44], [520, 405, 44], [315, 381.6, 44],
-  [164.9, 317.5, 44], [110, 230, 44], [164.9, 142.5, -34], [315, 78.4, -34],
-];
+// Nodes sit evenly around the hub, starting at the top; labels go above the top half and below the bottom half.
+const MAP_NODE_COUNT = JIGSAW_SECTIONS.length + 1;
+const MAP_POINTS = Array.from({ length: MAP_NODE_COUNT }, (_, index) => {
+  const angle = -Math.PI / 2 + (index * 2 * Math.PI) / MAP_NODE_COUNT;
+  const x = Math.round((520 + 410 * Math.cos(angle)) * 10) / 10, y = Math.round((230 + 175 * Math.sin(angle)) * 10) / 10;
+  return [x, y, y < 230 ? -34 : 44];
+});
 
 function ConnectionMap({ overview, onRefresh }: { overview: Overview; onRefresh?: () => void }) {
-  const connected = OVERVIEW_LAYERS.filter((item) => isOverviewLayerConnected(overview, item.key)).length;
-  const notConnected = OVERVIEW_LAYERS.length - connected;
+  const layers = OVERVIEW_LAYERS.filter((item) => !item.lane);
+  const connected = layers.filter((item) => isOverviewLayerConnected(overview, item.key)).length;
+  const notConnected = layers.length - connected;
   const nodes = [...OVERVIEW_LAYERS, { key: 'automations', name: 'Automations', href: `${ROOT}/automations` }];
   return <section className="jigsaw-overview-map" aria-label="AI Jigsaw Connection Map">
     <div className="jigsaw-map-mobile" aria-label="Your AI Jigsaw Connections">
       <div className="jigsaw-map-mobile-hub"><strong>AI Jigsaw</strong><span>CallPilot</span></div>
       {nodes.map(item => {
-        const workflow = item.key === 'automations';
-        const connected = isOverviewLayerConnected(overview, item.key);
-        const status = workflow ? 'Your Workflow' : connected ? 'Connected' : 'Not Connected';
+        const workflow = item.key === 'automations', lane = isLane(item.key);
+        const connected = lane || isOverviewLayerConnected(overview, item.key);
+        const status = workflow ? 'Your Workflow' : lane ? 'Open' : connected ? 'Connected' : 'Not Connected';
         const Icon = ICONS[item.key];
         return <Link key={item.key} href={item.href} className={`jigsaw-map-mobile-node ${workflow ? 'workflow' : connected ? 'connected' : 'disconnected'}`} aria-label={`${item.name}: ${status}`}>
           <span><Icon size={18} aria-hidden="true" /></span><span>{item.name}</span>
@@ -52,10 +59,10 @@ function ConnectionMap({ overview, onRefresh }: { overview: Overview; onRefresh?
         <title id="jigsaw-map-title">Your AI Jigsaw Connections</title>
         <desc id="jigsaw-map-description">{connected} connected, {notConnected} not connected, and Automations. Select a connection to open its page.</desc>
         {nodes.map((item, index) => {
-          const workflow = item.key === 'automations';
-          const connected = workflow || isOverviewLayerConnected(overview, item.key);
+          const workflow = item.key === 'automations', lane = isLane(item.key);
+          const connected = workflow || lane || isOverviewLayerConnected(overview, item.key);
           const [x, y] = MAP_POINTS[index];
-          const color = workflow ? '#F5A524' : connected ? '#21C08B' : '#E5484D';
+          const color = workflow ? '#F5A524' : lane ? LANE_COLOR : connected ? '#21C08B' : '#E5484D';
           return <g key={`line-${item.key}`} aria-hidden="true">
             <line x1="520" y1="230" x2={x} y2={y} stroke={color} strokeWidth="2" className={connected ? 'jigsaw-map-line' : 'jigsaw-map-broken'} />
             {connected && <line x1="520" y1="230" x2={x} y2={y} stroke={color} strokeWidth="3" className="jigsaw-map-flow" style={{ animationDelay: `${index * .15}s` }} />}
@@ -68,11 +75,11 @@ function ConnectionMap({ overview, onRefresh }: { overview: Overview; onRefresh?
           <text x="520" y="250" textAnchor="middle" fontSize="12" fontWeight="500" fill="#DCE6FF">CallPilot</text>
         </g>
         {nodes.map((item, index) => {
-          const workflow = item.key === 'automations';
-          const connected = workflow || isOverviewLayerConnected(overview, item.key);
-          const status = workflow ? 'Your Workflow' : connected ? 'Connected' : 'Not Connected';
+          const workflow = item.key === 'automations', lane = isLane(item.key);
+          const connected = workflow || lane || isOverviewLayerConnected(overview, item.key);
+          const status = workflow ? 'Your Workflow' : lane ? 'Open' : connected ? 'Connected' : 'Not Connected';
           const [x, y, labelOffset] = MAP_POINTS[index];
-          const color = workflow ? '#F5A524' : connected ? '#21C08B' : '#E5484D';
+          const color = workflow ? '#F5A524' : lane ? LANE_COLOR : connected ? '#21C08B' : '#E5484D';
           const Icon = ICONS[item.key];
           return <Link key={item.key} href={item.href} className="jigsaw-map-link" aria-label={`${item.name}: ${status}`}>
             <title>{`${item.name}: ${status}`}</title>
@@ -107,10 +114,11 @@ export function JigsawOverview({ overview, onRefresh }: { overview: Overview; on
       <h2 id="jigsaw-connected-layers">Your Connected Layers</h2>
       <div className="jigsaw-overview-grid">
         {OVERVIEW_LAYERS.map((item, index) => {
-          const connected = isOverviewLayerConnected(overview, item.key);
+          const lane = !!item.lane;
+          const connected = lane || isOverviewLayerConnected(overview, item.key);
           const Icon = ICONS[item.key];
-          const status = connected ? 'Connected' : 'Not Connected';
-          const action = connected ? 'Manage' : 'Connect';
+          const status = lane ? 'Ready' : connected ? 'Connected' : 'Not Connected';
+          const action = lane ? 'Open' : connected ? 'Manage' : 'Connect';
           return <article key={item.key} id={`layer-${item.key}`} className={`jigsaw-overview-tile ${connected ? 'connected' : 'disconnected'}`} style={{ '--tile-delay': `${index * .05}s` } as CSSProperties}>
             <div className="jigsaw-overview-tile-top">
               <span className="jigsaw-overview-icon"><Icon size={22} aria-hidden="true" /></span>
