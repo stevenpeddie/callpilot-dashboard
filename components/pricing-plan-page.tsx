@@ -136,7 +136,7 @@ export function PricingPlanPage({ featureUid }: PricingPlanPageProps) {
             <div className="min-h-screen bg-[#FFFFFF] p-8">
                 <div className="max-w-7xl mx-auto">
                     <div className="mb-12 text-center">
-                        <h1 className="text-4xl font-bold text-[#111827] mb-4">Pricing Plans</h1>
+                        <h1 className="text-4xl font-bold text-[#000000] mb-4">Pricing Plans</h1>
                         <p className="text-[#6B7280] text-lg">Select the plan that fits your needs.</p>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -163,7 +163,7 @@ export function PricingPlanPage({ featureUid }: PricingPlanPageProps) {
             <div className="max-w-7xl mx-auto">
                 {/* Header */}
                 <div className="text-center mb-16">
-                    <h1 className="text-4xl font-bold text-[#111827] mb-4 tracking-tight">Pricing Plans</h1>
+                    <h1 className="text-4xl font-bold text-[#000000] mb-4 tracking-tight">Pricing Plans</h1>
                     <p className="text-lg text-[#6B7280]">Select the best plan for your recruitment needs.</p>
                 </div>
 
@@ -206,7 +206,7 @@ export function PricingPlanPage({ featureUid }: PricingPlanPageProps) {
 
                                 {/* Plan Content */}
                                 <div className="mb-6 text-center">
-                                    <h3 className="text-2xl font-bold text-[#111827] mb-2">{formatPlanName(plan.name)}</h3>
+                                    <h3 className="text-2xl font-bold text-[#000000] mb-2">{formatPlanName(plan.name)}</h3>
                                 </div>
 
                                 {/* Divider */}
@@ -217,7 +217,7 @@ export function PricingPlanPage({ featureUid }: PricingPlanPageProps) {
                                     <div className="flex items-baseline justify-center gap-1">
                                         <span className={cn(
                                             "text-5xl font-bold transition-colors duration-300",
-                                            isSelected ? "text-[#147BFF]" : "text-[#111827] group-hover:text-[#147BFF]"
+                                            isSelected ? "text-[#147BFF]" : "text-[#000000] group-hover:text-[#147BFF]"
                                         )}>
                                             ${parseFloat(plan.price).toFixed(0)}
                                         </span>
@@ -227,7 +227,7 @@ export function PricingPlanPage({ featureUid }: PricingPlanPageProps) {
                                         <p className="text-xs text-[#6B7280] mt-2 font-medium">+ Usage fee will have extra cost</p>
                                     )}
                                     {parseFloat(plan.topup_rate ?? "") > 0 && (
-                                        <p className="text-sm text-[#4B5563] mt-2 font-medium">
+                                        <p className="text-sm text-[#525252] mt-2 font-medium">
                                             Top-up ${parseFloat(plan.topup_rate!).toFixed(2)} per screening
                                         </p>
                                     )}
@@ -243,7 +243,7 @@ export function PricingPlanPage({ featureUid }: PricingPlanPageProps) {
                                                     "mt-1.5 w-2 h-2 rounded-full flex-shrink-0 transition-colors duration-300",
                                                     "bg-[#2EA8FF]"
                                                 )} />
-                                                <span className="text-[#4B5563] text-sm leading-relaxed">{feature}</span>
+                                                <span className="text-[#525252] text-sm leading-relaxed">{feature}</span>
                                             </div>
                                             {idx < arr.length - 1 && (
                                                 <div className="w-full h-[1px] bg-[#EEF1F5] mt-4" />
@@ -260,7 +260,7 @@ export function PricingPlanPage({ featureUid }: PricingPlanPageProps) {
                                     }}
                                     className={cn(
                                         "w-full py-6 text-base font-bold shadow-none transition-all duration-200 rounded-xl",
-                                        isSelected ? "bg-[#147BFF] text-white hover:bg-[#147BFF]/90" : "bg-[#111827] text-white hover:bg-[#0B1220]",
+                                        isSelected ? "bg-[#147BFF] text-white hover:bg-[#147BFF]/90" : "bg-[#000000] text-white hover:bg-[#000000]",
                                         isSelected && "ring-2 ring-[rgba(46,168,255,0.75)] ring-offset-2"
                                     )}
                                 >
@@ -302,7 +302,7 @@ export function PricingPlanPage({ featureUid }: PricingPlanPageProps) {
 
                         {/* Plan Content */}
                         <div className="mb-6 text-center">
-                            <h3 className="text-2xl font-bold text-[#111827] mb-2">Enterprise</h3>
+                            <h3 className="text-2xl font-bold text-[#000000] mb-2">Enterprise</h3>
                         </div>
 
                         <div className="w-full h-[1px] bg-[#EEF1F5] mb-6" />
@@ -312,7 +312,7 @@ export function PricingPlanPage({ featureUid }: PricingPlanPageProps) {
                             <div className="flex items-baseline justify-center gap-1">
                                 <span className={cn(
                                     "text-4xl font-bold transition-colors duration-300",
-                                    selectedPlanUid === "enterprise-plan" ? "text-[#147BFF]" : "text-[#111827] group-hover:text-[#147BFF]"
+                                    selectedPlanUid === "enterprise-plan" ? "text-[#147BFF]" : "text-[#000000] group-hover:text-[#147BFF]"
                                 )}>
                                     Custom Price
                                 </span>
@@ -328,7 +328,7 @@ export function PricingPlanPage({ featureUid }: PricingPlanPageProps) {
                             }}
                             className={cn(
                                 "w-full py-6 text-base font-bold shadow-none transition-all duration-200 mt-auto rounded-xl",
-                                selectedPlanUid === "enterprise-plan" ? "bg-[#147BFF] text-white hover:bg-[#147BFF]/90" : "bg-[#111827] text-white hover:bg-[#0B1220]",
+                                selectedPlanUid === "enterprise-plan" ? "bg-[#147BFF] text-white hover:bg-[#147BFF]/90" : "bg-[#000000] text-white hover:bg-[#000000]",
                                 selectedPlanUid === "enterprise-plan" && "ring-2 ring-[rgba(46,168,255,0.75)] ring-offset-2"
                             )}
                         >
@@ -341,7 +341,7 @@ export function PricingPlanPage({ featureUid }: PricingPlanPageProps) {
                 <div className="mt-12 flex justify-center">
                     <Button
                         variant="ghost"
-                        className="text-[#4B5563] hover:text-[#111827] hover:bg-[#F7F9FC] font-semibold"
+                        className="text-[#525252] hover:text-[#000000] hover:bg-[#F7F9FC] font-semibold"
                         onClick={() => router.back()}
                     >
                         <ArrowLeft className="h-4 w-4 mr-2" />

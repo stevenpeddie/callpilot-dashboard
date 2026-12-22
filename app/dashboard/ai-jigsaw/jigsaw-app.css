@@ -1,8 +1,8 @@
 /* The CallPilot VoIP app's design on the web. Values match the app's theme files:
    colours.ts, typography.ts, layout.ts, SegmentedTabs, Card, AppButton and AppInput. */
 @font-face{font-family:'Plus Jakarta Sans';font-weight:200 800;font-display:swap;src:url('/fonts/plus-jakarta-sans.woff2') format('woff2')}
-.jigsaw-shell{--ink:#0B0F19;--paper:#FFFFFF;--soft:#F5F6F8;--line:#E6E8EC;--hint:#6B7280;--avatar:#E6E8EC;--blue:#1463FF;--mint:#2EC4A0;--amber:#F07A1A;--red:#E03131;--blue-tint:#E8F0FD;--mint-tint:#E3F6EE;--amber-tint:#FDF1DC;--red-tint:#FBE5E5;--off:#C9CDD4;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink)}
-.dark .jigsaw-shell{--ink:#FFFFFF;--paper:#000000;--soft:#1A1A1A;--line:#2C2C2C;--hint:#A3A3A3;--avatar:#333333;--blue-tint:#13254A;--mint-tint:#0F2E29;--amber-tint:#33230F;--red-tint:#3A1717;--off:#444444}
+.jigsaw-shell{--ink:#000000;--paper:#FFFFFF;--soft:#F5F6F8;--line:#E6E8EC;--hint:#6B7280;--avatar:#E6E8EC;--blue:#1463FF;--mint:#2EC4A0;--amber:#F07A1A;--red:#E03131;--blue-tint:#E8F0FD;--mint-tint:#E3F6EE;--amber-tint:#FDF1DC;--red-tint:#FBE5E5;--off:#C9CDD4;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink)}
+.dark .jigsaw-shell{--ink:#FFFFFF;--paper:#000000;--soft:#1A1A1A;--line:#2C2C2C;--hint:#A3A3A3;--avatar:#333333;--blue-tint:#262626;--mint-tint:#0F2E29;--amber-tint:#33230F;--red-tint:#3A1717;--off:#444444}
 .jigsaw-brand{flex:none;height:4px;background:linear-gradient(90deg,var(--blue) 25%,var(--red) 25% 50%,var(--amber) 50% 75%,var(--mint) 75%)}
 /* Menu and top bar: same items, lighter look */
 .jigsaw-shell>aside,.jigsaw-shell header.sticky{background:var(--paper)!important;border-color:var(--line)}
@@ -69,11 +69,11 @@
 .jigsaw-info{position:relative;display:inline-block;flex:none;font-size:13px;font-weight:500}
 .jigsaw-info summary{display:inline-flex;align-items:center;gap:7px;list-style:none;cursor:pointer;font-weight:700;border-radius:99px}.jigsaw-info summary::-webkit-details-marker,.jigsaw-menu summary::-webkit-details-marker{display:none}
 .jigsaw-info summary i{display:grid;place-items:center;width:20px;height:20px;border:1.5px solid var(--ink);border-radius:50%;font:700 12px/1 'Plus Jakarta Sans',sans-serif}
-.jigsaw-info>div{position:absolute;z-index:25;top:26px;left:0;width:max-content;max-width:min(340px,74vw);padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font-size:13px;line-height:1.5;font-weight:500;text-transform:none;box-shadow:0 8px 28px rgba(11,15,25,.14);white-space:normal}
+.jigsaw-info>div{position:absolute;z-index:25;top:26px;left:0;width:max-content;max-width:min(340px,74vw);padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font-size:13px;line-height:1.5;font-weight:500;text-transform:none;box-shadow:0 8px 28px rgba(0,0,0,.14);white-space:normal}
 .jigsaw-shell .jigsaw-field>.jigsaw-info{position:absolute;right:0;top:-2px}.jigsaw-shell .jigsaw-field>.jigsaw-info>div{left:auto;right:0}
 .jigsaw-fold summary{cursor:pointer;font-size:14px;font-weight:700;min-height:32px}.jigsaw-fold>*:not(summary){margin-top:12px}
 .jigsaw-menu{position:relative}.jigsaw-menu summary{list-style:none}
-.jigsaw-menu nav{position:absolute;z-index:30;right:0;top:46px;width:230px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--paper);box-shadow:0 8px 28px rgba(11,15,25,.14)}
+.jigsaw-menu nav{position:absolute;z-index:30;right:0;top:46px;width:230px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--paper);box-shadow:0 8px 28px rgba(0,0,0,.14)}
 .jigsaw-menu nav a{display:flex;align-items:center;min-height:36px;padding:0 12px;border-radius:9px;color:var(--ink);font-size:13px;font-weight:600}.jigsaw-menu nav a:hover{background:var(--soft)}.jigsaw-menu nav a[aria-current]{background:var(--blue);color:#fff}
 /* Overview */
 .jigsaw-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
@@ -249,3 +249,5 @@
 .jigsaw-shell #transfer-panel:has([role=status] button)>:is(select,p),.jigsaw-shell #transfer-panel:has([role=status] button)>div:has(#transfer-select,#transfer-number){display:none}.jigsaw-shell #transfer-msg{color:var(--ink)!important;font-size:15px;font-weight:600}
 
 .jigsaw-lane-frame{display:block;width:100%;height:calc(100vh - 120px);min-height:640px;border:0;border-radius:12px;background:#fff}
+
+.dark .jigsaw-map-hub{background:#000}.dark .jigsaw-map-hub strong{color:#fff}

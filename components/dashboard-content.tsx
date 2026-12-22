@@ -592,7 +592,7 @@ export function DashboardContent() {
                 const style = {
                     base: {
                         fontSize: '15px',
-                        color: '#111827',
+                        color: '#000000',
                         fontFamily: 'Inter, sans-serif',
                         '::placeholder': {
                             color: '#9ca3af',
@@ -1353,7 +1353,7 @@ export function DashboardContent() {
                     </p>
                     <Button
                         onClick={() => router.push('/dashboard/phone-call-flows')}
-                        className="w-full bg-[#0f172a] dark:bg-gray-100 hover:bg-[#1e293b] dark:hover:bg-gray-200 text-white dark:text-gray-900 font-semibold h-11 rounded-lg text-sm transition-all shadow-sm"
+                        className="w-full bg-[#000000] dark:bg-gray-100 hover:bg-[#1A1A1A] dark:hover:bg-gray-200 text-white dark:text-gray-900 font-semibold h-11 rounded-lg text-sm transition-all shadow-sm"
                     >
                         Go to AI Call Builder
                     </Button>

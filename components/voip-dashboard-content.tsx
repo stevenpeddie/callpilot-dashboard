@@ -2405,11 +2405,11 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                         <div><dt className="font-semibold">API used by this phone</dt><dd>{VOICE_BASE}</dd></div>
                         <div><dt className="font-semibold">Voice webhook for this phone</dt><dd>{`${VOICE_BASE.replace(/\/$/, "")}/voice/webhooks/telnyx/`}</dd></div>
                         {phoneSetup && <>
-                            <div><dt className="font-semibold">SIP credential connection ID</dt><dd>{phoneSetup.configuration.credential_connection_id || "Missing"}</dd></div>
-                            <div><dt className="font-semibold">Voice API application ID</dt><dd>{phoneSetup.configuration.call_control_app_id || "Missing"}</dd></div>
+                            <div><dt className="font-semibold">SIP credential connection ID</dt><dd>{phoneSetup.configuration?.credential_connection_id || "Missing"}</dd></div>
+                            <div><dt className="font-semibold">Voice API application ID</dt><dd>{phoneSetup.configuration?.call_control_app_id || "Missing"}</dd></div>
                         </>}
                     </dl>
-                    {phoneSetup?.configuration.voice_webhook_url && phoneSetup.configuration.voice_webhook_url !== `${VOICE_BASE.replace(/\/$/, "")}/voice/webhooks/telnyx/` && <p role="alert" className="text-amber-700 dark:text-amber-400 break-all">The backend public URL points to {phoneSetup.configuration.voice_webhook_url}. Ask your administrator to check PUBLIC_BASE_URL. Telnyx voice webhooks must reach the same backend and database as this phone.</p>}
+                    {phoneSetup?.configuration.voice_webhook_url && phoneSetup.configuration?.voice_webhook_url !== `${VOICE_BASE.replace(/\/$/, "")}/voice/webhooks/telnyx/` && <p role="alert" className="text-amber-700 dark:text-amber-400 break-all">The backend public URL points to {phoneSetup.configuration?.voice_webhook_url}. Ask your administrator to check PUBLIC_BASE_URL. Telnyx voice webhooks must reach the same backend and database as this phone.</p>}
                     {phoneSetup && <ul className="space-y-1">{phoneSetup.checks.map(check => <li key={check.code} className={check.ok ? "text-muted-foreground" : "text-rose-600 dark:text-rose-400"}>{check.ok ? "✓" : "Missing:"} {check.message}</li>)}</ul>}
                     {phoneSetupError && <p role="alert" className="text-rose-600">{phoneSetupError}</p>}
                     <p className="text-muted-foreground">Set this voice webhook on both the Telnyx SIP connection and Voice API application. Telnyx account balance, outbound profile and country permissions still need checking in Telnyx. Keep API keys on the backend.</p>

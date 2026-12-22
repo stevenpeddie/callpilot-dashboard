@@ -1,4 +1,5 @@
 import type { Config } from 'tailwindcss'
+import colors from 'tailwindcss/colors'
 
 const config: Config = {
   darkMode: ['class'],
@@ -11,6 +12,9 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Tailwind's own greys carry navy. Dark sections are black.
+        gray: { ...colors.neutral, 950: '#000000' },
+        slate: { ...colors.neutral, 950: '#000000' },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

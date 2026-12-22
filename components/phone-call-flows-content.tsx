@@ -184,7 +184,7 @@ export function PhoneCallFlowsContent() {
 
                     <div className="flex flex-row md:flex-row lg:flex-row gap-2.5 mt-auto">
                         <Button
-                            className="bg-[#0f172a] dark:bg-gray-100 hover:bg-[#1e293b] dark:hover:bg-gray-200 text-white dark:text-gray-900 font-semibold h-11 px-8 rounded-lg text-sm transition-all shadow-sm w-full "
+                            className="bg-[#000000] dark:bg-gray-100 hover:bg-[#1A1A1A] dark:hover:bg-gray-200 text-white dark:text-gray-900 font-semibold h-11 px-8 rounded-lg text-sm transition-all shadow-sm w-full "
                             onClick={() => handleConfigureClick(item.uid, flow.name, flow.code)}
                         >
                             Configure
@@ -275,7 +275,7 @@ export function PhoneCallFlowsContent() {
                     <AlertDialogFooter className="sm:justify-center mt-5">
                         <AlertDialogAction
                             onClick={() => setIsUnauthorizedOpen(false)}
-                            className="bg-[#0f172a] dark:bg-gray-100 text-white dark:text-gray-900 hover:bg-[#1e293b] dark:hover:bg-gray-200 font-semibold px-8 py-2 rounded-lg text-sm transition-all"
+                            className="bg-[#000000] dark:bg-gray-100 text-white dark:text-gray-900 hover:bg-[#1A1A1A] dark:hover:bg-gray-200 font-semibold px-8 py-2 rounded-lg text-sm transition-all"
                         >
                             Understood
                         </AlertDialogAction>

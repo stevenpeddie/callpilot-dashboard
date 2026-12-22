@@ -1,5 +1,6 @@
 "use client";
 
+import { CallPilotLogo } from "@/components/callpilot-logo";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -83,11 +84,7 @@ export default function ForgotPasswordPage() {
                                 <div className="p-5 sm:p-6 border-b border-border">
                                     <div className="flex items-center justify-between gap-4">
                                         <Link href="/" className="inline-flex items-center">
-                                            <img
-                                                src="/callpilot_logo.png"
-                                                alt="CallPilot"
-                                                className="h-20 sm:h-18 lg:h-20 w-auto"
-                                            />
+                                            <CallPilotLogo size={40} />
                                         </Link>
                                         <p className="text-sm text-muted-foreground">
                                             Remembered?{" "}

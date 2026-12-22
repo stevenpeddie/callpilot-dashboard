@@ -464,7 +464,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                 const style = {
                     base: {
                         fontSize: '15px',
-                        color: '#111827',
+                        color: '#000000',
                         fontFamily: 'Inter, sans-serif',
                         '::placeholder': {
                             color: '#9ca3af',

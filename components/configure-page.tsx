@@ -1086,7 +1086,7 @@ export function ConfigurePage({ featureUid }: ConfigurePageProps) {
                     </p>
                     <Button
                         onClick={() => router.push('/dashboard/phone-call-flows')}
-                        className="w-full bg-[#0f172a] dark:bg-gray-100 hover:bg-[#1e293b] dark:hover:bg-gray-200 text-white dark:text-gray-900 font-semibold h-11 rounded-lg text-sm transition-all shadow-sm"
+                        className="w-full bg-[#000000] dark:bg-gray-100 hover:bg-[#1A1A1A] dark:hover:bg-gray-200 text-white dark:text-gray-900 font-semibold h-11 rounded-lg text-sm transition-all shadow-sm"
                     >
                         Go to AI Call Builder
                     </Button>
@@ -1586,8 +1586,8 @@ export function ConfigurePage({ featureUid }: ConfigurePageProps) {
                                 </div>
                                 <Card className="lg:col-span-2 p-4 sm:p-6 shadow-sm border border-gray-100 dark:border-gray-700 rounded-2xl bg-white dark:bg-gray-800">
                                     <div className="flex flex-col md:flex-col justify-between gap-6">
-                                        <h2 className="text-xl font-semibold text-[#1e293b] dark:text-gray-100 whitespace-nowrap">AI Call Flow</h2>
-                                        <div className="flex flex-wrap items-center gap-y-2 gap-x-2 text-[10px] sm:text-xs md:text-sm font-semibold text-[#334155] dark:text-gray-300">
+                                        <h2 className="text-xl font-semibold text-[#1A1A1A] dark:text-gray-100 whitespace-nowrap">AI Call Flow</h2>
+                                        <div className="flex flex-wrap items-center gap-y-2 gap-x-2 text-[10px] sm:text-xs md:text-sm font-semibold text-[#333333] dark:text-gray-300">
                                             <span className="bg-blue-50 dark:bg-blue-900/20 px-2 py-1 rounded">Intro</span>
                                             <span className="text-gray-400">→</span>
                                             <span className="bg-blue-50 dark:bg-blue-900/20 px-2 py-1 rounded">Right to Work</span>
@@ -1611,7 +1611,7 @@ export function ConfigurePage({ featureUid }: ConfigurePageProps) {
 
                                 <div className="lg:col-span-2 grid grid-cols-1 lg:grid-cols-2 gap-8">
                                     <Card className="p-4 sm:p-6 shadow-sm border border-gray-100 dark:border-gray-700 rounded-2xl bg-white dark:bg-gray-800">
-                                        <h2 className="text-xl font-semibold text-[#1e293b] dark:text-gray-100 mb-6 pb-4 dark:border-gray-700">AI Call Additional Questions <span className="text-sm font-normal text-gray-500 dark:text-gray-400 ml-1">(Optional)</span></h2>
+                                        <h2 className="text-xl font-semibold text-[#1A1A1A] dark:text-gray-100 mb-6 pb-4 dark:border-gray-700">AI Call Additional Questions <span className="text-sm font-normal text-gray-500 dark:text-gray-400 ml-1">(Optional)</span></h2>
                                         <div className="space-y-3">
                                             {/* Questions Loop */}
                                             {[
@@ -1629,7 +1629,7 @@ export function ConfigurePage({ featureUid }: ConfigurePageProps) {
                                                             setAdditionalQuestions(newQuestions)
                                                         }}
                                                         placeholder={defaultQuestion}
-                                                        className={`w-full h-9 sm:h-8 border border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-[#334155] dark:text-gray-200 placeholder:text-gray-400 dark:placeholder:text-gray-500 ${addedQuestions.includes(idx) ? "border-green-500 bg-green-50/20 dark:bg-green-500/10" : ""}`}
+                                                        className={`w-full h-9 sm:h-8 border border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-[#333333] dark:text-gray-200 placeholder:text-gray-400 dark:placeholder:text-gray-500 ${addedQuestions.includes(idx) ? "border-green-500 bg-green-50/20 dark:bg-green-500/10" : ""}`}
                                                     />
                                                     <div className="flex gap-2 sm:gap-3 w-full sm:w-auto">
                                                         <Button
@@ -1657,10 +1657,10 @@ export function ConfigurePage({ featureUid }: ConfigurePageProps) {
                                     </Card>
 
                                     <Card className="p-4 sm:p-6 shadow-sm border border-gray-100 dark:border-gray-700 rounded-2xl bg-white dark:bg-gray-800">
-                                        <h2 className="text-lg sm:text-xl font-semibold text-[#1e293b] dark:text-gray-100 mb-6 pb-4 border-b border-gray-50 dark:border-gray-700">Job Description Requirement</h2>
+                                        <h2 className="text-lg sm:text-xl font-semibold text-[#1A1A1A] dark:text-gray-100 mb-6 pb-4 border-b border-gray-50 dark:border-gray-700">Job Description Requirement</h2>
                                         <div className="space-y-4">
                                             <p className="text-[#475569] dark:text-gray-400 font-medium">The advert must include a section titled:</p>
-                                            <p className="text-lg font-semibold text-[#1e293b] dark:text-gray-100 -mt-4">Job Requirements</p>
+                                            <p className="text-lg font-semibold text-[#1A1A1A] dark:text-gray-100 -mt-4">Job Requirements</p>
                                             <div className="space-y-3">
                                                 <p className="text-[#475569] dark:text-gray-400 font-medium">Each requirement must:</p>
                                                 <ul className="list-disc list-inside space-y-1.5 pl-2 text-sm text-[#475569] dark:text-gray-400 font-medium">
@@ -1668,8 +1668,8 @@ export function ConfigurePage({ featureUid }: ConfigurePageProps) {
                                                     <li>
                                                         Start with either:
                                                         <ul className="list-[circle] list-inside pl-6 mt-1 space-y-1">
-                                                            <li className="font-semibold text-[#1e293b] dark:text-gray-200">Must have</li>
-                                                            <li className="font-semibold text-[#1e293b] dark:text-gray-200">Do you</li>
+                                                            <li className="font-semibold text-[#1A1A1A] dark:text-gray-200">Must have</li>
+                                                            <li className="font-semibold text-[#1A1A1A] dark:text-gray-200">Do you</li>
                                                         </ul>
                                                     </li>
                                                 </ul>
@@ -1732,7 +1732,7 @@ export function ConfigurePage({ featureUid }: ConfigurePageProps) {
                                             )}
                                         </Card>
                                     )}
-                                    <Card className={`${showWhatsappUploaderCard ? "" : "lg:col-span-2"} p-4 sm:p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)] border border-[#E5E7EB] rounded-2xl bg-white text-[#1F2937]`}>
+                                    <Card className={`${showWhatsappUploaderCard ? "" : "lg:col-span-2"} p-4 sm:p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)] border border-[#E5E7EB] rounded-2xl bg-white text-[#1A1A1A]`}>
                                         <style dangerouslySetInnerHTML={{ __html: `
                                             @keyframes atsFadeIn {
                                                 from { opacity: 0; transform: translateY(2px); }
@@ -1742,7 +1742,7 @@ export function ConfigurePage({ featureUid }: ConfigurePageProps) {
                                                 animation: atsFadeIn 0.2s ease-out forwards;
                                             }
                                         ` }} />
-                                        <h2 className="text-xl font-semibold text-[#1F2937] mb-6">ATS/CRM Application Status/Stage Setup</h2>
+                                        <h2 className="text-xl font-semibold text-[#1A1A1A] mb-6">ATS/CRM Application Status/Stage Setup</h2>
                                         
                                         {/* Premium Searchable Dropdown */}
                                         <div className="relative mb-6" ref={dropdownRef}>
@@ -1750,7 +1750,7 @@ export function ConfigurePage({ featureUid }: ConfigurePageProps) {
                                                 type="button"
                                                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                                                 onKeyDown={handleAtsKeyDown}
-                                                className="w-full flex items-center justify-between px-5 py-4 h-[54px] bg-white border border-[#E5E7EB] rounded-[14px] shadow-[0_4px_12px_rgba(0,0,0,0.02)] text-[#1F2937] hover:border-gray-300 transition-all focus:outline-none focus:ring-2 focus:ring-[#0252FF]/20"
+                                                className="w-full flex items-center justify-between px-5 py-4 h-[54px] bg-white border border-[#E5E7EB] rounded-[14px] shadow-[0_4px_12px_rgba(0,0,0,0.02)] text-[#1A1A1A] hover:border-gray-300 transition-all focus:outline-none focus:ring-2 focus:ring-[#0252FF]/20"
                                             >
                                                 <span className="font-semibold text-base flex items-center gap-2">
                                                     <span>{selectedAts.replace(" (Green Light)", "").replace(" (Amber Light)", "")}</span>
@@ -1779,7 +1779,7 @@ export function ConfigurePage({ featureUid }: ConfigurePageProps) {
                                                             onChange={(e) => setSearchQuery(e.target.value)}
                                                             onKeyDown={handleAtsKeyDown}
                                                             placeholder="Search ATS or CRM..."
-                                                            className="w-full bg-transparent border-none text-sm text-[#1F2937] placeholder-gray-400 focus:outline-none focus:ring-0"
+                                                            className="w-full bg-transparent border-none text-sm text-[#1A1A1A] placeholder-gray-400 focus:outline-none focus:ring-0"
                                                             autoFocus
                                                         />
                                                         {searchQuery && (
@@ -1811,8 +1811,8 @@ export function ConfigurePage({ featureUid }: ConfigurePageProps) {
                                                                             isSelected
                                                                                 ? "text-[#0252FF] font-semibold bg-[#F7F8FA]"
                                                                                 : isHighlighted
-                                                                                ? "bg-gray-100/80 text-[#1F2937]"
-                                                                                : "text-[#1F2937] hover:bg-[#F7F8FA]"
+                                                                                ? "bg-gray-100/80 text-[#1A1A1A]"
+                                                                                : "text-[#1A1A1A] hover:bg-[#F7F8FA]"
                                                                         }`}
                                                                     >
                                                                         <div className="flex items-center gap-2">
@@ -1848,26 +1848,26 @@ export function ConfigurePage({ featureUid }: ConfigurePageProps) {
                                         {/* Instruction details with light grey background */}
                                         {selectedAts.toLowerCase().includes("greenhouse") ? (
                                             <div key={selectedAts} className="bg-[#F7F8FA] border border-[#E5E7EB]/80 rounded-[14px] p-8 flex flex-col items-center justify-center min-h-[220px] animate-ats-fade-in">
-                                                <p className="text-xl font-bold text-[#1F2937] text-center">
+                                                <p className="text-xl font-bold text-[#1A1A1A] text-center">
                                                     No Setup required
                                                 </p>
                                             </div>
                                         ) : (
                                             <div key={selectedAts} className="bg-[#F7F8FA] border border-[#E5E7EB]/80 rounded-[14px] p-5 space-y-4 animate-ats-fade-in">
-                                                <p className="text-sm font-semibold text-[#1F2937] leading-relaxed">
+                                                <p className="text-sm font-semibold text-[#1A1A1A] leading-relaxed">
                                                     Please create the following Job Application Statuses/Stages within your ATS/CRM under:
                                                 </p>
-                                                <p className="text-sm sm:text-base font-bold text-[#1F2937] bg-white p-3 rounded-[10px] border border-[#E5E7EB] shadow-sm">
+                                                <p className="text-sm sm:text-base font-bold text-[#1A1A1A] bg-white p-3 rounded-[10px] border border-[#E5E7EB] shadow-sm">
                                                     {selectedAts.toLowerCase().includes("recruit crm") || selectedAts.toLowerCase().includes("recruitcrm") ? (
                                                         <>Admin Settings &rarr; Hiring Pipeline &rarr; Create New Hiring Pipeline</>
                                                     ) : (
                                                         <>Settings &rarr; Job Applications &rarr; Status &rarr; Stage &rarr; New</>
                                                     )}
                                                 </p>
-                                                <p className="text-sm font-semibold text-[#1F2937] leading-relaxed">
+                                                <p className="text-sm font-semibold text-[#1A1A1A] leading-relaxed">
                                                     If these statuses/stages do not already exist, please add:
                                                 </p>
-                                                <ul className="space-y-2.5 text-sm font-bold text-[#1F2937]">
+                                                <ul className="space-y-2.5 text-sm font-bold text-[#1A1A1A]">
                                                     {getStatusesForAts(selectedAts).map((status, index) => (
                                                         <li key={index} className="flex items-center gap-3">
                                                             <span className="text-[#0252FF] font-semibold text-sm shrink-0 min-w-[16px]">{index + 1}.</span>

@@ -6,7 +6,7 @@ import { Info, RefreshCw } from 'lucide-react';
 import { jigsaw, type JsonRecord } from '@/services/jigsaw-service';
 
 export function label(value: unknown) { return String(value ?? '').replace(/_/g, ' ').replace(/\b\w/g, char => char.toUpperCase()); }
-export function date(value: unknown) { if (!value) return '—'; const parsed = new Date(String(value)); return Number.isFinite(parsed.getTime()) ? parsed.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : String(value); }
+export function date(value: unknown) { if (!value) return '—'; const parsed = new Date(String(value)); return Number.isFinite(parsed.getTime()) ? parsed.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : String(value); }
 export function Status({ value }: { value?: unknown }) {
   const name = String(value || 'pending');
   const color = ['completed', 'approved', 'active', 'interested', 'client_won', 'sent', 'connected'].includes(name) ? 'green' : ['failed', 'rejected', 'blocked', 'expired', 'do_not_call'].includes(name) ? 'red' : ['needs_review', 'needs_research', 'queued', 'contacted', 'negotiating', 'observed', 'running'].includes(name) ? 'amber' : '';

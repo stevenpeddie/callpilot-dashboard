@@ -490,7 +490,7 @@ export function CallLogsContent() {
                                                 </div>
                                                 {msg.timestamp && (
                                                     <p className="text-[9px] opacity-50 mt-2 text-right">
-                                                        {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                        {new Date(msg.timestamp).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
                                                     </p>
                                                 )}
                                             </div>

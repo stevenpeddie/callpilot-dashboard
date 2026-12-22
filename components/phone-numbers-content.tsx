@@ -206,7 +206,7 @@ export function PhoneNumbersContent() {
                 const els = stripe.elements()
                 setElements(els)
                 const style = {
-                    base: { fontSize: '15px', color: '#111827', fontFamily: 'Inter, sans-serif', '::placeholder': { color: '#9ca3af' } }
+                    base: { fontSize: '15px', color: '#000000', fontFamily: 'Inter, sans-serif', '::placeholder': { color: '#9ca3af' } }
                 }
                 const number = els.create('cardNumber', { style })
                 const expiry = els.create('cardExpiry', { style })

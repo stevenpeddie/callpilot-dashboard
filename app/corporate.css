@@ -2,12 +2,12 @@
    AI Jigsaw keeps its own stylesheet, so nothing here applies while its shell is on the page. */
 @font-face{font-family:'Plus Jakarta Sans';font-weight:200 800;font-display:swap;src:url('/fonts/plus-jakarta-sans.woff2') format('woff2')}
 body:not(:has(.jigsaw-shell)){
-  --ink:#0B0F19;--paper:#FFFFFF;--soft:#F5F6F8;--line:#E6E8EC;--hint:#6B7280;--blue:#1463FF;--mint:#2EC4A0;--amber:#F07A1A;--red:#E03131;--blue-tint:#E8F0FD;--mint-tint:#E3F6EE;--amber-tint:#FDF1DC;--red-tint:#FBE5E5;
+  --ink:#000000;--paper:#FFFFFF;--soft:#F5F6F8;--line:#E6E8EC;--hint:#6B7280;--blue:#1463FF;--mint:#2EC4A0;--amber:#F07A1A;--red:#E03131;--blue-tint:#E8F0FD;--mint-tint:#E3F6EE;--amber-tint:#FDF1DC;--red-tint:#FBE5E5;
   --background:0 0% 100%;--foreground:223 39% 7%;--card:0 0% 100%;--card-foreground:223 39% 7%;--popover:0 0% 100%;--popover-foreground:223 39% 7%;--primary:220 100% 54%;--primary-foreground:0 0% 100%;--secondary:220 18% 97%;--secondary-foreground:223 39% 7%;--muted:220 18% 97%;--muted-foreground:223 39% 7%;--accent:220 18% 97%;--accent-foreground:223 39% 7%;--destructive:0 74% 54%;--destructive-foreground:0 0% 100%;--border:220 14% 91%;--input:220 14% 91%;--ring:220 100% 54%;--radius:14px;
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:var(--paper);
 }
 .dark body:not(:has(.jigsaw-shell)){
-  --ink:#FFFFFF;--paper:#000000;--soft:#1A1A1A;--line:#2C2C2C;--hint:#A3A3A3;--blue-tint:#13254A;--mint-tint:#0F2E29;--amber-tint:#33230F;--red-tint:#3A1717;
+  --ink:#FFFFFF;--paper:#000000;--soft:#1A1A1A;--line:#2C2C2C;--hint:#A3A3A3;--blue-tint:#262626;--mint-tint:#0F2E29;--amber-tint:#33230F;--red-tint:#3A1717;
   --background:0 0% 0%;--foreground:0 0% 100%;--card:0 0% 0%;--card-foreground:0 0% 100%;--popover:0 0% 0%;--popover-foreground:0 0% 100%;--secondary:0 0% 10%;--secondary-foreground:0 0% 100%;--muted:0 0% 10%;--muted-foreground:0 0% 100%;--accent:0 0% 10%;--accent-foreground:0 0% 100%;--border:0 0% 17%;--input:0 0% 17%;
 }
 body:not(:has(.jigsaw-shell)){
@@ -41,7 +41,7 @@ body:not(:has(.jigsaw-shell)){
 
   /* Buttons: AI Blue with a black rim for the main action, white with a black rim for the rest */
   & main,& .cp-page{--rim:var(--ink)}
-  & :is(button,a,label):is(.bg-black,.bg-gray-900,.bg-gray-950,.bg-primary,.bg-blue-600,.bg-blue-500,.bg-blue-700,.bg-foreground,.bg-\[\#1a1c1e\],.bg-\[\#0f172a\],.bg-\[\#111827\],.bg-\[\#2563EB\],.bg-\[\#147BFF\],.bg-\[\#0062FF\]):not([role=checkbox]):not([role=switch]){border:1px solid var(--ink);background:var(--blue);color:#fff;font-weight:700;border-radius:12px}
+  & :is(button,a,label):is(.bg-black,.bg-gray-900,.bg-gray-950,.bg-primary,.bg-blue-600,.bg-blue-500,.bg-blue-700,.bg-foreground,.bg-\[\#1a1c1e\],.bg-\[\#000000\],.bg-\[\#000000\],.bg-\[\#2563EB\],.bg-\[\#147BFF\],.bg-\[\#0062FF\]):not([role=checkbox]):not([role=switch]){border:1px solid var(--ink);background:var(--blue);color:#fff;font-weight:700;border-radius:12px}
   & :is(button,a):is(.bg-red-600,.bg-red-500,.bg-destructive,.bg-\[\#EF4444\]){border:1px solid var(--ink);background:var(--red);color:#fff;font-weight:700;border-radius:12px}& :is(button,a):is(.bg-green-600,.bg-emerald-600){border:1px solid var(--ink);color:#fff;font-weight:700;border-radius:12px}
   & :is(button,a):is(.border-input,.border-gray-200,.border-gray-300):not([role=combobox]):not([role=switch]){border-color:var(--ink);background:var(--paper);color:var(--ink);font-weight:700;border-radius:12px}
   & :is(button,a):is(.bg-gray-200,.bg-gray-100,.bg-slate-100,.bg-red-50,.bg-blue-100,.bg-\[\#e2e8f0\],.bg-\[\#EBF2FF\],.bg-\[\#ebf0f5\]):not(aside *):not([role=tab]):not(.rounded-full){border:1px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:700;border-radius:12px}
@@ -73,3 +73,7 @@ body:not(:has(.jigsaw-shell)){
   & [class*="dark:bg-blue-9"]:not(button,a){background-color:var(--blue-tint);background-image:none}
 }
 body:not(:has(.jigsaw-shell)) :is(.bg-violet-50,.bg-violet-100){background-color:var(--red-tint)}body:not(:has(.jigsaw-shell)) svg.text-violet-600,body:not(:has(.jigsaw-shell)) .text-violet-600{color:var(--red)}
+
+.cp-logo{display:inline-flex;align-items:center;gap:.42em;line-height:1;color:#000}.cp-logo svg{flex:none}.cp-logo strong{font-weight:800;letter-spacing:-.025em}.dark .cp-logo{color:#fff}
+.dark .jigsaw-auth{background:#000;color:#fff}
+.dark .cp-login-panel>span{background:#000}

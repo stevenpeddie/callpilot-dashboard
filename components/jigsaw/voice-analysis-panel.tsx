@@ -66,7 +66,7 @@ export function VoiceAnalysisResult({ event }: { event: JsonRecord }) {
       <p className="jigsaw-activity-body" style={{ overflowWrap: 'anywhere' }}>{summary}</p>
       {excerpt && <div className="mt-3" style={{ borderLeft: '2px solid #dce3ef', paddingLeft: 12 }}><span className="jigsaw-small">Saved transcript</span><p className="jigsaw-small" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', marginTop: 4 }}>{excerpt}</p></div>}
       <div className="jigsaw-inline mt-2 jigsaw-small">
-        {Number.isFinite(parsed) && <time dateTime={created}>{new Date(parsed).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time>}
+        {Number.isFinite(parsed) && <time dateTime={created}>{new Date(parsed).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time>}
         {providers[text(data.provider)] && <span>{providers[text(data.provider)]}</span>}
         {confidence && text(data.command) && <span>Confidence {confidence}{threshold && ` · required ${threshold}`}</span>}
       </div>

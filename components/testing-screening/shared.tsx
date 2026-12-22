@@ -34,7 +34,7 @@ export function humanize(value?: string | null) {
 export function dateLabel(value?: string | null) {
   if (!value) return "—";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString('en-GB', { dateStyle: "medium", timeStyle: "short" });
 }
 export function Message({ message, success, onClose }: { message: string; success?: boolean; onClose?: () => void }) {
   return <div role={success ? "status" : "alert"} className={cn("flex items-start gap-2 rounded-xl border p-3 text-sm", success ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200" : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200")}>
