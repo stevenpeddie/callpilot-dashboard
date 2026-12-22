@@ -47,7 +47,7 @@ export function JigsawOverview({ overview, onRefresh, calls = [] }: { overview: 
   return <div className="jigsaw-overview">
     <MarketTicker items={[{ name: 'Contacts', value: metrics?.contacts ?? 0 }, { name: 'Messages', value: metrics?.messages ?? 0 }, { name: 'Unread Alerts', value: metrics?.unread_alerts ?? 0 }, { name: 'Awaiting Review', value: metrics?.pending_actions ?? 0 }, ...layers.map((item) => ({ name: item.name, up: on(item) }))]} />
     <header className="jigsaw-heading">
-      <h1>AI Jigsaw</h1>
+      <h1>Activity</h1>
       <div className="jigsaw-header-actions">
         {onRefresh && <button type="button" className="jigsaw-btn" onClick={onRefresh} aria-label="Refresh connections"><RefreshCw size={15} aria-hidden="true" />Refresh</button>}
         <Link className="jigsaw-btn" href={`${ROOT}/setup`}>Setup</Link>

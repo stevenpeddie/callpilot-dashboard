@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { createContext, useContext, useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowRightLeft, BarChart3, Check, ChevronRight, Database, Mail, MessageCircle, Mic, MicOff, Pause, Phone, Plug, Search, Zap } from 'lucide-react';
-import { jigsaw, results } from '@/services/jigsaw-service';
+import { ArrowLeft, ArrowRightLeft, BarChart3, CalendarDays, Check, ChevronRight, Clock3, Database, Mail, MessageCircle, MessageSquareText, Mic, MicOff, Pause, Phone, Plug, Search, Zap } from 'lucide-react';
+import { jigsaw, results, type Overview } from '@/services/jigsaw-service';
 
 const ROOT = '/dashboard/ai-jigsaw';
 
@@ -14,7 +14,7 @@ export const useProducts = () => useContext(ProductsContext);
 /** Which plan key opens a page. This only tidies the screen; the server enforces access. */
 export function pageInPlan(products: string[] | undefined, page: string): boolean {
   if (!products || ['overview', 'products'].includes(page)) return true;
-  if (page === 'setup' || page === 'workspace' || page === 'mobile') return products.length > 0;
+  if (page === 'setup' || page === 'activity' || page === 'workspace' || page === 'mobile') return products.length > 0;
   return products.includes(page === 'cleanup' ? 'ats' : page);
 }
 
@@ -61,6 +61,42 @@ export function JigsawProducts({ products = [] }: { products?: string[] }) {
       <strong>{item.name}</strong><span>{item.line}</span>
       {!item.soon && <Link className="jigsaw-btn jigsaw-btn-primary" href={`${productPath(item.slug)}/connect`} aria-label={`${connectLabel(item, connections)} ${item.name}`}>{connectLabel(item, connections)}</Link>}
     </section>)}</div>
+  </div>;
+}
+
+// What a connected business sees, named as clients know them. One tile per system, never repeated.
+const LIVE_SYSTEMS = [
+  { layer: 'ats', name: 'CRM / ATS', icon: Database, tint: 'blue', page: 'ats' },
+  { layer: 'whatsapp', name: 'WhatsApp', icon: MessageCircle, tint: 'mint', page: 'whatsapp' },
+  { layer: 'whatsapp', name: 'SMS', icon: MessageSquareText, tint: 'blue', page: 'whatsapp' },
+  { layer: 'microsoft365', name: 'Email', icon: Mail, tint: 'amber', page: 'microsoft365' },
+  { layer: 'timesheets', name: 'Timesheets', icon: Clock3, tint: 'red', page: 'timesheets' },
+  { layer: 'xero', name: 'Accounts', icon: BarChart3, tint: 'mint', page: 'xero' },
+  { layer: 'calendar', name: 'Calendar', icon: CalendarDays, tint: 'amber', page: 'calendar' },
+];
+const WORKING_PAGE: Record<string, string> = { voip: `${ROOT}/workspace/phone`, 'ai-calls': '/dashboard/ai-call-flow-options', automations: `${ROOT}/automations` };
+
+/** The clean home page once a business is connected. Figures and charts are one click away in Activity. */
+export function JigsawHome({ overview }: { overview: Overview }) {
+  const connections = useConnections(), products = overview.products;
+  const on = (key: string) => (!products || products.includes(key)) && overview.layers.some((layer) => layer.key === key && layer.enabled && layer.status === 'connected');
+  const live = (key: string) => key === 'automations' ? (!products || products.includes(key)) && ['ats', 'whatsapp', 'microsoft365'].some(on) : on(key);
+  const systems = LIVE_SYSTEMS.filter((item) => on(item.layer));
+  const extra = [...new Set(connections.filter((item) => item.status === 'connected').map((item) => item.name))];
+  return <div className="jigsaw-overview">
+    <header className="jigsaw-heading"><h1>Your Dashboard</h1><div className="jigsaw-header-actions"><Link className="jigsaw-btn" href={`${ROOT}/activity`}>View activity</Link><Link className="jigsaw-btn jigsaw-btn-primary" href={`${ROOT}/workspace/calls`}>Open workspace</Link></div></header>
+    <div className="jigsaw-products compact">{PRODUCTS.map((item) => { const isLive = !item.soon && live(item.key);
+      return <section key={item.key} className="jigsaw-card" aria-label={item.name}>
+        <Link className="jigsaw-product-open" href={isLive ? WORKING_PAGE[item.key] : productPath(item.slug)} aria-label={`Open ${item.name}`} />
+        <span className="jigsaw-product-top"><ProductIcon product={item} />{isLive ? <span className="jigsaw-pill live"><i aria-hidden="true" />Live</span> : <ProductStatus product={item} products={products || []} connections={connections} />}</span>
+        <strong>{item.name}</strong><span>{item.line}</span>
+        {!item.soon && <Link className="jigsaw-btn jigsaw-btn-primary" href={isLive ? WORKING_PAGE[item.key] : `${productPath(item.slug)}/connect`} aria-label={`${isLive ? 'Use' : 'Connect'} ${item.name}`}>{isLive ? 'Open' : 'Connect'}</Link>}
+      </section>; })}</div>
+    <section className="jigsaw-connected-systems" aria-label="Connected systems">
+      <header><h2>Connected Systems</h2><Link className="jigsaw-btn" href={`${productPath('automation')}/connect`}>Connect to</Link></header>
+      <div>{systems.map((item) => <Link key={item.name} className="jigsaw-card" href={`${ROOT}/${item.page}`} aria-label={`${item.name}: Live`}><span className={`jigsaw-product-icon ${item.tint}`} aria-hidden="true"><item.icon size={20} /></span><strong>{item.name}</strong><i aria-hidden="true" /></Link>)}
+        {extra.map((name) => <span key={name} className="jigsaw-card"><span className="jigsaw-product-icon blue" aria-hidden="true"><Plug size={20} /></span><strong>{name}</strong><i aria-hidden="true" /></span>)}</div>
+    </section>
   </div>;
 }
 

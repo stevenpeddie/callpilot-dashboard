@@ -16,7 +16,7 @@ import { CandidateCleanup } from './candidate-cleanup';
 import { SalesNavigator } from './sales-navigator';
 import { JigsawOverview } from './jigsaw-overview';
 import { JigsawSetup } from './jigsaw-setup';
-import { clientName, JigsawProducts, NotInPlan, ProductScreen, pageInPlan, useProducts } from './jigsaw-products';
+import { clientName, JigsawHome, JigsawProducts, NotInPlan, ProductScreen, pageInPlan, useProducts } from './jigsaw-products';
 import { JigsawSectionMetrics } from './jigsaw-section-metrics';
 import { JigsawConnectionGuide } from './jigsaw-connection-guide';
 import { DocumentExpiry } from './document-expiry';
@@ -78,12 +78,12 @@ export function JigsawDashboard({ section }: { section: string[] }) {
   const title = current === 'overview' ? 'AI Jigsaw' : isWorkspace ? 'Workspace' : current === 'sales' ? 'AI Sales Agent' : current === 'cleanup' ? 'AI Candidate Clean-Up And Certificate Expiry' : current === 'automations' ? 'Automations' : current === 'setup' ? 'AI Jigsaw Setup' : JIGSAW_SECTIONS.find(item => item.key === current)?.name || activeLayer?.name || 'AI Jigsaw';
   const products = useProducts();
   const lane = current === 'sales-lane' || current === 'tender-lane';
-  const presentation = current === 'overview' || current === 'setup' || current === 'products' || lane;
+  const presentation = current === 'overview' || current === 'setup' || current === 'products' || current === 'activity' || lane;
   return <div className={`jigsaw-page${isWorkspace ? ' jigsaw-is-workspace' : ''}${presentation ? ' jigsaw-presentation-page' : ''}`}>
     {!(current === 'products' && section[1]) && <div className="jigsaw-breadcrumb"><Link href="/dashboard">CallPilot</Link><ChevronRight size={12} /><Link href={ROOT}>AI Jigsaw</Link>{current !== 'overview' && <><ChevronRight size={12} /><span>{isWorkspace ? 'Workspace' : activeLayer?.short || JIGSAW_SECTIONS.find((item) => item.key === current)?.name || titleCase(current)}</span></>}</div>}
     {!presentation && <header className="jigsaw-heading"><h1>{title}</h1><div className="jigsaw-header-actions">{!isWorkspace && <ConnectionMenu current={current} />}{current !== 'setup' && <Link href={`${ROOT}/setup`} className="jigsaw-btn"><HelpCircle size={15} /> Setup guide</Link>}{!isWorkspace && <Link href={`${ROOT}/workspace/calls`} className="jigsaw-btn jigsaw-btn-primary"><MonitorSmartphone size={15} /> Open workspace</Link>}</div></header>}
     <div className="jigsaw-screen-enter" key={section.join('/')}>
-      {!pageInPlan(products, current) ? <NotInPlan /> : current === 'products' ? section[1] ? <ProductScreen slug={section[1]} connect={section[2] === 'connect'} /> : <JigsawProducts products={products} /> : lane ? <LaneScreen lane={current} /> : current === 'overview' ? <OverviewScreen /> : current === 'sales' ? <SalesNavigator section={section[1]} /> : current === 'cleanup' ? <CandidateCleanup /> : isWorkspace ? <WorkspaceScreen screen={section[1] || 'calls'} recordId={section[2]} /> : current === 'automations' ? <AutomationsScreen /> : current === 'setup' ? <JigsawSetup /> : ['agents', 'calendar'].includes(current) ? <JigsawConnectionGuide kind={current as 'agents' | 'calendar'} /> : activeLayer ? <LayerScreen layer={activeLayer} /> : <Empty title="This page could not be found"><Link href={ROOT} className="jigsaw-link">Return to the overview</Link></Empty>}
+      {!pageInPlan(products, current) ? <NotInPlan /> : current === 'products' ? section[1] ? <ProductScreen slug={section[1]} connect={section[2] === 'connect'} /> : <JigsawProducts products={products} /> : lane ? <LaneScreen lane={current} /> : current === 'overview' ? <OverviewScreen home /> : current === 'activity' ? <OverviewScreen /> : current === 'sales' ? <SalesNavigator section={section[1]} /> : current === 'cleanup' ? <CandidateCleanup /> : isWorkspace ? <WorkspaceScreen screen={section[1] || 'calls'} recordId={section[2]} /> : current === 'automations' ? <AutomationsScreen /> : current === 'setup' ? <JigsawSetup /> : ['agents', 'calendar'].includes(current) ? <JigsawConnectionGuide kind={current as 'agents' | 'calendar'} /> : activeLayer ? <LayerScreen layer={activeLayer} /> : <Empty title="This page could not be found"><Link href={ROOT} className="jigsaw-link">Return to the overview</Link></Empty>}
     </div>
     {isWorkspace && pageInPlan(products, current) && <nav className="jigsaw-bottom-nav" aria-label="Consultant workspace">{WORKSPACE.map((item) => <Link key={item.key} href={`${ROOT}/workspace/${item.key}`} className={(section[1] || 'calls') === item.key || (section[1] === 'record' && item.key === 'contacts') ? 'active' : ''}><item.icon size={20} />{item.name}</Link>)}</nav>}
   </div>;
@@ -98,13 +98,14 @@ function LaneScreen({ lane }: { lane: string }) {
   return <iframe className="jigsaw-lane-frame" src={src} title={name} allow="microphone; clipboard-write; autoplay" />;
 }
 
-function OverviewScreen() {
+function OverviewScreen({ home = false }: { home?: boolean }) {
   const overview = useResource<Overview | null>('overview/', null);
   const [calls, setCalls] = useState<{ started_at: string }[]>([]);
   // The chart is optional: users without a phone extension simply do not see it.
   useEffect(() => { let active = true; apiRequest<JsonRecord>('/voice/api/calls/').then((data) => { if (active) setCalls(data.calls || []); }).catch(() => undefined); return () => { active = false; }; }, []);
   if (overview.loading) return <Loading />;
   if (overview.error || !overview.data) return <ResourceError error={overview.error || 'Unable to load the dashboard.'} retry={overview.reload} />;
+  if (home && (!overview.data.products || overview.data.products.length)) return <JigsawHome overview={overview.data} />;
   return <JigsawOverview overview={overview.data} onRefresh={overview.reload} calls={calls} />;
 }
 

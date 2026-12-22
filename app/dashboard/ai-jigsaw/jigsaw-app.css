@@ -183,3 +183,11 @@
 .jigsaw-product-open{position:absolute;inset:0;border-radius:inherit}
 .jigsaw-shell .jigsaw-products .jigsaw-btn{position:absolute;right:24px;bottom:24px;width:auto;min-height:46px;padding:0 24px;font-size:15px}
 @media(max-width:640px){.jigsaw-products section>strong+span{padding-right:0}.jigsaw-shell .jigsaw-products .jigsaw-btn{position:relative;right:auto;bottom:auto;margin-top:12px}}
+/* Connected home */
+.jigsaw-products.compact section{min-height:212px;padding:24px}
+.jigsaw-connected-systems{display:grid;gap:12px}.jigsaw-connected-systems>header{display:flex;align-items:center;justify-content:space-between}.jigsaw-shell .jigsaw-connected-systems h2{font-size:18px;font-weight:800}
+.jigsaw-connected-systems>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.jigsaw-shell .jigsaw-connected-systems .jigsaw-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 8px 14px;color:var(--ink);font-size:14px;text-align:center}.jigsaw-connected-systems a:hover{border-color:var(--blue)!important}
+.jigsaw-connected-systems .jigsaw-product-icon{width:42px;height:42px}.jigsaw-connected-systems .jigsaw-card>i{position:absolute;top:13px;right:13px;width:9px;height:9px;border-radius:50%;background:var(--mint);animation:jigsaw-live 1.2s ease-out infinite}
+@media(max-width:900px){.jigsaw-connected-systems>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dark .jigsaw-shell>aside div{background-color:var(--paper)!important}

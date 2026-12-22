@@ -184,3 +184,15 @@ test('each live product has a Connect button and the chatbot does not until it i
   assert.equal(pageInPlan([], 'workspace'), false);
   assert.equal(pageInPlan(undefined, 'xero'), true);
 });
+
+test('the connected home shows each product and system once, and only calls connected ones Live', () => {
+  const { JigsawHome } = load('components/jigsaw/jigsaw-products.tsx');
+  const home = data => renderToStaticMarkup(React.createElement(JigsawHome, { overview: data }));
+  const systems = html => [...html.matchAll(/aria-label="([^"]+): Live"/g)].map(match => decode(match[1]));
+  const full = home(overview(keys.filter(key => key !== 'calendar').map(key => connection(key))));
+  assert.deepEqual(systems(full), ['CRM / ATS', 'WhatsApp', 'SMS', 'Email', 'Timesheets', 'Accounts']);
+  assert.equal((full.match(/jigsaw-pill live/g) || []).length, 3);
+  const phone = home({ ...overview([connection('voip'), connection('xero')]), products: ['voip'] });
+  assert.deepEqual(systems(phone), []);
+  assert.equal((phone.match(/jigsaw-pill live/g) || []).length, 1);
+});
