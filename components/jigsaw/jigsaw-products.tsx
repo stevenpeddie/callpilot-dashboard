@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { createContext, useContext, useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, BarChart3, CalendarDays, Check, ChevronRight, Clock3, Database, Mail, MessageCircle, MessageSquareText, Mic, Phone, Plug, Plus, Search, Share2, Zap } from 'lucide-react';
+import { createContext, useContext, useEffect, useState, type CSSProperties, type FormEvent } from 'react';
+import { ArrowLeft, BarChart3, Check, ChevronRight, Clock3, Database, Mail, MessageCircle, MessagesSquare, MessageSquareText, Mic, Phone, Plug, Plus, Search, Share2, Sparkles, Zap } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { BrandIcon, hasBrandIcon } from './brand-icons';
 import { jigsaw, results, type Overview } from '@/services/jigsaw-service';
 
 const ROOT = '/dashboard/ai-jigsaw';
@@ -22,13 +24,13 @@ export function pageInPlan(products: string[] | undefined, page: string): boolea
 export const clientName = (products: string[] | undefined, key: string, name: string) => products && key === 'ai-calls' ? 'Applicant Screening Call' : name;
 
 /** The six boxes every client sees, in two rows of three. No prices are shown here. */
-export const PRODUCTS = [
+export const PRODUCTS: { key: string; slug: string; name: string; inside?: string; marks?: string[]; icon: typeof Phone; tint: string; soon?: boolean; line: string; points: string[] }[] = [
   { key: 'voip', slug: 'voip', name: 'VoIP', icon: Phone, tint: 'mint', line: 'Voice recognition automation', points: ['Say it and documents are sent', 'Call from your CRM / ATS', 'Every call saved to the record'] },
-  { key: 'ai-calls', slug: 'screening', name: 'Applicant Screening Call', icon: Mic, tint: 'blue', line: 'Pre-qualifies applicants 24/7', points: ['Asks your job questions', 'Collects their documents', 'Updates your CRM / ATS'] },
-  { key: 'chatbot', slug: 'chatbot', name: 'Recruiter Chatbot', icon: MessageCircle, tint: 'red', soon: true, line: 'Screens applicants by WhatsApp', points: ['Asks your job questions', 'Collects their documents', 'Updates your CRM / ATS'] },
+  { key: 'ai-calls', slug: 'screening', name: 'AI Call Agent', inside: 'Applicant Screening Call', icon: Mic, tint: 'blue', line: 'Pre-qualifies applicants 24/7', points: ['Asks your job questions', 'Collects their documents', 'Updates your CRM / ATS'] },
+  { key: 'chatbot', slug: 'chatbot', name: 'Chatbot Agent', inside: 'Recruiter Chatbot', icon: MessageCircle, tint: 'red', soon: true, line: 'Screens applicants by WhatsApp', points: ['Asks your job questions', 'Collects their documents', 'Updates your CRM / ATS'] },
   { key: 'automations', slug: 'automation', name: 'Automation', icon: Zap, tint: 'amber', line: 'WhatsApp, SMS, Email to ATS / CRM', points: ['Messages saved to the record', 'Attachments filed for you', 'Missed calls followed up'] },
-  { key: 'whatsapp', slug: 'messages', name: 'Messages', icon: MessageSquareText, tint: 'mint', line: 'WhatsApp and SMS in one inbox', points: ['One chat for each contact', 'SMS if WhatsApp fails', 'Saved to your CRM / ATS'] },
-  { key: 'microsoft365', slug: 'email', name: 'Email', icon: Mail, tint: 'blue', line: 'Google and Microsoft mailboxes', points: ['New client orders flagged', 'Attachments filed for you', 'Timesheets sent to payroll'] },
+  { key: 'whatsapp', slug: 'messages', name: 'Messages', marks: ['WhatsApp', 'SMS'], icon: MessageSquareText, tint: 'mint', line: 'WhatsApp and SMS in one inbox', points: ['One chat for each contact', 'SMS if WhatsApp fails', 'Saved to your CRM / ATS'] },
+  { key: 'microsoft365', slug: 'email', name: 'Email', marks: ['Microsoft', 'Google'], icon: Mail, tint: 'blue', line: 'Google and Microsoft mailboxes', points: ['New client orders flagged', 'Attachments filed for you', 'Timesheets sent to payroll'] },
 ];
 type Product = typeof PRODUCTS[number];
 export const productPath = (slug: string) => `${ROOT}/products/${slug}`;
@@ -47,9 +49,16 @@ function ProductStatus({ product, products, connections }: { product: Product; p
   if (liveConnections(product, connections).length) return <span className="jigsaw-pill live"><i aria-hidden="true" />Live</span>;
   return products.includes(product.key) ? <span className="jigsaw-pill ready"><i aria-hidden="true" />Active</span> : null;
 }
-function ProductIcon({ product, size = 28 }: { product: Product; size?: number }) {
-  const Icon = product.icon;
-  return <span className={`jigsaw-product-icon ${product.tint}`} aria-hidden="true"><i /><Icon size={size} /></span>;
+function ProductIcon({ product, size = 28, single }: { product: Product; size?: number; single?: boolean }) {
+  const Icon = product.icon, marks = product.marks || [];
+  if (!marks.length) return <span className={`jigsaw-product-icon ${product.tint}`} aria-hidden="true"><i /><Icon size={size} /></span>;
+  return <span className="jigsaw-product-icons" aria-hidden="true">{marks.slice(0, single ? 1 : 2).map((name, index) => <span key={name} className={`jigsaw-product-icon ${index ? (name === 'SMS' ? 'blue' : 'amber') : product.tint}`}><i /><BrandIcon name={name} size={size} /></span>)}</span>;
+}
+/** The provider's own mark where there is one, otherwise a plain icon. */
+const MARK_NAMES: Record<string, string> = { 'Microsoft 365': 'Microsoft', 'Microsoft Teams': 'Microsoft', 'Google Reviews': 'Google' };
+function SystemIcon({ name, icon: Icon, tint, size = 20 }: { name: string; icon: typeof Phone; tint: string; size?: number }) {
+  const mark = MARK_NAMES[name] || name;
+  return <span className={`jigsaw-product-icon ${tint}`} aria-hidden="true">{hasBrandIcon(mark) ? <BrandIcon name={mark} size={size} /> : <Icon size={size} />}</span>;
 }
 
 /** Six boxes. Each one opens full screen. */
@@ -67,24 +76,61 @@ export function JigsawProducts({ products = [] }: { products?: string[] }) {
 }
 
 // Systems behind the six boxes. Messages and Email have boxes of their own, so they are not repeated here.
-const LIVE_SYSTEMS = [
-  { layer: 'ats', name: 'CRM / ATS', icon: Database, tint: 'blue', page: 'ats' },
-  { layer: 'timesheets', name: 'Timesheets', icon: Clock3, tint: 'red', page: 'timesheets' },
-  { layer: 'xero', name: 'Accounts', icon: BarChart3, tint: 'mint', page: 'xero' },
-  { layer: 'calendar', name: 'Calendar', icon: CalendarDays, tint: 'amber', page: 'calendar' },
+type SystemTile = { name: string; layer?: string; icon: typeof Phone; tint: string; page?: string; connect: string };
+const AI_TILES: SystemTile[] = [
+  { name: 'ChatGPT', layer: 'ai', icon: Sparkles, tint: 'mint', page: 'ai', connect: 'automation/connect?system=ChatGPT' },
+  { name: 'Claude', layer: 'ai', icon: Sparkles, tint: 'amber', page: 'ai', connect: 'automation/connect?system=Claude' },
+  { name: 'Grok', icon: Sparkles, tint: 'red', connect: 'automation/connect?system=Grok' },
+  { name: 'Any API', icon: Plug, tint: 'blue', connect: 'automation/connect' },
 ];
-const WORKING_PAGE: Record<string, string> = { voip: `${ROOT}/workspace/phone`, 'ai-calls': '/dashboard/ai-call-flow-options', automations: `${ROOT}/automations`, whatsapp: `${ROOT}/workspace/messages`, microsoft365: `${ROOT}/microsoft365` };
+const SYSTEM_TILES: SystemTile[] = [
+  { name: 'CRM / ATS', layer: 'ats', icon: Database, tint: 'blue', page: 'ats', connect: 'automation/connect' },
+  { name: 'Timesheets', layer: 'timesheets', icon: Clock3, tint: 'red', page: 'timesheets', connect: 'automation/connect' },
+  { name: 'Accounts', layer: 'xero', icon: BarChart3, tint: 'mint', page: 'xero', connect: 'automation/connect' },
+  { name: 'Social Media', icon: Share2, tint: 'amber', connect: 'messages/connect' },
+];
+const WORKING_PAGE: Record<string, string> = { voip: `${ROOT}/workspace/phone`, 'ai-calls': productPath('screening'), automations: `${ROOT}/automations`, whatsapp: `${ROOT}/workspace/messages`, microsoft365: `${ROOT}/microsoft365` };
+
+/** Place a card on the 1144 by 640 map, in percentages so it scales with the page. */
+const spot = (x: number, y: number, w: number, h: number): CSSProperties => ({ left: `${x / 11.44}%`, top: `${y / 6.4}%`, width: `${w / 11.44}%`, height: `${h / 6.4}%` });
+/** Branches from CallPilot to each card. Solid and moving means live, dashed means ready to connect. */
+function MapLines({ live, products }: { live: boolean[]; products: boolean[] }) {
+  const row = (index: number, top: boolean) => {
+    const x = 137 + 290 * index, left = index < 2, outer = index === 0 || index === 3, start = 572 + (left ? -1 : 1) * (outer ? 21 : 7), turn = left ? -12 : 12;
+    const y = (value: number) => top ? value : 640 - value, lane = outer ? 104 : 86;
+    return `M${start} ${y(320)}V${y(lane + 12)}Q${start} ${y(lane)} ${start + turn} ${y(lane)}H${x - turn}Q${x} ${y(lane)} ${x} ${y(lane - 12)}V${y(70)}`;
+  };
+  const side = (index: number) => {
+    const right = index > 2, place = index % 3, x = (value: number) => right ? 1144 - value : value, y = 172 + place * 148, start = 320 + (place - 1) * 14, turn = place === 0 ? 12 : -12;
+    return place === 1 ? `M572 320H${x(306)}` : `M572 ${start}H${x(406)}Q${x(394)} ${start} ${x(394)} ${start - turn}V${y + turn}Q${x(394)} ${y} ${x(382)} ${y}H${x(306)}`;
+  };
+  const lines = [...AI_TILES.map((item, index) => ({ path: row(index, true), tint: item.tint, live: live[index] })), ...PRODUCTS.map((item, index) => ({ path: side(index), tint: item.tint, live: products[index] })), ...SYSTEM_TILES.map((item, index) => ({ path: row(index, false), tint: item.tint, live: live[index + 4] }))];
+  return <svg className="jigsaw-map-lines" viewBox="0 0 1144 640" aria-hidden="true">
+    <defs>{['blue', 'red', 'mint', 'amber'].map((tint) => <marker key={tint} id={`map-arrow-${tint}`} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0L10 5L0 10z" style={{ fill: `var(--${tint})`, strokeDasharray: 'none' }} /></marker>)}</defs>
+    {lines.map((line, index) => <g key={index} stroke={`var(--${line.tint})`} className={line.live ? 'live' : undefined}><path d={line.path} markerEnd={`url(#map-arrow-${line.tint})`} />{line.live && <path className="pulse" d={line.path} style={{ animationDelay: `${-index * 0.23}s` }} />}</g>)}
+  </svg>;
+}
 
 /** The clean home page once a business is connected. Figures and charts are one click away in Activity. */
 export function JigsawHome({ overview }: { overview: Overview }) {
   const connections = useConnections(), products = overview.products;
   const on = (key: string) => (!products || products.includes(key)) && overview.layers.some((layer) => layer.key === key && layer.enabled && layer.status === 'connected');
   const live = (key: string) => key === 'automations' ? (!products || products.includes(key)) && ['ats', 'whatsapp', 'microsoft365'].some(on) : on(key);
-  const systems = LIVE_SYSTEMS.filter((item) => on(item.layer));
+  const [view, setView] = useState<'boxes' | 'connected'>('boxes');
+  const tile = (item: SystemTile, className = '', style?: CSSProperties) => { const isLive = !!item.layer && on(item.layer);
+    return <Link key={item.name} style={style} className={`jigsaw-card jigsaw-system-tile ${className}`} href={isLive ? `${ROOT}/${item.page}` : productPath(item.connect)} aria-label={isLive ? `${item.name}: Live` : `Connect ${item.name}`}><SystemIcon name={item.name} icon={item.icon} tint={item.tint} /><strong>{item.name}</strong>{isLive ? <i aria-hidden="true" /> : <Plus className="jigsaw-add" size={20} aria-hidden="true" />}</Link>; };
   const extra = [...new Set(connections.filter((item) => item.status === 'connected').map((item) => item.name))];
   return <div className="jigsaw-overview">
-    <header className="jigsaw-heading"><h1>Your Dashboard</h1><div className="jigsaw-header-actions"><Link className="jigsaw-btn" href={`${ROOT}/activity`}>View activity</Link><Link className="jigsaw-btn jigsaw-btn-primary" href={`${ROOT}/workspace/calls`}>Open workspace</Link></div></header>
-    <div className="jigsaw-products compact">{PRODUCTS.map((item) => { const isLive = !item.soon && live(item.key);
+    <header className="jigsaw-heading"><h1>Your Dashboard</h1><div className="jigsaw-header-actions"><div className="jigsaw-view" role="group" aria-label="Dashboard view">{([['boxes', 'Boxes'], ['connected', 'Connected']] as const).map(([key, label]) => <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)}>{label}</button>)}</div><Link className="jigsaw-btn" href={`${ROOT}/activity`}>View activity</Link><Link className="jigsaw-btn jigsaw-btn-primary" href={`${ROOT}/workspace/calls`}>Open workspace</Link></div></header>
+    {view === 'connected' && <div className="jigsaw-map" role="group" aria-label="Everything connected to CallPilot">
+      <MapLines live={[...AI_TILES, ...SYSTEM_TILES].map((item) => !!item.layer && on(item.layer))} products={PRODUCTS.map((item) => !item.soon && live(item.key))} />
+      <div className="jigsaw-map-hub"><img src="/callpilot-mark.png" alt="" /><strong>CallPilot</strong></div>
+      {AI_TILES.map((item, index) => tile(item, 'jigsaw-map-node', spot(290 * index, 0, 274, 64)))}
+      {PRODUCTS.map((item, index) => { const isLive = !item.soon && live(item.key);
+        return <Link key={item.key} className="jigsaw-card jigsaw-map-node jigsaw-map-product" style={spot(index < 3 ? 0 : 844, 120 + (index % 3) * 148, 300, 104)} href={isLive ? WORKING_PAGE[item.key] : productPath(item.slug)}><ProductIcon product={item} size={24} /><span><strong>{item.name}</strong>{isLive ? <span className="jigsaw-pill live"><i aria-hidden="true" />Live</span> : <span className="jigsaw-pill soon">{item.soon ? 'Coming Soon' : 'Connect'}</span>}</span></Link>; })}
+      {SYSTEM_TILES.map((item, index) => tile(item, 'jigsaw-map-node', spot(290 * index, 576, 274, 64)))}
+    </div>}
+    <div className={view === 'connected' ? 'jigsaw-boxes-view alternate' : 'jigsaw-boxes-view'}><div className="jigsaw-products compact">{PRODUCTS.map((item) => { const isLive = !item.soon && live(item.key);
       return <section key={item.key} className={`jigsaw-card ${item.tint}`} aria-label={item.name}>
         <Link className="jigsaw-product-open" href={isLive ? WORKING_PAGE[item.key] : productPath(item.slug)} aria-label={`Open ${item.name}`} />
         <span className="jigsaw-product-top"><ProductIcon product={item} />{isLive ? <span className="jigsaw-pill live"><i aria-hidden="true" />Live</span> : <ProductStatus product={item} products={products || []} connections={connections} />}</span>
@@ -93,10 +139,9 @@ export function JigsawHome({ overview }: { overview: Overview }) {
       </section>; })}</div>
     <section className="jigsaw-connected-systems" aria-label="Connected systems">
       <header><h2>Connected Systems</h2><Link className="jigsaw-btn" href={`${productPath('automation')}/connect`}>Connect to</Link></header>
-      <div>{systems.map((item) => <Link key={item.name} className="jigsaw-card" href={`${ROOT}/${item.page}`} aria-label={`${item.name}: Live`}><span className={`jigsaw-product-icon ${item.tint}`} aria-hidden="true"><item.icon size={20} /></span><strong>{item.name}</strong><i aria-hidden="true" /></Link>)}
-        {extra.map((name) => <span key={name} className="jigsaw-card"><span className="jigsaw-product-icon blue" aria-hidden="true"><Plug size={20} /></span><strong>{name}</strong><i aria-hidden="true" /></span>)}
-        <Link className="jigsaw-card" href={`${productPath('messages')}/connect`} aria-label="Connect Social Media"><span className="jigsaw-product-icon amber" aria-hidden="true"><Share2 size={20} /></span><strong>Social Media</strong><Plus className="jigsaw-add" size={20} aria-hidden="true" /></Link></div>
-    </section>
+      <div>{[...SYSTEM_TILES, ...AI_TILES].map((item) => tile(item))}
+        {extra.map((name) => <span key={name} className="jigsaw-card jigsaw-system-tile"><span className="jigsaw-product-icon blue" aria-hidden="true"><Plug size={20} /></span><strong>{name}</strong><i aria-hidden="true" /></span>)}</div>
+    </section></div>
   </div>;
 }
 
@@ -104,7 +149,7 @@ export function JigsawHome({ overview }: { overview: Overview }) {
 function ProductDemo({ product }: { product: Product }) {
   const [round, setRound] = useState(0);
   useEffect(() => { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; const timer = window.setInterval(() => setRound((value) => value + 1), 6500); return () => window.clearInterval(timer); }, []);
-  const head = (title: string, detail: string) => <header><ProductIcon product={product} size={22} /><div><strong>{title}</strong><span>{detail}</span></div></header>;
+  const head = (title: string, detail: string) => <header><ProductIcon product={product} size={22} single /><div><strong>{title}</strong><span>{detail}</span></div></header>;
   const foot = (tone: string, text: string) => <footer><span className={`jigsaw-pill ${tone}`}><i />{text}</span></footer>;
   const rows = (items: [string, string][]) => <ul>{items.map(([text, answer]) => <li key={text}>{text}<b><Check size={14} />{answer}</b></li>)}</ul>;
   return <div className={`jigsaw-demo ${product.tint}`} key={round} aria-hidden="true">
@@ -118,7 +163,7 @@ function ProductDemo({ product }: { product: Product }) {
 }
 
 export function ProductScreen({ slug, connect }: { slug: string; connect?: boolean }) {
-  const product = PRODUCTS.find((item) => item.slug === slug), products = useProducts() || [], connections = useConnections();
+  const product = PRODUCTS.find((item) => item.slug === slug), plan = useProducts(), products = plan || [], connections = useConnections();
   if (!product) return <div className="jigsaw-empty"><strong>This page could not be found</strong><Link className="jigsaw-link" href={ROOT}>Return to the overview</Link></div>;
   const live = liveConnections(product, connections);
   if (connect && !product.soon) return <ConnectScreen product={product} />;
@@ -129,20 +174,33 @@ export function ProductScreen({ slug, connect }: { slug: string; connect?: boole
         <ProductIcon product={product} size={32} />
         <h1>{product.name}</h1><p>{product.line}</p>
         <ul>{product.points.map((point) => <li key={point}><Check size={20} aria-hidden="true" />{point}</li>)}</ul>
+        {product.inside && <Link className="jigsaw-card jigsaw-agent-link" href={!product.soon && (!plan || plan.includes(product.key)) ? '/dashboard/ai-call-flow-options' : `${productPath(product.slug)}${product.soon ? '' : '/connect'}`} aria-disabled={product.soon || undefined}><strong>{product.inside}</strong>{product.soon ? <span className="jigsaw-pill soon"><i aria-hidden="true" />Coming Soon</span> : <ChevronRight size={20} aria-hidden="true" />}</Link>}
         {!!live.length && <div className="jigsaw-live-list" aria-label="Connected systems">{live.map((item) => <span key={item.uid}><Check size={16} aria-hidden="true" />{item.name}</span>)}</div>}
         {product.soon ? <button type="button" className="jigsaw-btn jigsaw-btn-large" disabled>Connect</button> : <Link className="jigsaw-btn jigsaw-btn-primary jigsaw-btn-large" href={`${productPath(product.slug)}/connect`}>{connectLabel(product, connections)}</Link>}
       </div>
       <ProductDemo product={product} />
     </div>
+    {product.key === 'voip' && <ChannelGrid slug={product.slug} />}
   </div>;
+}
+
+/** Channels that use the provider's own sign-in, not an API key. */
+const CHANNELS = [
+  { name: 'Facebook', tint: 'blue' }, { name: 'Instagram', tint: 'red' }, { name: 'LinkedIn', tint: 'blue' }, { name: 'TikTok', tint: 'mint' }, { name: 'X', tint: 'amber' }, { name: 'YouTube', tint: 'red' },
+  { name: 'Gmail', tint: 'red' }, { name: 'Telegram', tint: 'blue' }, { name: 'Live Chat', tint: 'mint' }, { name: 'Google Reviews', tint: 'amber' }, { name: 'Slack', tint: 'red' }, { name: 'Google Calendar', tint: 'mint' },
+];
+const ChannelIcon = ({ channel, size }: { channel: typeof CHANNELS[number]; size?: number }) => <SystemIcon name={channel.name} icon={MessagesSquare} tint={channel.tint} size={size} />;
+function ChannelGrid({ slug }: { slug: string }) {
+  return <section className="jigsaw-channels" aria-label="Connect all your channels"><h2>Connect All Your Channels</h2><div>{CHANNELS.map((item) => <Link key={item.name} className="jigsaw-card" href={`${productPath(slug)}/connect?system=${encodeURIComponent(item.name)}`} aria-label={`Connect ${item.name}`}><ChannelIcon channel={item} /><strong>{item.name}</strong><Plus className="jigsaw-add" size={20} aria-hidden="true" /></Link>)}</div></section>;
 }
 
 // Examples to search. Those marked ready use the existing connection page; the rest use the API form.
 export const SYSTEMS = [
   { group: 'CRM / ATS', tint: 'blue', icon: Database, names: ['JobAdder', 'Greenhouse', 'Ashby', 'RecruitCRM', 'Bullhorn', 'Zoho Recruit', 'Salesforce', 'HubSpot', 'Workable'] },
   { group: 'Email And Calendar', tint: 'amber', icon: Mail, names: ['Microsoft 365', 'Gmail', 'Google Calendar'] },
-  { group: 'Messages', tint: 'mint', icon: MessageCircle, names: ['WhatsApp', 'Microsoft Teams', 'Slack'] },
+  { group: 'Messages', tint: 'mint', icon: MessageCircle, names: ['WhatsApp', 'Microsoft Teams', 'Slack', 'Telegram', 'Live Chat', 'Google Reviews'] },
   { group: 'Social Media', tint: 'red', icon: Share2, names: ['Facebook', 'Instagram', 'LinkedIn', 'TikTok', 'X', 'YouTube'] },
+  { group: 'AI Assistants', tint: 'blue', icon: Sparkles, names: ['ChatGPT', 'Claude', 'Grok'] },
   { group: 'Accounts And Timesheets', tint: 'red', icon: BarChart3, names: ['Xero', 'Sage', 'QuickBooks', 'Timesheet Portal', 'Deputy', 'BrightHR'] },
 ];
 const READY = ['JobAdder', 'Greenhouse', 'Ashby', 'RecruitCRM'];
@@ -162,7 +220,10 @@ export function suggestField(key: string, fields: string[]): string {
 function ConnectScreen({ product }: { product: Product }) {
   const [query, setQuery] = useState('');
   const matches = (group: string) => Number(product.key === 'whatsapp' && ['Messages', 'Social Media'].includes(group));
-  const choose = (system: string) => { setName(system); setStep(1); };
+  const [channel, setChannel] = useState<typeof CHANNELS[number]>(), [requested, setRequested] = useState(false);
+  const choose = (system: string) => { const found = CHANNELS.find((item) => item.name === system); if (found) { setRequested(false); setChannel(found); return; } setName(system); setStep(1); };
+  const wanted = useSearchParams()?.get('system');
+  useEffect(() => { if (wanted) choose(wanted); }, [wanted]);
   const [step, setStep] = useState(0), [busy, setBusy] = useState(false), [failure, setFailure] = useState('');
   const [name, setName] = useState(''), [address, setAddress] = useState(''), [signIn, setSignIn] = useState<SignIn>('api_key'), [first, setFirst] = useState(''), [second, setSecond] = useState('');
   const [fields, setFields] = useState<string[]>([]), [mapping, setMapping] = useState<Record<string, string>>({});
@@ -176,6 +237,11 @@ function ConnectScreen({ product }: { product: Product }) {
     setFields(found); setMapping(Object.fromEntries(FIELDS.map(([key]) => [key, suggestField(key, found)]))); setStep(2);
   }); };
   const finish = (event: FormEvent) => { event.preventDefault(); void run(async () => { await jigsaw('integrations/custom/', 'POST', { ...connection, mapping }); setFirst(''); setSecond(''); setStep(3); }); };
+  if (channel) return <div className="jigsaw-full narrow">
+    <button type="button" className="jigsaw-btn" disabled={busy} onClick={() => { setFailure(''); setChannel(undefined); }}><ArrowLeft size={16} aria-hidden="true" />Back</button>
+    {failure && <div className="jigsaw-notice error" role="alert">{failure}</div>}
+    <section className="jigsaw-card jigsaw-channel-sign-in"><ChannelIcon channel={channel} size={34} /><h1>Connect {channel.name}</h1>{requested ? <span className="jigsaw-pill soon" role="status"><i aria-hidden="true" />Requested</span> : <button type="button" className="jigsaw-btn jigsaw-btn-primary jigsaw-btn-large" disabled={busy} onClick={() => void run(async () => { const response = await jigsaw<{ url?: string }>('integrations/custom/authorise/', 'POST', { product: product.key, name: channel.name }); if (response.url) window.location.assign(response.url); else setRequested(true); })}>Sign in</button>}</section>
+  </div>;
   const steps = ['Choose System', 'Sign In', 'Match Fields'];
   return <div className="jigsaw-full narrow">
     {step < 3 && (step ? <button type="button" className="jigsaw-btn" disabled={busy} onClick={() => { setFailure(''); setStep(step - 1); }}><ArrowLeft size={16} aria-hidden="true" />Back</button> : <Link className="jigsaw-btn" href={productPath(product.slug)}><ArrowLeft size={16} aria-hidden="true" />Back</Link>)}
@@ -187,7 +253,7 @@ function ConnectScreen({ product }: { product: Product }) {
         <button className="jigsaw-btn jigsaw-btn-primary">Search</button>
       </form>
       {[...findSystems(query)].sort((a, b) => matches(b.group) - matches(a.group)).map((group) => <section className="jigsaw-system-group" key={group.group} aria-label={group.group}><h2>{group.group}</h2><div className="jigsaw-systems">{group.names.map((system) => {
-        const Icon = group.icon, inside = <><span className={`jigsaw-product-icon ${group.tint}`} aria-hidden="true"><Icon size={18} /></span>{system}<ChevronRight size={18} aria-hidden="true" /></>;
+        const Icon = group.icon, inside = <><SystemIcon name={system} icon={Icon} tint={group.tint} size={18} />{system}<ChevronRight size={18} aria-hidden="true" /></>;
         return READY.includes(system) ? <Link key={system} className="jigsaw-card" href="/dashboard/connect-ats">{inside}</Link> : <button key={system} type="button" className="jigsaw-card" onClick={() => choose(system)}>{inside}</button>;
       })}</div></section>)}
       <button type="button" className="jigsaw-system-any" onClick={() => choose(findSystems(query).length ? '' : query.trim())}><Plug size={20} aria-hidden="true" />{query.trim() && !findSystems(query).length ? `Connect ${query.trim()}` : 'Connect any other API'}<ChevronRight size={18} aria-hidden="true" /></button>

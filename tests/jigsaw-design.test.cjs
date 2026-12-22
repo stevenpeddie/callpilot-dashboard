@@ -22,6 +22,7 @@ function load(relative) {
     'react/jsx-runtime': require('react/jsx-runtime'),
     'next/link': { default: ({ children, ...props }) => React.createElement('a', props, children) },
     '@/services/jigsaw-service': { jigsaw: () => Promise.resolve({ results: [] }), results: value => value?.results || [] },
+    'next/navigation': { useSearchParams: () => new URLSearchParams() },
     'lucide-react': new Proxy({}, { get: () => () => null }),
   };
   vm.runInNewContext(code, {
@@ -160,7 +161,7 @@ test('a new client sees six boxes that open full screen, with no prices or other
   const html = render({ ...overview([]), products: [] });
   const boxes = [...html.matchAll(/<section\b[^>]*class="jigsaw-card [a-z]+"[^>]*>([\s\S]*?)<\/section>/g)].map(match => [label(match[1].match(/<strong>([\s\S]*?)<\/strong>/)[1]), match[1].match(/href="([^"]+)"/)[1].split('/').pop()]);
   assert.deepEqual([...html.matchAll(/href="([^"]+)\/connect"/g)].map(match => match[1].split('/').pop()), ['voip', 'screening', 'automation', 'messages', 'email']);
-  assert.deepEqual(boxes, [['VoIP', 'voip'], ['Applicant Screening Call', 'screening'], ['Recruiter Chatbot', 'chatbot'], ['Automation', 'automation'], ['Messages', 'messages'], ['Email', 'email']]);
+  assert.deepEqual(boxes, [['VoIP', 'voip'], ['AI Call Agent', 'screening'], ['Chatbot Agent', 'chatbot'], ['Automation', 'automation'], ['Messages', 'messages'], ['Email', 'email']]);
   assert.equal((html.match(/Coming Soon/g) || []).length, 1);
   assert.equal(rows(html).length, 0);
   assert.doesNotMatch(html, /\$|£|Sales Lane|Tender Lane|Financials|Timesheets|jigsaw-ticker|jigsaw-dial|billing/);
@@ -190,7 +191,7 @@ test('the connected home shows each product and system once, and only calls conn
   const home = data => renderToStaticMarkup(React.createElement(JigsawHome, { overview: data }));
   const systems = html => [...html.matchAll(/aria-label="([^"]+): Live"/g)].map(match => decode(match[1]));
   const full = home(overview(keys.filter(key => key !== 'calendar').map(key => connection(key))));
-  assert.deepEqual(systems(full), ['CRM / ATS', 'Timesheets', 'Accounts']);
+  assert.deepEqual(systems(full), ['CRM / ATS', 'Timesheets', 'Accounts', 'ChatGPT', 'Claude']);
   assert.equal((full.match(/jigsaw-pill live/g) || []).length, 5);
   const phone = home({ ...overview([connection('voip'), connection('xero')]), products: ['voip'] });
   assert.deepEqual(systems(phone), []);
