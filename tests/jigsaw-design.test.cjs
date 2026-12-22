@@ -189,11 +189,14 @@ test('each live product has a Connect button and the chatbot does not until it i
 test('the connected home shows each product and system once, and only calls connected ones Live', () => {
   const { JigsawHome } = load('components/jigsaw/jigsaw-products.tsx');
   const home = data => renderToStaticMarkup(React.createElement(JigsawHome, { overview: data }));
-  const systems = html => [...html.matchAll(/aria-label="([^"]+): Live"/g)].map(match => decode(match[1]));
+  const boxes = html => html.slice(html.indexOf('jigsaw-boxes-view'));
+  const systems = html => [...boxes(html).matchAll(/aria-label="([^"]+): Live"/g)].map(match => decode(match[1]));
   const full = home(overview(keys.filter(key => key !== 'calendar').map(key => connection(key))));
   assert.deepEqual(systems(full), ['CRM / ATS', 'Timesheets', 'Accounts', 'ChatGPT', 'Claude']);
-  assert.equal((full.match(/jigsaw-pill live/g) || []).length, 5);
+  assert.equal((boxes(full).match(/jigsaw-pill live/g) || []).length, 5);
+  assert.match(full, /jigsaw-map-hub/);
   const phone = home({ ...overview([connection('voip'), connection('xero')]), products: ['voip'] });
+  assert.doesNotMatch(phone, /jigsaw-map-hub/);
   assert.deepEqual(systems(phone), []);
-  assert.equal((phone.match(/jigsaw-pill live/g) || []).length, 1);
+  assert.equal((boxes(phone).match(/jigsaw-pill live/g) || []).length, 1);
 });

@@ -116,7 +116,9 @@ export function JigsawHome({ overview }: { overview: Overview }) {
   const connections = useConnections(), products = overview.products;
   const on = (key: string) => (!products || products.includes(key)) && overview.layers.some((layer) => layer.key === key && layer.enabled && layer.status === 'connected');
   const live = (key: string) => key === 'automations' ? (!products || products.includes(key)) && ['ats', 'whatsapp', 'microsoft365'].some(on) : on(key);
-  const [view, setView] = useState<'boxes' | 'connected'>('boxes');
+  // Open on the branches once enough is connected to fill them; a newer account opens on the boxes.
+  const liveCount = PRODUCTS.filter((item) => !item.soon && live(item.key)).length;
+  const [chosen, setView] = useState<'boxes' | 'connected'>(), view = chosen || (liveCount > 3 ? 'connected' : 'boxes');
   const tile = (item: SystemTile, className = '', style?: CSSProperties) => { const isLive = !!item.layer && on(item.layer);
     return <Link key={item.name} style={style} className={`jigsaw-card jigsaw-system-tile ${className}`} href={isLive ? `${ROOT}/${item.page}` : productPath(item.connect)} aria-label={isLive ? `${item.name}: Live` : `Connect ${item.name}`}><SystemIcon name={item.name} icon={item.icon} tint={item.tint} /><strong>{item.name}</strong>{isLive ? <i aria-hidden="true" /> : <Plus className="jigsaw-add" size={20} aria-hidden="true" />}</Link>; };
   const extra = [...new Set(connections.filter((item) => item.status === 'connected').map((item) => item.name))];
