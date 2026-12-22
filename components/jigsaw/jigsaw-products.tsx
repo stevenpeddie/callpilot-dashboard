@@ -191,7 +191,7 @@ const CHANNELS = [
 ];
 const ChannelIcon = ({ channel, size }: { channel: typeof CHANNELS[number]; size?: number }) => <SystemIcon name={channel.name} icon={MessagesSquare} tint={channel.tint} size={size} />;
 function ChannelGrid({ slug }: { slug: string }) {
-  return <section className="jigsaw-channels" aria-label="Connect all your channels"><h2>Connect All Your Channels</h2><div>{CHANNELS.map((item) => <Link key={item.name} className="jigsaw-card" href={`${productPath(slug)}/connect?system=${encodeURIComponent(item.name)}`} aria-label={`Connect ${item.name}`}><ChannelIcon channel={item} /><strong>{item.name}</strong><Plus className="jigsaw-add" size={20} aria-hidden="true" /></Link>)}</div></section>;
+  return <section className="jigsaw-channels" aria-label="Connect 12+ channels"><h2>Connect 12+ Channels</h2><div>{CHANNELS.map((item) => <Link key={item.name} className="jigsaw-card" href={`${productPath(slug)}/connect?system=${encodeURIComponent(item.name)}`} aria-label={`Connect ${item.name}`}><ChannelIcon channel={item} /><strong>{item.name}</strong><Plus className="jigsaw-add" size={20} aria-hidden="true" /></Link>)}</div></section>;
 }
 
 // Examples to search. Those marked ready use the existing connection page; the rest use the API form.
