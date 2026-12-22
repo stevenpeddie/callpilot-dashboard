@@ -176,7 +176,7 @@
 .jigsaw-shell>aside>div{background:var(--paper)}.jigsaw-shell>aside nav>div,.jigsaw-shell>aside a,.jigsaw-shell>aside a svg{color:var(--ink)!important}
 /* Products in full-strength CallPilot colours */
 .jigsaw-products section{overflow:hidden!important}.jigsaw-products section:before{content:'';position:absolute;inset:0 0 auto;height:6px;background:var(--tone)}
-.jigsaw-products section:nth-child(1){--tone:var(--mint)}.jigsaw-products section:nth-child(2){--tone:var(--blue)}.jigsaw-products section:nth-child(3){--tone:var(--amber)}.jigsaw-products section:nth-child(4){--tone:var(--red)}
+.jigsaw-products section.blue{--tone:var(--blue)}.jigsaw-products section.red{--tone:var(--red)}.jigsaw-products section.mint{--tone:var(--mint)}.jigsaw-products section.amber{--tone:var(--amber)}
 .jigsaw-products section:hover{border-color:var(--tone)}
 .jigsaw-product-icon{background:var(--tone);color:#fff}.jigsaw-product-icon svg{stroke-width:2.2}
 .jigsaw-demo{background:var(--tone)}.jigsaw-demo header{padding:14px 18px;border-radius:16px;background:var(--paper)}.jigsaw-demo header .jigsaw-product-icon{width:48px;height:48px}
@@ -197,3 +197,11 @@
 .jigsaw-full-copy p,.jigsaw-full-copy li{white-space:nowrap}.jigsaw-demo{min-height:470px}.jigsaw-demo.mint footer{animation-delay:3.2s}
 @media(max-width:640px){.jigsaw-shell .jigsaw-products .jigsaw-btn{width:100%}.jigsaw-products section>strong{font-size:22px}}
 @media(max-width:380px){.jigsaw-products section>strong{font-size:20px}.jigsaw-products section>strong+span{font-size:14px}}
+/* Six boxes: two rows of three, each with the same lines and a full-width button */
+.jigsaw-products{grid-template-columns:repeat(3,minmax(0,1fr))}.jigsaw-products section,.jigsaw-products.compact section{min-height:268px;padding:26px 24px 24px}
+.jigsaw-shell .jigsaw-products .jigsaw-btn{position:relative;right:auto;bottom:auto;width:100%;margin-top:14px}.jigsaw-products section>strong{font-size:22px}
+.jigsaw-products section:nth-child(5){animation-delay:.24s}.jigsaw-products section:nth-child(6){animation-delay:.3s}
+.jigsaw-connected-systems>div{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.jigsaw-shell .jigsaw-connected-systems .jigsaw-card{flex-direction:row;gap:14px;padding:14px 20px;font-size:16px}.jigsaw-connected-systems .jigsaw-card>i{position:static;margin-left:auto}
+@media(max-width:1180px){.jigsaw-products{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.jigsaw-products{grid-template-columns:minmax(0,1fr)}.jigsaw-products section,.jigsaw-products.compact section{min-height:230px}.jigsaw-connected-systems>div{grid-template-columns:minmax(0,1fr);gap:10px}}
+.jigsaw-demo.mint .jigsaw-demo-chat .mine{background:var(--blue)}

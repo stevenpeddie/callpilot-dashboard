@@ -21,12 +21,14 @@ export function pageInPlan(products: string[] | undefined, page: string): boolea
 /** Clients see the name of the product they bought. */
 export const clientName = (products: string[] | undefined, key: string, name: string) => products && key === 'ai-calls' ? 'Applicant Screening Call' : name;
 
-/** The four products a new client sees. No prices are shown here. */
+/** The six boxes every client sees, in two rows of three. No prices are shown here. */
 export const PRODUCTS = [
   { key: 'voip', slug: 'voip', name: 'VoIP', icon: Phone, tint: 'mint', line: 'Voice recognition automation', points: ['Say it and documents are sent', 'Calls saved to your CRM / ATS', 'Hold, mute and transfer'] },
   { key: 'ai-calls', slug: 'screening', name: 'Applicant Screening Call', icon: Mic, tint: 'blue', line: 'Pre-qualifies applicants 24/7', points: ['Asks your job questions', 'Collects their documents', 'Updates your CRM / ATS'] },
-  { key: 'automations', slug: 'automation', name: 'Automation', icon: Zap, tint: 'amber', line: 'WhatsApp, SMS, Email to ATS / CRM', points: ['Messages saved to the record', 'Attachments filed for you', 'Missed calls followed up'] },
   { key: 'chatbot', slug: 'chatbot', name: 'Recruiter Chatbot', icon: MessageCircle, tint: 'red', soon: true, line: 'Screens applicants by WhatsApp', points: ['Asks your job questions', 'Collects their documents', 'Updates your CRM / ATS'] },
+  { key: 'automations', slug: 'automation', name: 'Automation', icon: Zap, tint: 'amber', line: 'WhatsApp, SMS, Email to ATS / CRM', points: ['Messages saved to the record', 'Attachments filed for you', 'Missed calls followed up'] },
+  { key: 'whatsapp', slug: 'messages', name: 'Messages', icon: MessageSquareText, tint: 'mint', line: 'WhatsApp and SMS in one inbox', points: ['One chat for each contact', 'SMS if WhatsApp fails', 'Saved to your CRM / ATS'] },
+  { key: 'microsoft365', slug: 'email', name: 'Email', icon: Mail, tint: 'blue', line: 'Google and Microsoft mailboxes', points: ['New client orders flagged', 'Attachments filed for you', 'Timesheets sent to payroll'] },
 ];
 type Product = typeof PRODUCTS[number];
 export const productPath = (slug: string) => `${ROOT}/products/${slug}`;
@@ -50,12 +52,12 @@ function ProductIcon({ product, size = 28 }: { product: Product; size?: number }
   return <span className={`jigsaw-product-icon ${product.tint}`} aria-hidden="true"><i /><Icon size={size} /></span>;
 }
 
-/** Four boxes. Each one opens full screen. */
+/** Six boxes. Each one opens full screen. */
 export function JigsawProducts({ products = [] }: { products?: string[] }) {
   const connections = useConnections();
   return <div className="jigsaw-overview">
     <header className="jigsaw-heading"><h1>{products.length ? 'Add Products' : 'Choose Your Products'}</h1></header>
-    <div className="jigsaw-products">{PRODUCTS.map((item) => <section key={item.key} className="jigsaw-card" aria-label={item.name}>
+    <div className="jigsaw-products">{PRODUCTS.map((item) => <section key={item.key} className={`jigsaw-card ${item.tint}`} aria-label={item.name}>
       <Link className="jigsaw-product-open" href={productPath(item.slug)} aria-label={`Open ${item.name}`} />
       <span className="jigsaw-product-top"><ProductIcon product={item} /><ProductStatus product={item} products={products} connections={connections} /></span>
       <strong>{item.name}</strong><span>{item.line}</span>
@@ -64,17 +66,14 @@ export function JigsawProducts({ products = [] }: { products?: string[] }) {
   </div>;
 }
 
-// What a connected business sees, named as clients know them. One tile per system, never repeated.
+// Systems behind the six boxes. Messages and Email have boxes of their own, so they are not repeated here.
 const LIVE_SYSTEMS = [
   { layer: 'ats', name: 'CRM / ATS', icon: Database, tint: 'blue', page: 'ats' },
-  { layer: 'whatsapp', name: 'WhatsApp', icon: MessageCircle, tint: 'mint', page: 'whatsapp' },
-  { layer: 'whatsapp', name: 'SMS', icon: MessageSquareText, tint: 'blue', page: 'whatsapp' },
-  { layer: 'microsoft365', name: 'Email', icon: Mail, tint: 'amber', page: 'microsoft365' },
   { layer: 'timesheets', name: 'Timesheets', icon: Clock3, tint: 'red', page: 'timesheets' },
   { layer: 'xero', name: 'Accounts', icon: BarChart3, tint: 'mint', page: 'xero' },
   { layer: 'calendar', name: 'Calendar', icon: CalendarDays, tint: 'amber', page: 'calendar' },
 ];
-const WORKING_PAGE: Record<string, string> = { voip: `${ROOT}/workspace/phone`, 'ai-calls': '/dashboard/ai-call-flow-options', automations: `${ROOT}/automations` };
+const WORKING_PAGE: Record<string, string> = { voip: `${ROOT}/workspace/phone`, 'ai-calls': '/dashboard/ai-call-flow-options', automations: `${ROOT}/automations`, whatsapp: `${ROOT}/workspace/messages`, microsoft365: `${ROOT}/microsoft365` };
 
 /** The clean home page once a business is connected. Figures and charts are one click away in Activity. */
 export function JigsawHome({ overview }: { overview: Overview }) {
@@ -86,7 +85,7 @@ export function JigsawHome({ overview }: { overview: Overview }) {
   return <div className="jigsaw-overview">
     <header className="jigsaw-heading"><h1>Your Dashboard</h1><div className="jigsaw-header-actions"><Link className="jigsaw-btn" href={`${ROOT}/activity`}>View activity</Link><Link className="jigsaw-btn jigsaw-btn-primary" href={`${ROOT}/workspace/calls`}>Open workspace</Link></div></header>
     <div className="jigsaw-products compact">{PRODUCTS.map((item) => { const isLive = !item.soon && live(item.key);
-      return <section key={item.key} className="jigsaw-card" aria-label={item.name}>
+      return <section key={item.key} className={`jigsaw-card ${item.tint}`} aria-label={item.name}>
         <Link className="jigsaw-product-open" href={isLive ? WORKING_PAGE[item.key] : productPath(item.slug)} aria-label={`Open ${item.name}`} />
         <span className="jigsaw-product-top"><ProductIcon product={item} />{isLive ? <span className="jigsaw-pill live"><i aria-hidden="true" />Live</span> : <ProductStatus product={item} products={products || []} connections={connections} />}</span>
         <strong>{item.name}</strong><span>{item.line}</span>
@@ -111,6 +110,8 @@ function ProductDemo({ product }: { product: Product }) {
     {product.key === 'ai-calls' && <>{head('Priya Shah', 'Forklift Driver')}{rows([['Right to work?', 'Yes'], ['Forklift licence?', 'Yes'], ['Able to travel to site?', 'Yes']])}{foot('soon', 'Documents Requested')}</>}
     {product.key === 'chatbot' && <>{head('Aaron Blake', 'WhatsApp')}<div className="jigsaw-demo-chat"><p>Hi Aaron, do you have a forklift licence?</p><p className="mine">Yes</p><p>Please reply with a photo of it.</p><p className="mine">Photo sent</p></div>{foot('live', 'Documents Received')}</>}
     {product.key === 'voip' && <>{head('You Say On The Call', '\u201cI\u2019ll send you our terms\u201d')}{rows([['Terms of Business', 'Sent'], ['CRM / ATS record', 'Updated'], ['Call recording', 'Saved']])}{foot('live', 'Call Saved')}</>}
+    {product.key === 'whatsapp' && <>{head('Megan Cole', 'WhatsApp and SMS')}<div className="jigsaw-demo-chat"><p>Are you free for a shift tomorrow?</p><p className="mine">Yes, what time?</p><p>7am at the main site.</p><p className="mine">See you there</p></div>{foot('live', 'Saved To Record')}</>}
+    {product.key === 'microsoft365' && <>{head('Bright Path Foods', 'New email')}{rows([['Client order', 'Flagged'], ['Attachment', 'Filed'], ['Timesheet', 'Sent']])}{foot('live', 'Inbox Sorted')}</>}
     {product.key === 'automations' && <>{head('Aaron Blake', 'WhatsApp, SMS and email')}{rows([['WhatsApp message', 'Saved'], ['Email attachment', 'Filed'], ['CRM / ATS record', 'Updated']])}{foot('live', 'Record Updated')}</>}
   </div>;
 }
