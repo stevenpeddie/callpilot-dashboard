@@ -23,8 +23,8 @@ export const clientName = (products: string[] | undefined, key: string, name: st
 
 /** The four products a new client sees. No prices are shown here. */
 export const PRODUCTS = [
-  { key: 'ai-calls', slug: 'screening', name: 'Applicant Screening Call', icon: Mic, tint: 'blue', line: 'Calls and qualifies applicants 24/7', points: ['Asks your job questions', 'Collects documents by SMS or WhatsApp', 'Updates your CRM / ATS'] },
   { key: 'voip', slug: 'voip', name: 'VoIP', icon: Phone, tint: 'mint', line: 'Business calls on your own number', points: ['Hold, mute and transfer', 'Voicemail', 'Call recording'] },
+  { key: 'ai-calls', slug: 'screening', name: 'Applicant Screening Call', icon: Mic, tint: 'blue', line: 'Calls and qualifies applicants 24/7', points: ['Asks your job questions', 'Collects documents by SMS or WhatsApp', 'Updates your CRM / ATS'] },
   { key: 'automations', slug: 'automation', name: 'Automation', icon: Zap, tint: 'amber', line: 'Your calls and messages do the admin', points: ['Call from your CRM / ATS', 'Voice commands send documents', 'Calls, WhatsApp and SMS saved to the record'] },
   { key: 'chatbot', slug: 'chatbot', name: 'Recruiter Chatbot', icon: MessageCircle, tint: 'red', soon: true, line: 'Qualifies applicants by WhatsApp and SMS', points: ['Asks your job questions', 'Collects documents in the chat', 'Updates your CRM / ATS'] },
 ];
