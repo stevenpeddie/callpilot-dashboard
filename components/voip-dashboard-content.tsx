@@ -1,10 +1,23 @@
 "use client"
 
+import { useInfiniteList } from "@/hooks/use-infinite-list"
+import { InfiniteListFooter } from "@/components/infinite-list-footer"
+
+import { PhoneMessages } from "@/components/jigsaw/message-conversations"
+import "@/app/dashboard/ai-jigsaw/jigsaw.css"
 import React, { useState, useEffect, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
+import Link from "next/link"
+import { apiRequest, type Contact } from "@/services/jigsaw-service"
+import { normalizeBusinessPhoneNumber } from "@/components/jigsaw/business-phone-link"
 import { BASE_URL } from "@/lib/baseUrl"
+import { callFailureMessage, rtcFailureMessage } from "@/lib/voice-failures"
+import { createAuthorizedCall, fetchTelnyxToken, getVoiceRegistration, loadTelnyxSdk } from "@/lib/voip-connection"
+import { createJobAdderCallOpener, jobAdderProfiles, type JobAdderProfile } from "@/lib/jobadder-call-profiles"
 import { cookieUtils } from "@/services/auth-service"
 import { profileService } from "@/services/profile-service"
+import { useWhatsAppCalling } from "@/hooks/use-whatsapp-calling"
+import { callChannelLabel, isWhatsAppNumber, rtcCallChannel, whatsAppCalling, whatsAppPermissionAllowsCall } from "@/services/whatsapp-calling-service"
 import {
     ArrowLeft,
     Phone,
@@ -21,7 +34,12 @@ import {
     Loader2,
     Voicemail,
     Radio,
-    Volume2
+    Volume2,
+    Building2,
+    Mail,
+    Users,
+    RefreshCw,
+    ExternalLink
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -32,19 +50,37 @@ interface CallItem {
     uid?: string;
     id?: string | number;
     direction: "inbound" | "outbound";
+    channel?: "phone" | "whatsapp";
+    business_number?: string;
     status: string;
     number: string;
+    contact_uid?: string | null;
+    match_state?: "matched" | "ambiguous" | "unknown";
     contact_name?: string | null;
     started_at: string;
     duration: number;
     handled_by?: string | null;
     has_voicemail?: boolean;
+    hangup_cause?: string;
+    failure_reason?: string;
+    provider_error_code?: string;
+}
+
+interface PhoneSetup {
+    local_checks_ok: boolean;
+    organization_name: string;
+    main_number: string | null;
+    checks: { code: string; ok: boolean; message: string }[];
+    configuration: { credential_connection_id: string; call_control_app_id: string; public_base_url: string; voice_webhook_url: string };
 }
 
 interface VoicemailItem {
     uid?: string;
     id?: string | number;
     from: string;
+    contact_uid?: string | null;
+    contact_name?: string | null;
+    match_state?: "matched" | "ambiguous" | "unknown";
     created_at: string;
     duration: number;
     is_read: boolean;
@@ -53,6 +89,10 @@ interface VoicemailItem {
     read_url?: string;
 }
 
+interface TransferSession {
+    uid: string; call_uid: string; mode: 'blind' | 'consult'; status: string;
+    target: string; can_complete: boolean; can_cancel: boolean; detail: string;
+}
 interface Colleague {
     uid: string;
     name: string;
@@ -66,15 +106,49 @@ interface VoiceConfig {
     transferUrl: string;
     voicemailsUrl: string;
     callsUrl: string;
-    extensionUid?: string;
+    callerLookupUrl: string;
     callerId?: string;
 }
 
-interface VoipDashboardContentProps {
-    flowUid?: string;
+interface ContactLookupResponse {
+    source: "AI Jigsaw";
+    found: boolean;
+    match_state: "matched" | "ambiguous" | "unknown";
+    contact: Contact | null;
+    matches: Contact[];
+    jobadder_profiles?: JobAdderProfile[];
 }
 
-export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
+interface CallerLookupState {
+    phone: string;
+    loading: boolean;
+    error: string | null;
+    data: ContactLookupResponse | null;
+}
+
+export interface PhoneSessionState {
+    channel?: "phone" | "whatsapp";
+    status: "online" | "offline" | "connecting";
+    active: boolean;
+    incoming: boolean;
+    dialing: boolean;
+    label: string;
+}
+interface VoipDashboardContentProps {
+    flowUid?: string;
+    embedded?: boolean;
+    prefillNumber?: string | null;
+    prefillChannel?: "phone" | "whatsapp";
+    onPhoneStateChange?: (state: PhoneSessionState) => void;
+}
+
+const JIGSAW_CONTACTS_HREF = "/dashboard/ai-jigsaw/workspace/contacts"
+const contactRecordHref = (uid: string) => `/dashboard/ai-jigsaw/workspace/record/${encodeURIComponent(uid)}`
+const safeAtsUrl = (value?: string) => {
+    try { const url = new URL(value || ""); return url.protocol === "https:" ? url.href : "" } catch { return "" }
+}
+
+export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber, prefillChannel, onPhoneStateChange }: VoipDashboardContentProps) {
     const router = useRouter()
     const VOICE_BASE = BASE_URL
 
@@ -86,21 +160,29 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
         transferUrl: `${VOICE_BASE}/voice/api/transfer/`,
         voicemailsUrl: `${VOICE_BASE}/voice/api/voicemails/`,
         callsUrl: `${VOICE_BASE}/voice/api/calls/`,
-        extensionUid: "",
+        callerLookupUrl: `${VOICE_BASE}/voice/api/contact-lookup/`,
         callerId: ""
     })
 
     // User & Organization meta
     const [orgName, setOrgName] = useState<string>("CallPilot")
     const [userName, setUserName] = useState<string>("User")
-    const [extension, setExtension] = useState<string>("101")
-    const [mainNumber, setMainNumber] = useState<string>("0131 367 1667")
+    const [extension, setExtension] = useState<string>("—")
+    const [mainNumber, setMainNumber] = useState<string>("Checking…")
 
     // UI and Connection State
-    const [status, setStatus] = useState<"online" | "offline" | "connecting">("offline")
+    const [status, setStatus] = useState<"online" | "offline" | "connecting">("connecting")
     const [statusDetail, setStatusDetail] = useState<string>("")
     const [soundBannerVisible, setSoundBannerVisible] = useState(false)
+    const [callError, setCallError] = useState<string | null>(null)
+    const [phoneSetup, setPhoneSetup] = useState<PhoneSetup | null>(null)
+    const [phoneSetupError, setPhoneSetupError] = useState("")
+    const [phoneSetupBusy, setPhoneSetupBusy] = useState(false)
+    const [isDialing, setIsDialing] = useState(false)
     const [dialNumber, setDialNumber] = useState("")
+    const [callType, setCallType] = useState<"phone" | "whatsapp">("phone")
+    const whatsAppTarget = normalizeBusinessPhoneNumber(dialNumber) || ""
+    const whatsApp = useWhatsAppCalling(whatsAppTarget, callType === "whatsapp")
     const [currentTab, setCurrentTab] = useState<"recent" | "missed" | "voicemail">("recent")
 
     // Active & Incoming Call States
@@ -112,6 +194,16 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
     const [isAnswering, setIsAnswering] = useState(false)
     const [held, setHeld] = useState(false)
     const [muted, setMuted] = useState(false)
+    const [callerLookup, setCallerLookup] = useState<CallerLookupState | null>(null)
+    const [blockedProfileUrls, setBlockedProfileUrls] = useState<string[]>([])
+    const profileOpenerRef = useRef<ReturnType<typeof createJobAdderCallOpener> | null>(null)
+    if (!profileOpenerRef.current) profileOpenerRef.current = createJobAdderCallOpener(url => {
+        const tab = window.open('about:blank', '_blank')
+        if (!tab) return false
+        // Sever access to CallPilot before loading the external profile.
+        try { tab.opener = null; tab.location.replace(url); return true }
+        catch { tab.close(); return false }
+    })
 
     // Transfer States
     const [showTransferPanel, setShowTransferPanel] = useState(false)
@@ -121,8 +213,53 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
     const [transferMsg, setTransferMsg] = useState("")
     const [isTransferring, setIsTransferring] = useState(false)
 
+    const [transferMode, setTransferMode] = useState<'blind' | 'consult'>('consult')
+    const [transferSession, setTransferSession] = useState<TransferSession | null>(null)
+    const [showMessages, setShowMessages] = useState(false)
+
+    const transferUid = transferSession?.uid, transferStatus = transferSession?.status
+    useEffect(() => {
+        if (!transferUid || ['completed', 'recalled', 'ended'].includes(transferStatus || '')) return
+        let disposed = false, loading = false
+        const poll = async () => {
+            if (loading) return
+            loading = true
+            try {
+                const next = await apiRequest<TransferSession>(`/voice/api/transfers/${transferUid}/`)
+                if (!disposed) { setTransferSession(next); setTransferMsg(next.detail || next.status.replaceAll('_', ' ')) }
+            } catch (error) { if (!disposed) setTransferMsg(error instanceof Error ? error.message : 'Check transfer status.') }
+            finally { loading = false }
+        }
+        const timer = window.setInterval(() => { void poll() }, 1500)
+        return () => { disposed = true; window.clearInterval(timer) }
+    }, [transferUid, transferStatus])
+
+    const [sharedCall, setSharedCall] = useState<{ uid: string; number: string } | null>(null)
+    const [endingSharedCall, setEndingSharedCall] = useState(false)
+    useEffect(() => {
+        let disposed = false, busy = false
+        const load = async () => {
+            if (busy) return
+            busy = true
+            try { const value = await apiRequest<{ call: { uid: string; number: string } | null }>('/voice/api/active/'); if (!disposed) setSharedCall(value.call) }
+            catch { /* Keep the last confirmed call on transient network loss. */ }
+            finally { busy = false }
+        }
+        void load()
+        const timer = window.setInterval(() => { void load() }, 3000)
+        return () => { disposed = true; window.clearInterval(timer) }
+    }, [])
+    const endSharedCall = async () => {
+        if (!sharedCall || endingSharedCall) return
+        setEndingSharedCall(true)
+        try { await apiRequest('/voice/api/active/', { method: 'POST', body: JSON.stringify({ call_uid: sharedCall.uid }) }); setSharedCall(null) }
+        catch (error) { setCallError(error instanceof Error ? error.message : 'Call ending was not confirmed.') }
+        finally { setEndingSharedCall(false) }
+    }
+
     // List Data
-    const [callsList, setCallsList] = useState<CallItem[]>([])
+    const callHistory = useInfiniteList<CallItem>(`/voice/api/calls/?filter=${currentTab === "missed" ? "missed" : ""}`, 'calls')
+    const callsList = callHistory.items
     const [voicemailsList, setVoicemailsList] = useState<VoicemailItem[]>([])
     const [unreadVoicemails, setUnreadVoicemails] = useState<number>(0)
     const [listErrorMessage, setListErrorMessage] = useState<string | null>(null)
@@ -146,124 +283,42 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
     const currentTabRef = useRef<"recent" | "missed" | "voicemail">("recent")
     const isConnectingRef = useRef<boolean>(false)
     const clientReadyRef = useRef<boolean>(false)
+    const connectionLifecycleRef = useRef<AbortController | null>(null)
+    const clientDisconnectRef = useRef<Promise<void>>(Promise.resolve())
+    const userEndedCallsRef = useRef<Set<string>>(new Set())
     const dialedNumberRef = useRef<string>("")
+    const whatsAppCallIdsRef = useRef<Set<string>>(new Set())
+    const isDialingRef = useRef<boolean>(false)
+    const callerLookupPhoneRef = useRef<string>("")
+    const callerLookupRequestRef = useRef<number>(0)
+    const callerLookupAbortRef = useRef<AbortController | null>(null)
     const baseTitleRef = useRef<string>(typeof document !== "undefined" ? document.title : "")
 
-    // ---- Microphone preflight (Windows PCs often have no/blocked/busy mic) ----
-    const [micIssue, setMicIssue] = useState<string | null>(null)
-
-    const micErrorMessage = (err: any): string => {
-        const name = err?.name || ""
-        if (name === "NotFoundError" || name === "DevicesNotFoundError")
-            return "No microphone found. Plug in a headset/microphone and make sure Windows Settings > Sound > Input shows one."
-        if (name === "NotAllowedError" || name === "PermissionDeniedError" || name === "SecurityError")
-            return "Microphone is blocked. Click the lock icon in the address bar, allow Microphone, and also check Windows Settings > Privacy > Microphone."
-        if (name === "NotReadableError" || name === "TrackStartError" || name === "AbortError")
-            return "Microphone is busy or unavailable. Close other apps using it (Teams, Zoom, Skype) and check the default input device in Windows Sound settings."
-        if (name === "OverconstrainedError")
-            return "The selected microphone is not usable. Choose a different default input device."
-        return err?.message ? `Microphone error: ${err.message}` : "Could not access the microphone."
-    }
-
-    // Opens the mic once to trigger the browser permission prompt and verify it works.
-    const ensureMic = async (): Promise<boolean> => {
-        if (typeof navigator === "undefined") return true
-        if (!navigator.mediaDevices?.getUserMedia) {
-            setMicIssue("Calls need a secure (https) page and a browser with microphone support.")
-            return false
-        }
+    const loadPhoneSetup = useCallback(async (signal?: AbortSignal) => {
+        setPhoneSetupBusy(true)
+        setPhoneSetupError("")
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-            stream.getTracks().forEach((t) => t.stop())
-            setMicIssue(null)
-            return true
-        } catch (err: any) {
-            console.error("[VOIP] microphone check failed", err)
-            setMicIssue(micErrorMessage(err))
-            return false
+            const data = await apiRequest<PhoneSetup>("/voice/api/setup/", { signal })
+            if (signal?.aborted) return
+            setPhoneSetup(data)
+            setMainNumber(data.main_number || "Not configured")
+            setOrgName(data.organization_name)
+            cfgRef.current.callerId = data.main_number || ""
+        } catch (error: any) {
+            if (!signal?.aborted) setPhoneSetupError(error.message || "Unable to check the backend phone setup.")
+        } finally {
+            if (!signal?.aborted) setPhoneSetupBusy(false)
         }
-    }
-
-    useEffect(() => {
-        if (typeof navigator === "undefined" || !navigator.mediaDevices) return
-        const passiveCheck = async () => {
-            try {
-                const devices = await navigator.mediaDevices.enumerateDevices()
-                if (!devices.some((d) => d.kind === "audioinput")) {
-                    setMicIssue("No microphone found. Plug in a headset/microphone and make sure Windows Settings > Sound > Input shows one.")
-                    return
-                }
-                const perm = await (navigator as any).permissions?.query?.({ name: "microphone" }).catch(() => null)
-                if (perm?.state === "denied") setMicIssue(micErrorMessage({ name: "NotAllowedError" }))
-                else setMicIssue((prev) => (prev && prev.startsWith("No microphone") ? null : prev))
-            } catch { /* ignore */ }
-        }
-        passiveCheck()
-        navigator.mediaDevices.addEventListener?.("devicechange", passiveCheck)
-        // Ask for mic permission on the first click so it is already granted before a call comes in.
-        const warm = () => { void ensureMic() }
-        window.addEventListener("pointerdown", warm, { once: true })
-        return () => {
-            navigator.mediaDevices.removeEventListener?.("devicechange", passiveCheck)
-            window.removeEventListener("pointerdown", warm)
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
-    // ---- One-click diagnostics (mic, audio output, media-server reachability) ----
-    const [diagLines, setDiagLines] = useState<{ ok: boolean; text: string }[] | null>(null)
-    const [diagRunning, setDiagRunning] = useState(false)
-
-    const runDiagnostics = async () => {
-        setDiagRunning(true)
-        const out: { ok: boolean; text: string }[] = []
-        const push = (ok: boolean, text: string) => { out.push({ ok, text }); setDiagLines([...out]) }
-        setDiagLines([])
-        try {
-            const ua = typeof navigator !== "undefined" ? navigator.userAgent : ""
-            push(true, `Browser: ${ua.includes("Edg/") ? "Edge" : ua.includes("Firefox/") ? "Firefox" : ua.includes("Chrome/") ? "Chrome" : "Other"} on ${/Windows/.test(ua) ? "Windows" : /Mac/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "unknown OS"}`)
-            push(typeof window !== "undefined" && window.isSecureContext, window.isSecureContext ? "Secure (https) page: OK" : "Page is not secure (https). Calls need https.")
-            push(!!(window as any).RTCPeerConnection, (window as any).RTCPeerConnection ? "WebRTC supported: OK" : "WebRTC is not available in this browser.")
-
-            const micOk = await ensureMic()
-            push(micOk, micOk ? "Microphone: OK" : "Microphone: FAILED - see the red message above")
-
-            try {
-                const devs = await navigator.mediaDevices.enumerateDevices()
-                const ins = devs.filter((d) => d.kind === "audioinput").length
-                const outs = devs.filter((d) => d.kind === "audiooutput").length
-                push(ins > 0, `Audio inputs found: ${ins}`)
-                push(outs > 0, `Audio outputs found: ${outs}${outs === 0 ? " (check speakers/headset in Windows Sound settings)" : ""}`)
-            } catch { push(false, "Could not list audio devices") }
-
-            // Media-server reachability: gather ICE candidates from Telnyx STUN/TURN.
-            await new Promise<void>((resolve) => {
-                let srflx = false, relay = false, done = false
-                const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.telnyx.com:3478" }, { urls: "turn:turn.telnyx.com:3478?transport=tcp", username: "testuser000", credential: "test0000" }] })
-                const finish = () => {
-                    if (done) return
-                    done = true
-                    try { pc.close() } catch { /* ignore */ }
-                    push(srflx, srflx ? "Reach Telnyx media servers (UDP/STUN): OK" : "Telnyx media servers (UDP/STUN) NOT reachable - a firewall, VPN or antivirus is probably blocking WebRTC. Try another network or disable the VPN.")
-                    if (!srflx) push(relay, relay ? "TURN relay (TCP) reachable - calls may still work" : "TURN relay NOT reachable either")
-                    resolve()
-                }
-                pc.createDataChannel("diag")
-                pc.onicecandidate = (e) => {
-                    const c = e.candidate?.candidate || ""
-                    if (c.includes(" typ srflx")) srflx = true
-                    if (c.includes(" typ relay")) relay = true
-                    if (!e.candidate) finish()
-                }
-                pc.createOffer().then((o) => pc.setLocalDescription(o)).catch(() => finish())
-                setTimeout(finish, 6000)
-            })
-
-            push(status === "online", status === "online" ? "Phone registered with Telnyx: Online" : `Phone registration: ${status}${statusDetail ? " - " + statusDetail : ""}`)
-        } finally {
-            setDiagRunning(false)
+    // Same-tab navigation fills the existing phone without recreating its RTC client.
+    useEffect(() => {
+        const requested = normalizeBusinessPhoneNumber(prefillNumber);
+        if (requested && !activeCallRef.current && !incomingCallRef.current && !isDialingRef.current) {
+            setDialNumber(requested);
         }
-    }
+        if (prefillChannel && !activeCallRef.current && !incomingCallRef.current && !isDialingRef.current) setCallType(prefillChannel);
+    }, [prefillNumber, prefillChannel]);
 
     // Keep refs synchronized
     useEffect(() => {
@@ -291,6 +346,33 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
             lower === "active call" ||
             lower === "incoming call"
         )
+    }
+
+    const normalizeLookupPhone = (value: any): string => {
+        if (!value || typeof value !== "string" || isPlaceholder(value)) return ""
+        const trimmed = value.trim()
+        const digits = trimmed.replace(/\D/g, "")
+        if (digits.length < 5) return ""
+
+        const compact = trimmed.replace(/[^\d+]/g, "")
+        if (!compact) return ""
+
+        if (compact.startsWith("+")) {
+            return `+${compact.slice(1).replace(/\+/g, "")}`
+        }
+
+        return compact.replace(/\+/g, "")
+    }
+
+    const sanitizeCallableNumber = (value: any): string => {
+        if (!value || typeof value !== "string" || isPlaceholder(value)) return ""
+        const trimmed = value.trim()
+        if (!trimmed) return ""
+
+        const digits = trimmed.replace(/\D/g, "")
+        if (!digits) return ""
+
+        return trimmed.startsWith("+") ? `+${digits}` : digits
     }
 
     // Helper: callerOf(call)
@@ -332,6 +414,133 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
         return ""
     }
 
+    const stopMediaStream = (stream?: MediaStream | null) => {
+        stream?.getTracks().forEach(track => {
+            try { track.stop() } catch { }
+        })
+    }
+
+    const friendlyMediaError = (error: any): string => {
+        const name = String(error?.name || "")
+        const message = String(error?.message || error || "")
+
+        if (message) {
+            const lower = message.toLowerCase()
+            if (
+                lower.includes("microphone access is blocked") ||
+                lower.includes("microphone permission") ||
+                lower.includes("secure context") ||
+                lower.includes("https")
+            ) {
+                return message
+            }
+        }
+
+        switch (name) {
+            case "NotAllowedError":
+            case "PermissionDeniedError":
+            case "SecurityError":
+                return "Microphone access is blocked. Allow microphone access in Chrome site settings and Windows privacy settings, then try again."
+            case "NotFoundError":
+            case "DevicesNotFoundError":
+                return "No microphone was found. Connect or enable a microphone, then try again."
+            case "NotReadableError":
+            case "TrackStartError":
+                return "Chrome could not start the microphone. Close other apps using it, check Windows microphone privacy settings, then try again."
+            case "OverconstrainedError":
+            case "ConstraintNotSatisfiedError":
+                return "The selected microphone could not be used. Choose the system default microphone in Chrome, then try again."
+            case "AbortError":
+                return "The microphone stopped while the call was starting. Try again after reconnecting the microphone."
+            case "TypeError":
+                return "This browser context cannot access the microphone. Use Chrome on HTTPS or localhost."
+            default:
+                return message || "Could not start the call. Check microphone permission and try again."
+        }
+    }
+
+    const telnyxErrorMessage = (error: any): string => {
+        const code = Number(error?.code)
+        switch (code) {
+            case 40001:
+                return "Chrome could not create the WebRTC offer. Refresh the page and try the call again."
+            case 40005:
+                return "Could not send the call request to Telnyx. Check the connection and try again."
+            case 42001:
+                return "Microphone access is blocked. Allow microphone access in Chrome site settings and Windows privacy settings, then try again."
+            case 42002:
+                return "No microphone was found. Connect or enable a microphone, then try again."
+            case 42003:
+                return "Chrome could not access the microphone. Close other apps using it, then try again."
+            case 44002:
+                return "The phone number is missing or invalid. Enter a valid destination number and try again."
+            case 45001:
+            case 45002:
+                return "The Telnyx signaling connection was interrupted. Check the network and try again."
+            case 46003:
+                return "The phone registration expired. Reconnecting now; try again when the badge is Online."
+            case 48001:
+                return "This device is offline. Reconnect to the internet and try again."
+            default:
+                return error?.message || "Call setup failed. Check the console for details and try again."
+        }
+    }
+
+    const ensureMicrophoneReady = async (): Promise<MediaStream> => {
+        if (typeof window === "undefined" || typeof navigator === "undefined") {
+            throw new Error("Calls can only start in a browser.")
+        }
+
+        if (!window.isSecureContext) {
+            throw new Error("Voice calling needs HTTPS or localhost so Chrome can use the microphone.")
+        }
+
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+            throw new Error("This browser does not support microphone access required for calls.")
+        }
+
+        try {
+            const permission = await navigator.permissions?.query?.({ name: "microphone" as PermissionName })
+            if (permission?.state === "denied") {
+                throw new Error("Microphone access is blocked. Allow microphone access in Chrome site settings and Windows privacy settings, then try again.")
+            }
+        } catch (error: any) {
+            if (String(error?.message || "").toLowerCase().includes("microphone access is blocked")) {
+                throw error
+            }
+        }
+
+        let stream: MediaStream | null = null
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true
+                },
+                video: false
+            })
+        } catch {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false })
+            } catch (secondError) {
+                throw secondError
+            }
+        }
+
+        if (!stream) {
+            throw new Error("Chrome could not open the microphone.")
+        }
+
+        const hasLiveAudio = stream.getAudioTracks().some(track => track.readyState === "live")
+        if (!hasLiveAudio) {
+            stopMediaStream(stream)
+            throw new Error("Chrome opened the microphone, but no live audio track was available.")
+        }
+
+        return stream
+    }
+
     // API fetch wrapper matching portal.js
     const api = async (url: string, opts: RequestInit = {}) => {
         const token = cookieUtils.get("access")
@@ -354,9 +563,69 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
         })
         const data = await res.json().catch(() => ({}))
         if (!res.ok) {
-            throw new Error(data.error || `HTTP ${res.status}`)
+            throw new Error(data.error || data.detail || `HTTP ${res.status}`)
         }
         return data
+    }
+
+    const resetCallerLookup = () => {
+        callerLookupRequestRef.current += 1
+        callerLookupPhoneRef.current = ""
+        if (callerLookupAbortRef.current) {
+            callerLookupAbortRef.current.abort()
+            callerLookupAbortRef.current = null
+        }
+        setCallerLookup(null)
+        setBlockedProfileUrls([])
+    }
+
+    const startCallerLookup = (rawPhone: any) => {
+        const phone = normalizeLookupPhone(rawPhone)
+        if (!phone || callerLookupPhoneRef.current === phone) return
+
+        callerLookupPhoneRef.current = phone
+        setBlockedProfileUrls([])
+        callerLookupRequestRef.current += 1
+        const requestId = callerLookupRequestRef.current
+
+        if (callerLookupAbortRef.current) {
+            callerLookupAbortRef.current.abort()
+        }
+
+        const controller = new AbortController()
+        callerLookupAbortRef.current = controller
+        setCallerLookup({ phone, loading: true, error: null, data: null })
+
+        const separator = cfgRef.current.callerLookupUrl.includes("?") ? "&" : "?"
+        const lookupUrl = `${cfgRef.current.callerLookupUrl}${separator}phone=${encodeURIComponent(phone)}`
+
+        api(lookupUrl, { signal: controller.signal })
+            .then((data: ContactLookupResponse) => {
+                if (controller.signal.aborted || callerLookupRequestRef.current !== requestId) return
+
+                const normalizedData: ContactLookupResponse = {
+                    ...data,
+                    contact: data?.match_state === "matched" ? data.contact : null,
+                    matches: Array.isArray(data?.matches) ? data.matches : []
+                }
+
+                setCallerLookup({
+                    phone,
+                    loading: false,
+                    error: null,
+                    data: normalizedData
+                })
+            })
+            .catch((e: any) => {
+                if (controller.signal.aborted || callerLookupRequestRef.current !== requestId) return
+
+                setCallerLookup({
+                    phone,
+                    loading: false,
+                    error: e?.message || "Could not load AI Jigsaw caller details",
+                    data: null
+                })
+                    })
     }
 
     // Reliable Web Audio ringtone. A looping AudioBuffer is used instead of
@@ -394,6 +663,39 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
         return !!(activeCallRef.current && sameCall(activeCallRef.current, call) && dialedNumberRef.current)
     }
 
+    const phoneOfCall = (call: any): string => {
+        if (!call) return normalizeLookupPhone(dialedNumberRef.current)
+        if (typeof call === "string") return normalizeLookupPhone(call)
+
+        const o = call.options || {}
+        const candidates = isDefinitelyOutbound(call)
+            ? [
+                o.destinationNumber,
+                call.destinationNumber,
+                dialedNumberRef.current,
+                o.remoteCallerNumber,
+                call.number,
+                call.callerNumber,
+                o.remoteCallerName
+            ]
+            : [
+                o.remoteCallerNumber,
+                call.callerNumber,
+                call.number,
+                o.callerNumber,
+                o.from,
+                o.remoteCallerName,
+                dialedNumberRef.current
+            ]
+
+        for (const candidate of candidates) {
+            const phone = normalizeLookupPhone(candidate)
+            if (phone) return phone
+        }
+
+        return normalizeLookupPhone(callerOf(call))
+    }
+
     // Answer the freshest live Telnyx Call object.
     //
     // Telnyx fixed the "distinct second inbound call cannot be answered" bug in
@@ -422,6 +724,7 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
 
         // Keep the actual object used for answering in React/ref state so subsequent
         // callUpdate events and Answer/Decline actions refer to the same instance.
+        if (rtcCallChannel(call) === "whatsapp") whatsAppCallIdsRef.current.add(callId(call))
         incomingCallRef.current = call
         setIncomingCall(call)
 
@@ -590,92 +893,25 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
         setListErrorMessage(null)
         try {
             if (currentTabRef.current === "voicemail") {
-                const res = await api(cfgRef.current.voicemailsUrl).catch(() => null)
-                const vms: VoicemailItem[] = res && res.voicemails ? res.voicemails : [
-                    {
-                        uid: "vm-1",
-                        id: "vm-1",
-                        from: "+44 161 496 0184",
-                        created_at: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
-                        duration: 38,
-                        is_read: false,
-                        ready: true,
-                        audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
-                        read_url: `${VOICE_BASE}/voice/api/voicemails/vm-1/read/`
-                    },
-                    {
-                        uid: "vm-2",
-                        id: "vm-2",
-                        from: "+44 770 090 0552",
-                        created_at: new Date(Date.now() - 1000 * 60 * 1440).toISOString(),
-                        duration: 52,
-                        is_read: true,
-                        ready: true,
-                        audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
-                        read_url: `${VOICE_BASE}/voice/api/voicemails/vm-2/read/`
-                    }
-                ]
+                const res = await api(cfgRef.current.voicemailsUrl)
+                const vms: VoicemailItem[] = Array.isArray(res?.voicemails) ? res.voicemails : []
                 setVoicemailsList(vms)
                 const unread = vms.filter(v => !v.is_read).length
                 setUnreadVoicemails(unread)
             } else {
-                const url = cfgRef.current.callsUrl + (currentTabRef.current === "missed" ? "?filter=missed" : "")
-                const res = await api(url).catch(() => null)
-                const calls: CallItem[] = res && res.calls ? res.calls : [
-                    {
-                        uid: "call-1",
-                        id: 1,
-                        direction: "inbound",
-                        status: "completed",
-                        number: "+44 20 7946 0912",
-                        contact_name: "Sarah Jenkins",
-                        started_at: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
-                        duration: 142,
-                        handled_by: "Ext 101"
-                    },
-                    {
-                        uid: "call-2",
-                        id: 2,
-                        direction: "inbound",
-                        status: "missed",
-                        number: "+44 161 496 0184",
-                        contact_name: "Marcus Davies",
-                        started_at: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
-                        duration: 0,
-                        has_voicemail: true
-                    },
-                    {
-                        uid: "call-3",
-                        id: 3,
-                        direction: "outbound",
-                        status: "completed",
-                        number: "+44 113 496 0833",
-                        contact_name: "David Smith",
-                        started_at: new Date(Date.now() - 1000 * 60 * 120).toISOString(),
-                        duration: 265,
-                        handled_by: "Ext 101"
-                    },
-                    {
-                        uid: "call-4",
-                        id: 4,
-                        direction: "inbound",
-                        status: "missed",
-                        number: "+44 20 8946 0233",
-                        contact_name: "Emma Wilson",
-                        started_at: new Date(Date.now() - 1000 * 60 * 300).toISOString(),
-                        duration: 0
-                    }
-                ]
-                setCallsList(calls)
+                callHistory.refresh()
             }
         } catch (e: any) {
             setListErrorMessage(e.message || "Failed to load calls")
         }
-    }, [VOICE_BASE])
+    }, [VOICE_BASE, callHistory.refresh])
+
+    const channelOfCall = (call: any) => rtcCallChannel(call) === "whatsapp" || (call && whatsAppCallIdsRef.current.has(callId(call))) ? "whatsapp" : "phone"
 
     // Incoming Call UI handling
     const showIncoming = (call: any) => {
         const id = callId(call)
+        setCallError(null)
 
         if (incomingCallRef.current && !sameCall(incomingCallRef.current, call)) {
             stopRinger(incomingCallRef.current)
@@ -684,6 +920,7 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
         incomingCallRef.current = call
         setIncomingCall(call)
         setIncomingCaller(callerOf(call))
+        startCallerLookup(phoneOfCall(call))
 
         // After Answer/Decline is clicked Telnyx can emit one final ringing update.
         // Do not let that stale update restart the ringtone.
@@ -698,6 +935,7 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
 
     // Active Call UI handling
     const showActive = (call: any, stateText: string) => {
+        setCallError(null)
         setIsAnswering(false)
         if (answerWatchdogRef.current) {
             clearTimeout(answerWatchdogRef.current)
@@ -716,6 +954,7 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
         activeCallRef.current = call
         setActiveCall(call)
         setActiveWho(callerOf(call))
+        startCallerLookup(phoneOfCall(call))
 
         if (stateText === "Connected" && (first || !callStartRef.current)) {
             callStartRef.current = Date.now()
@@ -742,15 +981,18 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
 
         if (incomingCallRef.current && (!call || sameCall(incomingCallRef.current, call))) {
             const endingIncoming = incomingCallRef.current
+            whatsAppCallIdsRef.current.delete(callId(endingIncoming))
             setIncomingCall(null)
             incomingCallRef.current = null
             stopRinger(call || endingIncoming)
+            resetCallerLookup()
             if (typeof document !== "undefined") {
                 document.title = baseTitleRef.current || document.title
             }
         }
 
         if (activeCallRef.current && (!call || sameCall(activeCallRef.current, call))) {
+            whatsAppCallIdsRef.current.delete(callId(activeCallRef.current))
             setActiveCall(null)
             activeCallRef.current = null
             clearInterval(timerIdRef.current)
@@ -762,6 +1004,7 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
             setMuted(false)
             callStartRef.current = 0
             dialedNumberRef.current = ""
+            resetCallerLookup()
             if (typeof document !== "undefined") {
                 document.title = baseTitleRef.current || document.title
             }
@@ -831,6 +1074,11 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
             case "hangup":
             case "destroy":
             case "purge":
+                if (activeCallRef.current && sameCall(activeCallRef.current, call) && isDefinitelyOutbound(call)
+                    && !callStartRef.current && !userEndedCallsRef.current.has(callId(call))) {
+                    setCallError(rtcFailureMessage(call))
+                }
+                userEndedCallsRef.current.delete(callId(call))
                 endCall(call)
                 break
         }
@@ -886,203 +1134,202 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
         }
     }
 
-    // SDK script loader
-    const loadSdk = () => {
-        return new Promise<void>((resolve, reject) => {
-            if (typeof window === "undefined") {
-                return reject(new Error("Telnyx SDK can only load in the browser"))
-            }
-
-            // IMPORTANT: load a version that contains Telnyx VSUP-122 first.
-            // The previous code preferred /js/telnyx-webrtc.js. If that local file is
-            // 2.27.0-2.27.3, transferred calls ring but answer() is silently ignored.
-            const scriptUrls = [
-                "https://unpkg.com/@telnyx/webrtc@2.27.10/lib/bundle.js",
-                "/js/telnyx-webrtc.js"
-            ]
-            let index = 0
-
-            const tryLoadScript = () => {
-                if (index >= scriptUrls.length) {
-                    return reject(new Error("Could not load the Telnyx WebRTC SDK (" + cfgRef.current.sdkUrl + ")"))
-                }
-                const url = scriptUrls[index++]
-                const s = document.createElement("script")
-                s.src = url
-                s.onload = () => resolve()
-                s.onerror = () => {
-                    console.warn(`Failed loading SDK from ${url}, trying fallback...`)
-                    tryLoadScript()
-                }
-                document.head.appendChild(s)
-            }
-
-            tryLoadScript()
-        })
-    }
-
-    const scheduleReconnect = () => {
+    const scheduleReconnect = (delay = 5000) => {
         clearTimeout(reconnectTimerRef.current)
-        reconnectTimerRef.current = setTimeout(connect, 5000)
+        if (!connectionLifecycleRef.current || connectionLifecycleRef.current.signal.aborted) return
+        reconnectTimerRef.current = setTimeout(() => void connect(), delay)
     }
 
     // Connect WebRTC SDK
     const connect = async () => {
-        if (activeCallRef.current || incomingCallRef.current) {
-            reconnectTimerRef.current = setTimeout(connect, 15000)
+        const lifecycle = connectionLifecycleRef.current
+        if (!lifecycle || lifecycle.signal.aborted) return
+        if (activeCallRef.current || incomingCallRef.current || isDialingRef.current) {
+            scheduleReconnect(15000)
             return
         }
         if (isConnectingRef.current) return
         isConnectingRef.current = true
+        clearTimeout(reconnectTimerRef.current)
+        clearTimeout(readyWatchdogRef.current)
 
         setStatus((prev) => (prev === "online" ? "online" : "connecting"))
-        setStatusDetail("")
+        setStatusDetail("Connecting phone…")
         try {
-            await loadSdk()
-            const RTC =
-                (window as any).TelnyxWebRTC?.TelnyxRTC ||
-                (window as any).TelnyxRTC?.TelnyxRTC ||
-                (window as any).TelnyxRTC ||
-                (window as any).TelnyxWebRTC
-
-            if (!RTC) throw new Error("Telnyx SDK global not found")
-
-            // Fetch live login_token
-            let token: string | null = null
-            try {
-                const res = await api(cfgRef.current.tokenUrl, { method: "POST" })
-                token = res?.token || res?.login_token || res?.data?.token || res?.jwt || null
-            } catch (err: any) {
-                try {
-                    const fallbackRes = await fetch("/api/voice/token", { method: "POST" })
-                    if (fallbackRes.ok) {
-                        const fallbackData = await fallbackRes.json()
-                        token = fallbackData?.token || fallbackData?.login_token || null
-                    }
-                } catch (e: any) {
-                    console.warn("Fallback token endpoint note:", e)
+            const RTC = await loadTelnyxSdk(cfgRef.current.sdkUrl)
+            if (lifecycle.signal.aborted) return
+            const accessToken = cookieUtils.get("access")
+            const csrfToken = getCookie("csrftoken")
+            const token = await fetchTelnyxToken(cfgRef.current.tokenUrl, {
+                credentials: "include",
+                signal: lifecycle.signal,
+                headers: {
+                    "Content-Type": "application/json",
+                    ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+                    ...(csrfToken ? { "X-CSRFToken": csrfToken } : {})
                 }
+            })
+            if (lifecycle.signal.aborted) return
+            setExtension(getVoiceRegistration().extension || "—")
+
+            // A call may have arrived while fetching the replacement token.
+            if (activeCallRef.current || incomingCallRef.current || isDialingRef.current) {
+                scheduleReconnect(15000)
+                return
             }
 
-            if (RTC && token) {
-                if (clientRef.current) {
-                    try {
-                        const oldClient = clientRef.current
-                        clientRef.current = null
-                        if (typeof oldClient.off === "function") {
-                            oldClient.off("telnyx.ready")
-                            oldClient.off("telnyx.socket.open")
-                            oldClient.off("telnyx.socket.close")
-                            oldClient.off("telnyx.socket.error")
-                            oldClient.off("telnyx.error")
-                            oldClient.off("telnyx.warning")
-                            oldClient.off("telnyx.notification")
-                        }
-                        oldClient.disconnect()
-                    } catch (e) { }
-                }
-
-                clientReadyRef.current = false
-
-                const client = new RTC({
-                    login_token: token,
-                    enableCallReports: true,
-                    disableCallReport: false,
-                    enableCallRecording: false,
-                    autoReconnect: true,
-                    maxReconnectAttempts: 10
-                })
-
+            clientReadyRef.current = false
+            setStatus("connecting")
+            if (clientRef.current) {
                 try {
-                    client.remoteElement = "remoteAudio"
+                    const oldClient = clientRef.current
+                    clientRef.current = null
+                    if (typeof oldClient.off === "function") {
+                        oldClient.off("telnyx.ready")
+                        oldClient.off("telnyx.socket.open")
+                        oldClient.off("telnyx.socket.close")
+                        oldClient.off("telnyx.socket.error")
+                        oldClient.off("telnyx.error")
+                        oldClient.off("telnyx.warning")
+                        oldClient.off("telnyx.notification")
+                    }
+                    clientDisconnectRef.current = Promise.resolve(oldClient.disconnect()).catch(() => {})
                 } catch (e) { }
-
-                client.on("telnyx.ready", () => {
-                    if (clientRef.current !== client) return
-                    clientReadyRef.current = true
-                    if (readyWatchdogRef.current) {
-                        clearTimeout(readyWatchdogRef.current)
-                        readyWatchdogRef.current = null
-                    }
-                    setStatus("online")
-                    setStatusDetail("Online - ready for incoming calls")
-                    // If the invite arrived during registration/mount, recover it now.
-                    setTimeout(reconcileRtcCalls, 0)
-                })
-
-                client.on("telnyx.socket.open", () => {
-                    if (clientRef.current !== client) return
-                    // Socket open only means signaling transport is up. Wait for
-                    // telnyx.ready before advertising that the phone can receive calls.
-                    setStatus("connecting")
-                    setStatusDetail("Registering phone…")
-                })
-
-                client.on("telnyx.error", (e: any) => {
-                    if (clientRef.current !== client) return
-                    console.error("telnyx.error", e)
-                    const isFatal = e?.fatal === true || e?.code === 46001 || e?.code === 46002 || e?.code === 45003 || e?.code === 48001
-                    if (!isFatal && e?.message) setStatusDetail(String(e.message))
-                    if (isFatal && !activeCallRef.current && !incomingCallRef.current) {
-                        clientReadyRef.current = false
-                        setStatus("offline")
-                        setStatusDetail(e?.message || "Offline")
-                        scheduleReconnect()
-                    }
-                })
-
-                client.on("telnyx.socket.close", () => {
-                    if (clientRef.current !== client) return
-                    clientReadyRef.current = false
-                    if (!activeCallRef.current && !incomingCallRef.current) {
-                        setStatus("connecting")
-                        setStatusDetail("Reconnecting…")
-                        // SDK autoReconnect gets the first chance; this is only a
-                        // fallback if registration never returns.
-                        clearTimeout(reconnectTimerRef.current)
-                        reconnectTimerRef.current = setTimeout(() => {
-                            if (!clientReadyRef.current && !activeCallRef.current && !incomingCallRef.current) connect()
-                        }, 12000)
-                    }
-                })
-
-                client.on("telnyx.warning", (warning: any) => {
-                    if (clientRef.current !== client) return
-                    console.warn("[TELNYX WARNING]", warning)
-                    if (warning?.code === 33007 || String(warning?.code) === "33007") {
-                        setStatusDetail("Telnyx blocked a duplicate inbound answer (33007)")
-                    }
-                })
-
-                client.on("telnyx.notification", onNotification)
-                clientRef.current = client
-
-                // If the WebSocket opens but REGED/telnyx.ready never arrives, do not
-                // leave a misleading green Online badge forever.
-                if (readyWatchdogRef.current) clearTimeout(readyWatchdogRef.current)
-                readyWatchdogRef.current = setTimeout(() => {
-                    if (clientRef.current === client && !clientReadyRef.current && !activeCallRef.current && !incomingCallRef.current) {
-                        console.warn("Telnyx socket connected but client never became ready; reconnecting")
-                        setStatus("offline")
-                        setStatusDetail("Phone registration timed out")
-                        try { client.disconnect() } catch { }
-                        scheduleReconnect()
-                    }
-                }, 15000)
-
-                client.connect()
-            } else {
-                clientReadyRef.current = false
-                throw new Error("Could not get a Telnyx WebRTC login token")
             }
+            await clientDisconnectRef.current
+            if (lifecycle.signal.aborted) return
+
+            const client = new RTC({
+                login_token: token,
+                enableCallReports: true,
+                disableCallReport: false,
+                enableCallRecording: false,
+                autoReconnect: true,
+                maxReconnectAttempts: 10
+            })
+
+            try {
+                client.remoteElement = "remoteAudio"
+            } catch (e) { }
+
+            const startReadyWatchdog = () => {
+                clearTimeout(readyWatchdogRef.current)
+                readyWatchdogRef.current = setTimeout(() => {
+                    if (clientRef.current !== client || clientReadyRef.current) return
+                    if (activeCallRef.current || incomingCallRef.current) return
+                    setStatus("offline")
+                    setStatusDetail("Phone registration timed out. Retrying…")
+                    scheduleReconnect()
+                }, 30000)
+            }
+
+            client.on("telnyx.ready", () => {
+                if (clientRef.current !== client) return
+                clientReadyRef.current = true
+                clearTimeout(reconnectTimerRef.current)
+                reconnectTimerRef.current = null
+                if (readyWatchdogRef.current) {
+                    clearTimeout(readyWatchdogRef.current)
+                    readyWatchdogRef.current = null
+                }
+                setStatus("online")
+                setStatusDetail("Online - ready for incoming calls")
+                // If the invite arrived during registration/mount, recover it now.
+                setTimeout(reconcileRtcCalls, 0)
+            })
+
+            client.on("telnyx.socket.open", () => {
+                if (clientRef.current !== client) return
+                // Socket open only means signaling transport is up. Wait for
+                // telnyx.ready before advertising that the phone can receive calls.
+                clientReadyRef.current = false
+                setStatus("connecting")
+                setStatusDetail("Registering phone…")
+                startReadyWatchdog()
+            })
+
+            client.on("telnyx.error", (e: any) => {
+                if (clientRef.current !== client) return
+                console.error("telnyx.error", e)
+                const telnyxError = e?.error || e
+                const code = Number(telnyxError?.code || e?.code)
+                const message = telnyxErrorMessage(telnyxError)
+                const eventCallId = String(e?.callId || telnyxError?.callId || "")
+                const currentActive = activeCallRef.current
+                const currentIncoming = incomingCallRef.current
+                const setupFailureCodes = [40001, 40005, 42001, 42002, 42003, 44002]
+
+                if (
+                    eventCallId ||
+                    currentActive ||
+                    setupFailureCodes.includes(code)
+                ) {
+                    setCallError(message)
+                    setStatusDetail(message)
+                }
+
+                const matchesActiveCall =
+                    currentActive &&
+                    (!eventCallId || callId(currentActive) === eventCallId || recoveredCallId(currentActive) === eventCallId)
+                const matchesIncomingCall =
+                    currentIncoming &&
+                    (!eventCallId || callId(currentIncoming) === eventCallId || recoveredCallId(currentIncoming) === eventCallId)
+
+                if ((matchesActiveCall || matchesIncomingCall) && setupFailureCodes.includes(code)) {
+                    endCall(matchesActiveCall ? currentActive : currentIncoming)
+                }
+
+                const isFatal = telnyxError?.fatal === true || e?.fatal === true || code === 46001 || code === 46002 || code === 45003 || code === 48001
+                if (isFatal && !activeCallRef.current && !incomingCallRef.current) {
+                    clientReadyRef.current = false
+                    setStatus("offline")
+                    setStatusDetail(message || "Offline")
+                    scheduleReconnect()
+                }
+            })
+
+            client.on("telnyx.socket.close", () => {
+                if (clientRef.current !== client) return
+                clientReadyRef.current = false
+                clearTimeout(readyWatchdogRef.current)
+                setStatus("connecting")
+                setStatusDetail("Reconnecting…")
+                // Give the SDK time to recover before replacing the client.
+                scheduleReconnect(12000)
+            })
+
+            client.on("telnyx.socket.error", () => {
+                if (clientRef.current !== client) return
+                clientReadyRef.current = false
+                setStatus("offline")
+                setStatusDetail("Could not reach the phone service. Check your connection; retrying…")
+                scheduleReconnect(12000)
+            })
+
+            client.on("telnyx.warning", (warning: any) => {
+                if (clientRef.current !== client) return
+                console.warn("[TELNYX WARNING]", warning)
+                if (warning?.code === 33007 || String(warning?.code) === "33007") {
+                    setStatusDetail("Telnyx blocked a duplicate inbound answer (33007)")
+                }
+            })
+
+            client.on("telnyx.notification", (notification: any) => {
+                if (clientRef.current === client) onNotification(notification)
+            })
+            clientRef.current = client
+
+            startReadyWatchdog()
+            await client.connect()
         } catch (e: any) {
+            if (lifecycle.signal.aborted) return
             console.error("Telnyx connection error:", e)
             clientReadyRef.current = false
             setStatus("offline")
             setStatusDetail(e?.message || "Offline")
             scheduleReconnect()
         } finally {
-            isConnectingRef.current = false
+            if (!lifecycle.signal.aborted) isConnectingRef.current = false
         }
     }
 
@@ -1134,8 +1381,10 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
             }, 4000)
         } catch (e: any) {
             console.error("Could not answer incoming call", e)
+            const message = friendlyMediaError(e)
             suppressRingForCallIdsRef.current.delete(id)
-            setStatusDetail(e?.message || "Could not answer incoming call")
+            setCallError(message)
+            setStatusDetail(message || "Could not answer incoming call")
             setIsAnswering(false)
             if (incomingCallRef.current && sameCall(incomingCallRef.current, call)) {
                 startRinger(incomingCallRef.current)
@@ -1172,6 +1421,7 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
 
         setIncomingCall(null)
         incomingCallRef.current = null
+        resetCallerLookup()
         if (typeof document !== "undefined") {
             document.title = baseTitleRef.current || document.title
         }
@@ -1179,6 +1429,10 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
 
     const handleHangup = () => {
         if (activeCall) {
+            void apiRequest<{ call: { uid: string } | null }>('/voice/api/active/').then(result => {
+                if (result.call) return apiRequest('/voice/api/active/', { method: 'POST', body: JSON.stringify({ call_uid: result.call.uid }) })
+            }).catch(() => { /* The SDK hangup webhook also closes the paired call. */ })
+            userEndedCallsRef.current.add(callId(activeCall))
             if (typeof activeCall.hangup === "function") {
                 activeCall.hangup()
             }
@@ -1207,42 +1461,132 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
     // Dial action matching portal.js
     const dial = async (number?: string) => {
         const rawTarget = (number || dialNumber || "").trim()
-        if (!rawTarget) return
-        if (!clientRef.current || !clientReadyRef.current) {
-            alert("Phone is not ready yet. Wait for the Online badge.")
-            return
-        }
-        if (!(await ensureMic())) {
-            alert(micIssue || "Microphone is not available. Please check your microphone and try again.")
-            return
-        }
-
-        dialedNumberRef.current = rawTarget
-
-        if (clientRef.current && typeof clientRef.current.newCall === "function") {
-            try {
-                const call = clientRef.current.newCall({
-                    destinationNumber: rawTarget,
-                    remoteCallerName: rawTarget,
-                    callerNumber: cfgRef.current.callerId || undefined,
-                    remoteElement: "remoteAudio",
-                    customHeaders: [{ name: "X-Voice-Ext", value: cfgRef.current.extensionUid || extension || "" }]
-                })
-                if (call) {
-                    activeCallRef.current = call
-                    showActive(call, "Calling…")
-                }
-            } catch (err: any) {
-                console.warn("newCall error:", err)
-                alert(`Could not start the call: ${err?.message || err}`)
+        const target = sanitizeCallableNumber(rawTarget)
+        if (!target) {
+            const message = rawTarget ? "Enter a valid telephone number." : ""
+            if (message) {
+                setCallError(message)
+                setStatusDetail(message)
             }
-        } else {
-            // Simulated preview active call state
-            const simCall = { id: "call-" + Date.now(), direction: "outbound", number: rawTarget, destinationNumber: rawTarget, options: { destinationNumber: rawTarget, remoteCallerName: rawTarget } }
-            showActive(simCall, "Calling…")
+            return
         }
-        setDialNumber("")
+        if (isDialingRef.current) return
+        if (phoneSetup && !phoneSetup.local_checks_ok) {
+            const message = "Your backend phone setup is incomplete. Open Phone setup and ask your administrator to complete the failed checks."
+            setCallError(message)
+            return
+        }
+
+        if (!clientRef.current || !clientReadyRef.current) {
+            const message = "Phone is not ready yet. Wait for the Online badge, then try again."
+            setCallError(message)
+            setStatusDetail(message)
+            return
+        }
+
+        if (activeCallRef.current || incomingCallRef.current) {
+            const message = "Finish the current call before starting another one."
+            setCallError(message)
+            setStatusDetail(message)
+            return
+        }
+
+        isDialingRef.current = true
+        setIsDialing(true)
+        setCallError(null)
+        setStatusDetail("Checking microphone...")
+
+        let localStream: MediaStream | null = null
+
+        try {
+            localStream = await ensureMicrophoneReady()
+            const client = clientRef.current
+            if (!client || !clientReadyRef.current || typeof client.newCall !== "function") {
+                throw new Error("Phone is not ready yet. Wait for the Online badge, then try again.")
+            }
+
+            dialedNumberRef.current = target
+            setStatusDetail("Starting call...")
+
+            const call = await createAuthorizedCall(client, {
+                destinationNumber: target,
+                remoteCallerName: target,
+                callerNumber: cfgRef.current.callerId || undefined,
+                remoteElement: "remoteAudio",
+                audio: true,
+                localStream
+            }, {
+                requestSession: () => apiRequest("/voice/api/token/", { method: "POST" }),
+                currentClient: () => clientRef.current,
+                isReady: () => clientReadyRef.current,
+                hasPendingCall: () => !!(activeCallRef.current || incomingCallRef.current),
+                isDisposed: () => !connectionLifecycleRef.current || connectionLifecycleRef.current.signal.aborted
+            })
+
+            // The Telnyx Call now owns this stream and will stop it when the call is finalized.
+            localStream = null
+            activeCallRef.current = call
+            showActive(call, "Calling…")
+            setDialNumber("")
+        } catch (err: any) {
+            console.warn("newCall error:", err)
+            stopMediaStream(localStream)
+            dialedNumberRef.current = ""
+            const message = friendlyMediaError(err)
+            setCallError(message)
+            setStatusDetail(message)
+        } finally {
+            isDialingRef.current = false
+            setIsDialing(false)
+        }
     }
+
+    const dialWhatsApp = async (number?: string) => {
+        const target = normalizeBusinessPhoneNumber(number || dialNumber) || ""
+        if (!isWhatsAppNumber(target)) { setCallError("Use an international WhatsApp number, for example +44…"); return }
+        if (isDialingRef.current) return
+        if (!whatsApp.setup?.outbound_ready) { setCallError("WhatsApp calling is unavailable. Check WhatsApp calling setup with your administrator."); return }
+        if (!whatsAppPermissionAllowsCall(whatsApp.permission, target)) { setCallError("Check the recipient’s WhatsApp call permission before calling."); return }
+        if (!clientRef.current || !clientReadyRef.current) { setCallError("Phone is not ready yet. Wait for Online, then try again."); return }
+        if (activeCallRef.current || incomingCallRef.current) { setCallError("Finish the current call before starting another one."); return }
+        isDialingRef.current = true
+        setIsDialing(true); setCallError(null); setStatusDetail("Checking microphone…")
+        let localStream: MediaStream | null = null
+        try {
+            localStream = await ensureMicrophoneReady()
+            const client = clientRef.current
+            if (!client || !clientReadyRef.current || typeof client.newCall !== "function") throw new Error("Phone is not ready yet. Wait for Online, then try again.")
+            dialedNumberRef.current = target
+            setStatusDetail("Starting WhatsApp call…")
+            const call = await createAuthorizedCall(client, {
+                destinationNumber: target,
+                remoteCallerName: target,
+                remoteElement: "remoteAudio",
+                audio: true,
+                localStream
+            }, {
+                requestSession: () => whatsAppCalling.session(target),
+                currentClient: () => clientRef.current,
+                isReady: () => clientReadyRef.current,
+                hasPendingCall: () => !!(activeCallRef.current || incomingCallRef.current),
+                isDisposed: () => !connectionLifecycleRef.current || connectionLifecycleRef.current.signal.aborted
+            })
+            call.callpilotChannel = "whatsapp"
+            whatsAppCallIdsRef.current.add(callId(call))
+            localStream = null
+            activeCallRef.current = call
+            showActive(call, "Calling on WhatsApp…")
+            setDialNumber("")
+        } catch (error: any) {
+            stopMediaStream(localStream)
+            dialedNumberRef.current = ""
+            const message = friendlyMediaError(error)
+            setCallError(message); setStatusDetail(message)
+            whatsApp.refresh()
+        } finally { isDialingRef.current = false; setIsDialing(false) }
+    }
+
+    const startSelectedCall = (number?: string) => callType === "whatsapp" ? dialWhatsApp(number) : dial(number)
 
     // Transfer toggle & doTransfer matching portal.js
     const handleTransferToggle = async () => {
@@ -1262,20 +1606,49 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
     }
 
     const doTransfer = async (body: { extension_uid?: string; number?: string }) => {
+        const cleanBody = body.number
+            ? { ...body, number: sanitizeCallableNumber(body.number) }
+            : body
+
+        if (body.number && !cleanBody.number) {
+            setTransferMsg("Enter a valid outside number.")
+            return
+        }
+
         setTransferMsg("Transferring…")
         setIsTransferring(true)
         try {
-            await api(cfgRef.current.transferUrl, {
-                method: "POST",
-                body: JSON.stringify(body)
+            const active = await apiRequest<{ call: { uid: string; channel?: string } | null }>('/voice/api/active/')
+            if (!active.call) throw new Error('Wait for your call to connect before transferring.')
+            if (active.call.channel === 'whatsapp') {
+                if (transferMode !== 'blind' || !cleanBody.extension_uid) throw new Error('For a WhatsApp voice call, select Blind transfer and a colleague extension.')
+                await apiRequest('/voice/api/transfer/', { method: 'POST', body: JSON.stringify(cleanBody) })
+                setTransferMsg('Colleague transfer requested. Keep this call connected until the destination answers.')
+                return
+            }
+            const next = await apiRequest<TransferSession>('/voice/api/transfers/', {
+                method: 'POST', body: JSON.stringify({ ...cleanBody, mode: transferMode, call_uid: active.call.uid, request_key: crypto.randomUUID() })
             })
-            setTransferMsg("Transferred.")
+            setTransferSession(next)
+            if (cleanBody.number) setTransferNumber(cleanBody.number)
+            setTransferMsg('Calling the destination. You remain connected until the transfer completes.')
         } catch (e: any) {
             setTransferMsg(e.message || "Transfer failed")
         } finally {
             setIsTransferring(false)
         }
     }
+
+    const controlTransfer = async (action: 'complete' | 'cancel') => {
+        if (!transferSession || isTransferring) return
+        setIsTransferring(true)
+        try {
+            const next = await apiRequest<TransferSession>(`/voice/api/transfers/${transferSession.uid}/`, { method: 'POST', body: JSON.stringify({ action }) })
+            setTransferSession(next); setTransferMsg(next.detail || next.status.replaceAll('_', ' '))
+        } catch (error) { setTransferMsg(error instanceof Error ? error.message : 'Check transfer status.') }
+        finally { setIsTransferring(false) }
+    }
+    const transferPending = !!transferSession && !['completed', 'recalled', 'ended'].includes(transferSession.status)
 
     // Helper to format audio URL
     const formatAudioUrl = (url: string) => {
@@ -1286,6 +1659,9 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
 
     // Initial lifecycle, audio unlock & polling intervals
     useEffect(() => {
+        const lifecycle = new AbortController()
+        connectionLifecycleRef.current = lifecycle
+        isConnectingRef.current = false
         if (typeof document !== "undefined" && !baseTitleRef.current) {
             baseTitleRef.current = document.title
         }
@@ -1296,24 +1672,11 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
                 if (res.data) {
                     const fullName = `${res.data.first_name || ""} ${res.data.last_name || ""}`.trim() || res.data.username || "User"
                     setUserName(fullName)
-                    if (res.data.uid) {
-                        cfgRef.current.extensionUid = res.data.uid
-                    }
                 }
             })
             .catch(() => { })
 
-        profileService.getOrganization()
-            .then(res => {
-                if (res.data) {
-                    if (res.data.name) setOrgName(res.data.name)
-                    if (res.data.phone_number) {
-                        setMainNumber(res.data.phone_number)
-                        cfgRef.current.callerId = res.data.phone_number
-                    }
-                }
-            })
-            .catch(() => { })
+        void loadPhoneSetup(lifecycle.signal)
 
         if (flowUid) {
             const token = cookieUtils.get("access")
@@ -1346,7 +1709,7 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
         }
         document.addEventListener("visibilitychange", visibilityHandler)
 
-        setTimeout(() => {
+        const audioUnlockTimer = setTimeout(() => {
             try {
                 const ctx = getAudioContext()
                 if (ctx) setSoundBannerVisible(ctx.state !== "running")
@@ -1367,18 +1730,26 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
 
         // 8h token refresh interval
         const tokenInterval = setInterval(() => {
-            if (!activeCallRef.current && !incomingCallRef.current) {
+            if (!activeCallRef.current && !incomingCallRef.current && !isDialingRef.current) {
                 connect()
             }
         }, 8 * 3600 * 1000)
 
         return () => {
+            lifecycle.abort()
+            isConnectingRef.current = false
             window.removeEventListener("pointerdown", handleUnlock)
             window.removeEventListener("keydown", handleUnlock)
             document.removeEventListener("visibilitychange", visibilityHandler)
             clearInterval(listInterval)
             clearInterval(tokenInterval)
+            clearTimeout(audioUnlockTimer)
             stopRinger()
+            callerLookupRequestRef.current += 1
+            if (callerLookupAbortRef.current) {
+                callerLookupAbortRef.current.abort()
+                callerLookupAbortRef.current = null
+            }
             if (rtcSyncTimerRef.current) {
                 clearInterval(rtcSyncTimerRef.current)
                 rtcSyncTimerRef.current = null
@@ -1404,11 +1775,11 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
                         client.off("telnyx.warning")
                         client.off("telnyx.notification")
                     }
-                    client.disconnect()
+                    clientDisconnectRef.current = Promise.resolve(client.disconnect()).catch(() => {})
                 } catch (e) { }
             }
         }
-    }, [flowUid, refreshList])
+    }, [flowUid, refreshList, loadPhoneSetup])
 
     // Re-fetch list on tab change
     useEffect(() => {
@@ -1419,29 +1790,122 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
         ? callsList.filter(c => c.direction === "inbound" && c.status === "missed")
         : callsList
 
+    const matchedCaller = callerLookup?.data?.match_state === "matched" ? callerLookup.data.contact : null
+    const matchedIncomingCaller = callerLookup?.phone === phoneOfCall(incomingCall) ? matchedCaller : null
+    const matchedActiveCaller = callerLookup?.phone === phoneOfCall(activeCall) ? matchedCaller : null
+    const currentCallChannel = channelOfCall(incomingCall || activeCall)
+
+    useEffect(() => {
+        const call = incomingCall || activeCall
+        if (!call || callerLookup?.loading || callerLookup?.phone !== phoneOfCall(call)
+            || callerLookup?.data?.match_state !== 'matched') return
+        const profiles = jobAdderProfiles(callerLookup.data.jobadder_profiles)
+        const key = recoveredCallId(call) || callId(call) || call
+        const blocked = profileOpenerRef.current?.(key, profiles) || []
+        if (blocked.length) setBlockedProfileUrls(previous => Array.from(new Set([...previous, ...blocked.map(profile => profile.url)])))
+    }, [incomingCall, activeCall, callerLookup]);
+
+    useEffect(() => {
+        onPhoneStateChange?.({ channel: isDialing ? callType : currentCallChannel, status, active: !!activeCall, incoming: !!incomingCall, dialing: isDialing,
+            label: incomingCall ? matchedIncomingCaller?.name || incomingCaller || "Incoming call"
+                : activeCall ? matchedActiveCaller?.name || activeWho || "Active call" : isDialing ? "Starting call" : status });
+    }, [status, activeCall, incomingCall, isDialing, callType, currentCallChannel, matchedIncomingCaller?.name, matchedActiveCaller?.name, incomingCaller, activeWho, onPhoneStateChange]);
+
     const arrow = { inbound: "↙", outbound: "↗" }
 
+    const renderLookupDetail = (label: string, value?: React.ReactNode, icon?: React.ReactNode) => {
+        if (!value) return null
+        return (
+            <div className="min-w-0 rounded-lg border border-border/60 bg-background/60 p-2.5">
+                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {icon}
+                    <span>{label}</span>
+                </div>
+                <div className="mt-1 text-xs font-medium text-foreground break-words">{value}</div>
+            </div>
+        )
+    }
+
+    const renderCallerLookupPanel = (call: any) => {
+        if (!callerLookup || callerLookup.phone !== phoneOfCall(call)) return null
+        const data = callerLookup.data
+        const contact = data?.match_state === "matched" ? data.contact : null
+        const atsUrl = safeAtsUrl(contact?.ats_url)
+        const profiles = jobAdderProfiles(data?.jobadder_profiles)
+        const company = contact?.metadata?.company_name || contact?.metadata?.company?.name
+
+        return (
+            <div className="rounded-xl border border-border/70 bg-muted/35 p-3 space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                        <div className="text-xs font-semibold uppercase tracking-wider">AI Jigsaw contact</div>
+                        <div className="text-xs text-muted-foreground">{callerLookup.phone}</div>
+                    </div>
+                    {callerLookup.loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                </div>
+                {callerLookup.error ? <p className="text-xs text-rose-600">{callerLookup.error}</p>
+                    : callerLookup.loading ? <p className="text-xs text-muted-foreground">Checking AI Jigsaw contacts…</p>
+                    : data?.match_state === "ambiguous" ? (
+                        <div className="space-y-2">
+                            <p className="text-xs font-medium text-amber-700 dark:text-amber-400">Multiple contacts use this number. The caller has not been matched.</p>
+                            {data.matches.map(match => (
+                                <Link key={match.uid} href={contactRecordHref(match.uid)} className="block text-xs text-primary hover:underline">
+                                    {match.name} · {match.kind}{match.email ? ` · ${match.email}` : ""}
+                                </Link>
+                            ))}
+                        </div>
+                    ) : contact ? (
+                        <div className="space-y-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <strong className="text-sm">{contact.name}</strong>
+                                <Badge variant="outline" className="capitalize text-[10px]">{contact.kind}</Badge>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                {renderLookupDetail("Phone", contact.phone, <Phone className="w-3 h-3" />)}
+                                {renderLookupDetail("Email", contact.email, <Mail className="w-3 h-3" />)}
+                                {renderLookupDetail("Company", typeof company === "string" ? company : undefined, <Building2 className="w-3 h-3" />)}
+                                {renderLookupDetail("Status", contact.status)}
+                                {renderLookupDetail("ATS record", contact.ats_id)}
+                                {renderLookupDetail("Skills", Array.isArray(contact.skills) ? contact.skills.join(", ") : undefined)}
+                            </div>
+                            {blockedProfileUrls.length > 0 && <p role="status" className="text-xs text-amber-700 dark:text-amber-400">Your browser blocked automatic JobAdder tabs. Allow pop-ups for CallPilot, or open the profiles below.</p>}
+                            {!profiles.length && (contact.ats_id || contact.ats_records?.length) && <p className="text-xs text-muted-foreground">JobAdder profile links are unavailable. Ask an owner to set the candidate and client contact profile URL formats in ATS → JobAdder workflow settings.</p>}
+                            <div className="flex flex-wrap gap-3 text-xs font-medium text-primary">
+                                <Link href={contactRecordHref(contact.uid)} className="hover:underline">Open AI Jigsaw record</Link>
+                                {profiles.map(profile => <a key={profile.url} href={profile.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline">Open JobAdder {profile.kind === 'candidate' ? 'candidate' : 'client'} <ExternalLink className="w-3 h-3" /></a>)}
+                                {!profiles.length && atsUrl && <a href={atsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline">Open ATS record <ExternalLink className="w-3 h-3" /></a>}
+                            </div>
+                        </div>
+                    ) : <p className="text-xs text-muted-foreground">No AI Jigsaw contact matches this number.</p>}
+            </div>
+        )
+    }
+
     return (
-        <div className="flex-1 overflow-y-auto bg-background p-4 md:p-8 min-h-screen text-foreground font-sans">
-            <div className="max-w-xl mx-auto space-y-4">
-                {/* Back link */}
-                <div>
+        <div className={`flex-1 bg-background text-foreground font-sans ${embedded ? "p-4 md:p-6" : "overflow-y-auto p-4 md:p-8 min-h-screen"}`}>
+            <div className="w-full max-w-4xl mx-auto space-y-4">
+                {sharedCall && !activeCall && <Card><CardContent className="p-4 flex items-center justify-between gap-3"><p className="text-sm">Call in progress on another device · {sharedCall.number}</p><Button variant="destructive" size="sm" disabled={endingSharedCall} onClick={() => void endSharedCall()}>{endingSharedCall ? 'Ending…' : 'End call on all devices'}</Button></CardContent></Card>}
+                {/* The parent Jigsaw layout preserves this phone across workspace navigation. */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Link href={JIGSAW_CONTACTS_HREF} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"><Users className="w-4 h-4" /> AI Jigsaw contacts</Link>
                     <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => router.push("/dashboard/phone-call-flows")}
+                        onClick={() => router.push("/dashboard/ai-jigsaw/workspace/calls")}
                         className="text-muted-foreground hover:text-foreground -ml-2 h-8 px-2 gap-1.5 text-xs font-medium"
                     >
                         <ArrowLeft className="w-4 h-4" />
-                        Back to Call Flows
+                        Recent calls
                     </Button>
                 </div>
 
+                <div className="space-y-4">
+                    <div className="min-w-0 space-y-4">
                 {/* Header matching HTML template */}
                 <div className="p-4 rounded-2xl border border-border/70 bg-card shadow-sm space-y-2">
                     <div className="flex items-center justify-between">
-                        <h1 className="text-xl font-bold tracking-tight text-foreground uppercase">
-                            VOIP Business Phone
+                        <h1 className={`text-xl font-bold tracking-tight text-foreground${embedded ? "" : " uppercase"}`}>
+                            {embedded ? "VoIP Business Lines" : "VOIP Business Phone"}
                         </h1>
                         <Badge
                             id="status"
@@ -1459,33 +1923,46 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
                         </Badge>
                     </div>
 
-                    {micIssue && (
-                        <div role="alert" className="flex items-start justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
-                            <span>{micIssue}</span>
-                            <button type="button" onClick={() => void ensureMic()} className="shrink-0 font-semibold underline underline-offset-2">Test microphone</button>
-                        </div>
-                    )}
-
-                    <div className="flex items-center gap-3 text-xs">
-                        <button type="button" onClick={() => void runDiagnostics()} disabled={diagRunning} className="font-semibold text-blue-600 dark:text-blue-400 underline underline-offset-2 disabled:opacity-60">
-                            {diagRunning ? "Running diagnostics…" : "Run call diagnostics"}
-                        </button>
-                    </div>
-                    {diagLines && diagLines.length > 0 && (
-                        <ul id="voip-diagnostics" className="rounded-xl border border-border/70 bg-muted/40 px-3 py-2 text-xs space-y-1">
-                            {diagLines.map((l, i) => (
-                                <li key={i} className={l.ok ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-300"}>
-                                    {l.ok ? "✓" : "✗"} {l.text}
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-
                     <p className="text-xs text-muted-foreground leading-relaxed">
                         Logged in: <strong className="text-foreground">{userName}</strong> (ext {extension})<br />
                         Main Number: <strong className="text-foreground">{mainNumber}</strong>
                     </p>
+                    {status !== "online" && statusDetail && (
+                        <div className="flex items-center justify-between gap-3" role="status" aria-live="polite">
+                            <p className={`text-xs ${status === "offline" ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground"}`}>
+                                {statusDetail}
+                            </p>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => void connect()}
+                                disabled={status === "connecting" || isDialing || !!activeCall || !!incomingCall}
+                                className="shrink-0 gap-1.5"
+                            >
+                                <RefreshCw className="w-3.5 h-3.5" />
+                                Retry
+                            </Button>
+                        </div>
+                    )}
                 </div>
+
+                <details className="p-4 rounded-xl border border-border/70 bg-card text-xs space-y-3">
+                    <summary className="cursor-pointer font-semibold">Phone setup{phoneSetup && !phoneSetup.local_checks_ok ? " · Action needed" : " and webhook"}</summary>
+                    <p className="text-muted-foreground">Browser registration and contact matching do not confirm that the destination call can be placed. These checks read this backend's local settings.</p>
+                    <dl className="space-y-2 break-all">
+                        <div><dt className="font-semibold">API used by this phone</dt><dd>{VOICE_BASE}</dd></div>
+                        <div><dt className="font-semibold">Voice webhook for this phone</dt><dd>{`${VOICE_BASE.replace(/\/$/, "")}/voice/webhooks/telnyx/`}</dd></div>
+                        {phoneSetup && <>
+                            <div><dt className="font-semibold">SIP credential connection ID</dt><dd>{phoneSetup.configuration.credential_connection_id || "Missing"}</dd></div>
+                            <div><dt className="font-semibold">Voice API application ID</dt><dd>{phoneSetup.configuration.call_control_app_id || "Missing"}</dd></div>
+                        </>}
+                    </dl>
+                    {phoneSetup?.configuration.voice_webhook_url && phoneSetup.configuration.voice_webhook_url !== `${VOICE_BASE.replace(/\/$/, "")}/voice/webhooks/telnyx/` && <p role="alert" className="text-amber-700 dark:text-amber-400 break-all">The backend public URL points to {phoneSetup.configuration.voice_webhook_url}. Ask your administrator to check PUBLIC_BASE_URL. Telnyx voice webhooks must reach the same backend and database as this phone.</p>}
+                    {phoneSetup && <ul className="space-y-1">{phoneSetup.checks.map(check => <li key={check.code} className={check.ok ? "text-muted-foreground" : "text-rose-600 dark:text-rose-400"}>{check.ok ? "✓" : "Missing:"} {check.message}</li>)}</ul>}
+                    {phoneSetupError && <p role="alert" className="text-rose-600">{phoneSetupError}</p>}
+                    <p className="text-muted-foreground">Set this voice webhook on both the Telnyx SIP connection and Voice API application. Telnyx account balance, outbound profile and country permissions still need checking in Telnyx. Keep API keys on the backend.</p>
+                    <Button variant="outline" size="sm" disabled={phoneSetupBusy} onClick={() => void loadPhoneSetup()}>{phoneSetupBusy ? "Checking…" : "Check again"}</Button>
+                </details>
 
                 {/* Sound Banner */}
                 {soundBannerVisible && (
@@ -1501,16 +1978,24 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
                     </div>
                 )}
 
+                {callError && (
+                    <div className="p-3 text-xs rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 flex items-start gap-2 shadow-sm">
+                        <PhoneOff className="w-4 h-4 shrink-0 mt-0.5" />
+                        <span>{callError}</span>
+                    </div>
+                )}
+
                 {/* Section: Incoming Call */}
                 {incomingCall && (
                     <Card id="incoming" className="border-2 border-emerald-500 bg-emerald-500/5 dark:bg-emerald-950/20 shadow-md animate-pulse">
                         <CardContent className="p-4 space-y-3">
                             <div className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                                Incoming call
+                                {channelOfCall(incomingCall) === "whatsapp" ? "Incoming WhatsApp call" : "Incoming call"}
                             </div>
                             <div id="incoming-from" className="text-xl font-bold text-foreground truncate">
-                                Incoming call: {incomingCaller || "Unknown"}
+                                {channelOfCall(incomingCall) === "whatsapp" ? "WhatsApp call" : "Incoming call"}: {matchedIncomingCaller?.name || incomingCaller || "Unknown"}
                             </div>
+                            {renderCallerLookupPanel(incomingCall)}
                             <div className="flex gap-2.5 pt-1">
                                 <Button
                                     id="btn-answer"
@@ -1542,10 +2027,10 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
                             <div className="flex items-center justify-between gap-3">
                                 <div className="min-w-0 flex-1">
                                     <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                                        Call In Progress
+                                        {channelOfCall(activeCall) === "whatsapp" ? "WhatsApp call in progress" : "Call In Progress"}
                                     </div>
                                     <div id="active-who" className="text-xl font-bold text-foreground truncate mt-0.5">
-                                        {activeWho}
+                                        {matchedActiveCaller?.name || activeWho}
                                     </div>
                                 </div>
                                 <Badge
@@ -1557,6 +2042,7 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
                                     {activeStateText}
                                 </Badge>
                             </div>
+                            {renderCallerLookupPanel(activeCall)}
 
                             {/* Action Buttons Grid */}
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
@@ -1583,6 +2069,8 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
                                     variant={showTransferPanel ? "default" : "outline"}
                                     className="gap-1.5 h-10 font-medium border-border/80"
                                     onClick={handleTransferToggle}
+                                    disabled={channelOfCall(activeCall) === "whatsapp"}
+                                    title={channelOfCall(activeCall) === "whatsapp" ? "Transfers are unavailable for WhatsApp calls." : undefined}
                                 >
                                     <ArrowRightLeft className="w-4 h-4" />
                                     Transfer
@@ -1613,6 +2101,14 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
                                             Close
                                         </button>
                                     </div>
+                                    <p className="text-xs text-muted-foreground">Unanswered transfers return to you. Keep this call connected until the destination answers.</p>
+                                    <select aria-label="Transfer type" className="h-9 rounded-md border border-input bg-background px-3 text-xs" value={transferMode} disabled={isTransferring || transferPending} onChange={event => setTransferMode(event.target.value as 'blind' | 'consult')}>
+                                        <option value="consult">Speak to colleague first (attended)</option><option value="blind">Blind transfer</option>
+                                    </select>
+                                    {transferSession && <div role="status" className="space-y-2 text-sm"><p>{transferSession.target}</p><div className="flex gap-2">
+                                        {transferSession.can_complete && <Button size="sm" disabled={isTransferring} onClick={() => void controlTransfer('complete')}>Complete transfer</Button>}
+                                        {transferSession.can_cancel && <Button size="sm" variant="secondary" disabled={isTransferring} onClick={() => void controlTransfer('cancel')}>Return to caller</Button>}
+                                    </div></div>}
                                     <div className="flex gap-2">
                                         <select
                                             id="transfer-select"
@@ -1622,7 +2118,7 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
                                                 setSelectedColleague(e.target.value)
                                                 setTransferMsg("")
                                             }}
-                                            disabled={isTransferring}
+                                            disabled={isTransferring || transferPending}
                                         >
                                             <option value="">Choose a colleague…</option>
                                             {colleagues.map(c => (
@@ -1638,7 +2134,7 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
                                             onClick={() => {
                                                 if (selectedColleague) doTransfer({ extension_uid: selectedColleague })
                                             }}
-                                            disabled={!selectedColleague || isTransferring}
+                                            disabled={!selectedColleague || isTransferring || transferPending}
                                         >
                                             {isTransferring ? (
                                                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1659,7 +2155,7 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
                                                 setTransferNumber(e.target.value)
                                                 setTransferMsg("")
                                             }}
-                                            disabled={isTransferring}
+                                            disabled={isTransferring || transferPending}
                                             onKeyDown={e => {
                                                 if (e.key === "Enter" && transferNumber.trim() && !isTransferring) {
                                                     doTransfer({ number: transferNumber.trim() })
@@ -1674,7 +2170,7 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
                                             onClick={() => {
                                                 if (transferNumber.trim()) doTransfer({ number: transferNumber.trim() })
                                             }}
-                                            disabled={!transferNumber.trim() || isTransferring}
+                                            disabled={!transferNumber.trim() || isTransferring || transferPending}
                                         >
                                             {isTransferring ? (
                                                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1705,32 +2201,49 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
 
                 {/* Section: Dial */}
                 <Card className="border border-border/70 bg-card shadow-sm">
-                    <CardContent className="p-4">
+                    <CardContent className="p-4 space-y-3">
+                        <div className="flex gap-2" role="group" aria-label="Call type">
+                            {(["phone", "whatsapp"] as const).map(channel => <Button key={channel} type="button" size="sm" variant={callType === channel ? "default" : "outline"} aria-pressed={callType === channel} disabled={isDialing || !!activeCall || !!incomingCall} onClick={() => { setCallType(channel); setCallError(null) }}>{callChannelLabel(channel)}</Button>)}
+                        </div>
                         <div className="flex gap-2">
-                            <div className="relative flex-1">
+                            <div className="relative flex-1 min-w-0">
                                 <Phone className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
                                 <Input
                                     id="dial-input"
-                                    placeholder="Enter telephone number"
+                                    placeholder={callType === "whatsapp" ? "WhatsApp number, e.g. +44…" : "Enter telephone number"}
                                     inputMode="tel"
                                     autoComplete="off"
                                     className="pl-9 h-11 text-base font-medium rounded-xl"
                                     value={dialNumber}
                                     onChange={e => setDialNumber(e.target.value)}
                                     onKeyDown={e => {
-                                        if (e.key === "Enter") dial(dialNumber)
+                                        if (e.key === "Enter") void startSelectedCall(dialNumber)
                                     }}
+                                    disabled={isDialing}
                                 />
                             </div>
                             <Button
                                 id="btn-call"
                                 className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold h-11 px-6 rounded-xl gap-2 shadow-sm shrink-0"
-                                onClick={() => dial(dialNumber)}
+                                onClick={() => void startSelectedCall(dialNumber)}
+                                disabled={isDialing || status !== "online" || !!activeCall || !!incomingCall || (callType === "whatsapp" && (whatsApp.loading || whatsApp.requesting || !whatsApp.setup?.outbound_ready || !whatsAppPermissionAllowsCall(whatsApp.permission, whatsAppTarget)))}
                             >
-                                <Phone className="w-4 h-4" />
-                                CALL
+                                {isDialing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Phone className="w-4 h-4" />}
+                                {isDialing ? "CALLING" : callType === "whatsapp" ? "CALL WHATSAPP" : "CALL"}
                             </Button>
                         </div>
+                        {callType === "whatsapp" && <div className="text-xs space-y-2" aria-live="polite">
+                            <p className="text-muted-foreground">WhatsApp calls use {whatsApp.setup?.business_number || "your configured WhatsApp business number"}. Your recipient must grant call permission.</p>
+                            {whatsApp.loading ? <p role="status">Checking WhatsApp readiness and call permission…</p> : <>
+                                {whatsApp.failure ? <p role="alert" className="text-rose-600 dark:text-rose-400">{whatsApp.failure}</p> : !whatsApp.setup?.outbound_ready ? <p className="text-amber-700 dark:text-amber-400">WhatsApp calling is unavailable. <Link className="underline" href="/dashboard/ai-jigsaw/voip">Check calling setup</Link></p> : !isWhatsAppNumber(whatsAppTarget) ? <p>Enter the recipient’s international WhatsApp number to check call permission.</p> : whatsApp.permission?.number === whatsAppTarget ? <div className="space-y-1">
+                                    <p><strong>{whatsAppPermissionAllowsCall(whatsApp.permission, whatsAppTarget) ? "Call permission granted" : `Call permission: ${whatsApp.permission.status.replace(/_/g, " ")}`}</strong>{whatsApp.permission.detail && ` · ${whatsApp.permission.detail}`}</p>
+                                    {whatsApp.permission.expires_at && <p className="text-muted-foreground">Permission expires: {new Date(whatsApp.permission.expires_at).toLocaleString()}</p>}
+                                    {whatsApp.permission.can_request && !whatsAppPermissionAllowsCall(whatsApp.permission, whatsAppTarget) && <Button type="button" size="sm" variant="outline" disabled={whatsApp.requesting || isDialing || !!activeCall || !!incomingCall} onClick={() => void whatsApp.request()}>{whatsApp.requesting ? "Requesting…" : "Request call permission"}</Button>}
+                                    {!whatsAppPermissionAllowsCall(whatsApp.permission, whatsAppTarget) && <p className="text-muted-foreground">The recipient approves the request in WhatsApp. Requests need an active WhatsApp service window and follow WhatsApp request limits.</p>}
+                                </div> : <p>Call permission has not been checked.</p>}
+                            </>}
+                            <Button type="button" size="sm" variant="ghost" disabled={whatsApp.loading || whatsApp.requesting || isDialing} onClick={whatsApp.refresh}>Check again</Button>
+                        </div>}
                     </CardContent>
                 </Card>
 
@@ -1804,7 +2317,7 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
                                                     title="Click to dial number"
                                                 >
                                                     <Voicemail className="w-4 h-4 text-muted-foreground" />
-                                                    <span>{v.from || "Unknown"}</span>
+                                                    <span>{v.contact_name || v.from || "Unknown"}</span>
                                                 </div>
                                                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                                     {!v.is_read && (
@@ -1819,6 +2332,9 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
                                                 <Clock className="w-3 h-3 text-muted-foreground/70" />
                                                 {new Date(v.created_at).toLocaleString()}
                                             </div>
+                                            {v.contact_name && <p className="text-[11px] text-muted-foreground">{v.from}</p>}
+                                            {v.contact_uid && <Link href={contactRecordHref(v.contact_uid)} className="text-[11px] text-primary hover:underline">Open AI Jigsaw record</Link>}
+                                            {v.match_state === "ambiguous" && <p className="text-[11px] text-amber-700 dark:text-amber-400">Multiple contact matches</p>}
                                             {v.ready ? (
                                                 <audio
                                                     controls
@@ -1844,7 +2360,9 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
                                         </li>
                                     ))
                                 )
-                            ) : filteredCalls.length === 0 ? (
+                            ) : callHistory.loading ? (
+                                <li className="p-6 text-center text-sm text-muted-foreground" role="status">Loading calls…</li>
+                            ) : filteredCalls.length === 0 && !callHistory.error ? (
                                 <li className="p-6 text-center text-xs text-muted-foreground flex flex-col items-center gap-2">
                                     <PhoneMissed className="w-8 h-8 text-muted-foreground/40" />
                                     <span>{currentTab === "missed" ? "No missed calls" : "No calls yet"}</span>
@@ -1889,8 +2407,8 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
                                                         className={`font-semibold text-xs sm:text-sm truncate hover:underline cursor-pointer flex items-center gap-1.5 ${
                                                             isMissed ? "text-rose-600 dark:text-rose-400" : "text-foreground"
                                                         }`}
-                                                        onClick={() => setDialNumber(c.number)}
-                                                        title="Click to dial number"
+                                                        onClick={() => { setDialNumber(c.number); setCallType(c.channel === "whatsapp" ? "whatsapp" : "phone") }}
+                                                        title="Fill dial box with this number"
                                                     >
                                                         <span className="truncate">
                                                             {isMissed ? "✖ " : arrow[c.direction] + " "}
@@ -1903,16 +2421,20 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
                                                         )}
                                                     </div>
                                                     <div className="text-[11px] text-muted-foreground mt-0.5 truncate">
-                                                        {sub}
+                                                        {callChannelLabel(c.channel)} · {sub}
                                                     </div>
+                                                    {callFailureMessage(c) && <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 whitespace-normal break-words">{callFailureMessage(c)}</p>}
+                                                    {c.contact_uid && <Link href={contactRecordHref(c.contact_uid)} className="text-[11px] text-primary hover:underline">Open AI Jigsaw record</Link>}
+                                                    {c.match_state === "ambiguous" && <p className="text-[11px] text-amber-700 dark:text-amber-400">Multiple contact matches</p>}
                                                 </div>
                                             </div>
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
-                                                onClick={() => dial(c.number)}
+                                                onClick={() => { if (c.channel === "whatsapp") { setDialNumber(c.number); setCallType("whatsapp") } else void dial(c.number) }}
                                                 className="h-8 px-2 text-xs text-muted-foreground hover:text-emerald-600 shrink-0"
-                                                title="Call this number"
+                                                title={c.channel === "whatsapp" ? "Check WhatsApp call permission" : "Call this number"}
+                                                disabled={isDialing || status !== "online" || !!activeCall || !!incomingCall}
                                             >
                                                 <Phone className="w-3.5 h-3.5" />
                                             </Button>
@@ -1920,17 +2442,26 @@ export function VoipDashboardContent({ flowUid }: VoipDashboardContentProps) {
                                     )
                                 })
                             )}
+                        <li>{currentTab !== "voicemail" && <InfiniteListFooter hasMore={callHistory.hasMore} loading={callHistory.loading || callHistory.loadingMore} error={callHistory.error} loadMore={callHistory.items.length ? callHistory.loadMore : callHistory.reload} count={callsList.length} />}</li>
                         </ul>
                     </CardContent>
                 </Card>
+
+                <Card><CardContent className="p-4 space-y-3">
+                    <Button variant="outline" onClick={() => setShowMessages(value => !value)} aria-expanded={showMessages}>WhatsApp &amp; SMS messages</Button>
+                    {showMessages && <PhoneMessages />}
+                </CardContent></Card>
 
                 {/* Footer Notice */}
                 <p className="text-center text-[11px] text-muted-foreground/80 py-2">
                     Not for emergency calls: dial 999 from your mobile.
                 </p>
+                    </div>
+
+                </div>
             </div>
 
-            <audio id="remoteAudio" autoPlay playsInline className="sr-only" />
+            <audio id="remoteAudio" autoPlay playsInline className="fixed -top-full -left-full opacity-0 pointer-events-none w-0 h-0" />
         </div>
     )
 }

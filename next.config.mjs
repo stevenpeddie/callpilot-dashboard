@@ -1,6 +1,5 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: process.env.NEXT_OUTPUT === 'standalone' ? 'standalone' : undefined,
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -22,12 +21,28 @@ const nextConfig = {
         ],
       },
       {
+        source: "/dashboard/ai-jigsaw/:path*",
+        headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }],
+      },
+      {
+        source: "/api/voice/:path*",
+        headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }],
+      },
+      {
         source: "/((?!login).*)",
         headers: [
           {
             key: "X-Robots-Tag",
             value: "noindex, nofollow",
           },
+        ],
+      },
+      {
+        source: "/testing-screening/document-upload/:path*",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },
     ];
