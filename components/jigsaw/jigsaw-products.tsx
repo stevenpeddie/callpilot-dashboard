@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { createContext, useContext, useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowRight, ArrowRightLeft, Check, ChevronRight, MessageCircle, Mic, MicOff, Pause, Phone, Plug, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRightLeft, Check, ChevronRight, MessageCircle, Mic, MicOff, Pause, Phone, Plug, Zap } from 'lucide-react';
 import { jigsaw, results } from '@/services/jigsaw-service';
 
 const ROOT = '/dashboard/ai-jigsaw';
@@ -52,10 +52,12 @@ export function JigsawProducts({ products = [] }: { products?: string[] }) {
   const connections = useConnections();
   return <div className="jigsaw-overview">
     <header className="jigsaw-heading"><h1>{products.length ? 'Add Products' : 'Choose Your Products'}</h1></header>
-    <div className="jigsaw-products">{PRODUCTS.map((item) => <Link key={item.key} href={productPath(item.slug)} className="jigsaw-card" aria-label={`Open ${item.name}`}>
+    <div className="jigsaw-products">{PRODUCTS.map((item) => <section key={item.key} className="jigsaw-card" aria-label={item.name}>
+      <Link className="jigsaw-product-open" href={productPath(item.slug)} aria-label={`Open ${item.name}`} />
       <span className="jigsaw-product-top"><ProductIcon product={item} /><ProductStatus product={item} products={products} connections={connections} /></span>
-      <strong>{item.name}</strong><span>{item.line}</span><ArrowRight size={22} aria-hidden="true" />
-    </Link>)}</div>
+      <strong>{item.name}</strong><span>{item.line}</span>
+      {!item.soon && <Link className="jigsaw-btn jigsaw-btn-primary" href={`${productPath(item.slug)}/connect`} aria-label={`Connect ${item.name}`}>Connect</Link>}
+    </section>)}</div>
   </div>;
 }
 
