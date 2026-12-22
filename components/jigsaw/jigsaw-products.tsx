@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { createContext, useContext, useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowRightLeft, BarChart3, CalendarDays, Check, ChevronRight, Clock3, Database, Mail, MessageCircle, MessageSquareText, Mic, MicOff, Pause, Phone, Plug, Search, Zap } from 'lucide-react';
+import { ArrowLeft, BarChart3, CalendarDays, Check, ChevronRight, Clock3, Database, Mail, MessageCircle, MessageSquareText, Mic, Phone, Plug, Search, Zap } from 'lucide-react';
 import { jigsaw, results, type Overview } from '@/services/jigsaw-service';
 
 const ROOT = '/dashboard/ai-jigsaw';
@@ -23,10 +23,10 @@ export const clientName = (products: string[] | undefined, key: string, name: st
 
 /** The four products a new client sees. No prices are shown here. */
 export const PRODUCTS = [
-  { key: 'voip', slug: 'voip', name: 'VoIP', icon: Phone, tint: 'mint', line: 'Business calls on your own number', points: ['Hold, mute and transfer', 'Voicemail', 'Call recording'] },
-  { key: 'ai-calls', slug: 'screening', name: 'Applicant Screening Call', icon: Mic, tint: 'blue', line: 'Calls and qualifies applicants 24/7', points: ['Asks your job questions', 'Collects documents by SMS or WhatsApp', 'Updates your CRM / ATS'] },
-  { key: 'automations', slug: 'automation', name: 'Automation', icon: Zap, tint: 'amber', line: 'Your calls and messages do the admin', points: ['Call from your CRM / ATS', 'Voice commands send documents', 'Calls, WhatsApp and SMS saved to the record'] },
-  { key: 'chatbot', slug: 'chatbot', name: 'Recruiter Chatbot', icon: MessageCircle, tint: 'red', soon: true, line: 'Qualifies applicants by WhatsApp and SMS', points: ['Asks your job questions', 'Collects documents in the chat', 'Updates your CRM / ATS'] },
+  { key: 'voip', slug: 'voip', name: 'VoIP', icon: Phone, tint: 'mint', line: 'Voice recognition automation', points: ['Say it and documents are sent', 'Calls saved to your CRM / ATS', 'Hold, mute and transfer'] },
+  { key: 'ai-calls', slug: 'screening', name: 'Applicant Screening Call', icon: Mic, tint: 'blue', line: 'Pre-qualifies applicants 24/7', points: ['Asks your job questions', 'Collects their documents', 'Updates your CRM / ATS'] },
+  { key: 'automations', slug: 'automation', name: 'Automation', icon: Zap, tint: 'amber', line: 'WhatsApp, SMS, Email to ATS / CRM', points: ['Messages saved to the record', 'Attachments filed for you', 'Missed calls followed up'] },
+  { key: 'chatbot', slug: 'chatbot', name: 'Recruiter Chatbot', icon: MessageCircle, tint: 'red', soon: true, line: 'Screens applicants by WhatsApp', points: ['Asks your job questions', 'Collects their documents', 'Updates your CRM / ATS'] },
 ];
 type Product = typeof PRODUCTS[number];
 export const productPath = (slug: string) => `${ROOT}/products/${slug}`;
@@ -59,7 +59,7 @@ export function JigsawProducts({ products = [] }: { products?: string[] }) {
       <Link className="jigsaw-product-open" href={productPath(item.slug)} aria-label={`Open ${item.name}`} />
       <span className="jigsaw-product-top"><ProductIcon product={item} /><ProductStatus product={item} products={products} connections={connections} /></span>
       <strong>{item.name}</strong><span>{item.line}</span>
-      {!item.soon && <Link className="jigsaw-btn jigsaw-btn-primary" href={`${productPath(item.slug)}/connect`} aria-label={`${connectLabel(item, connections)} ${item.name}`}>{connectLabel(item, connections)}</Link>}
+      {item.soon ? <Link className="jigsaw-btn" href={productPath(item.slug)} aria-label={`View ${item.name}`}>View</Link> : <Link className="jigsaw-btn jigsaw-btn-primary" href={`${productPath(item.slug)}/connect`} aria-label={`${connectLabel(item, connections)} ${item.name}`}>{connectLabel(item, connections)}</Link>}
     </section>)}</div>
   </div>;
 }
@@ -90,7 +90,7 @@ export function JigsawHome({ overview }: { overview: Overview }) {
         <Link className="jigsaw-product-open" href={isLive ? WORKING_PAGE[item.key] : productPath(item.slug)} aria-label={`Open ${item.name}`} />
         <span className="jigsaw-product-top"><ProductIcon product={item} />{isLive ? <span className="jigsaw-pill live"><i aria-hidden="true" />Live</span> : <ProductStatus product={item} products={products || []} connections={connections} />}</span>
         <strong>{item.name}</strong><span>{item.line}</span>
-        {!item.soon && <Link className="jigsaw-btn jigsaw-btn-primary" href={isLive ? WORKING_PAGE[item.key] : `${productPath(item.slug)}/connect`} aria-label={`${isLive ? 'Use' : 'Connect'} ${item.name}`}>{isLive ? 'Open' : 'Connect'}</Link>}
+        {item.soon ? <Link className="jigsaw-btn" href={productPath(item.slug)} aria-label={`View ${item.name}`}>View</Link> : <Link className="jigsaw-btn jigsaw-btn-primary" href={isLive ? WORKING_PAGE[item.key] : `${productPath(item.slug)}/connect`} aria-label={`${isLive ? 'Use' : 'Connect'} ${item.name}`}>{isLive ? 'Open' : 'Connect'}</Link>}
       </section>; })}</div>
     <section className="jigsaw-connected-systems" aria-label="Connected systems">
       <header><h2>Connected Systems</h2><Link className="jigsaw-btn" href={`${productPath('automation')}/connect`}>Connect to</Link></header>
@@ -105,12 +105,13 @@ function ProductDemo({ product }: { product: Product }) {
   const [round, setRound] = useState(0);
   useEffect(() => { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; const timer = window.setInterval(() => setRound((value) => value + 1), 6500); return () => window.clearInterval(timer); }, []);
   const head = (title: string, detail: string) => <header><ProductIcon product={product} size={22} /><div><strong>{title}</strong><span>{detail}</span></div></header>;
+  const foot = (tone: string, text: string) => <footer><span className={`jigsaw-pill ${tone}`}><i />{text}</span></footer>;
   const rows = (items: [string, string][]) => <ul>{items.map(([text, answer]) => <li key={text}>{text}<b><Check size={14} />{answer}</b></li>)}</ul>;
   return <div className={`jigsaw-demo ${product.tint}`} key={round} aria-hidden="true">
-    {product.key === 'ai-calls' && <>{head('Priya Shah', 'Forklift Driver')}{rows([['Right to work?', 'Yes'], ['Forklift licence?', 'Yes'], ['Able to travel to site?', 'Yes']])}<footer><span className="jigsaw-pill soon"><i />Documents Requested</span></footer></>}
-    {product.key === 'chatbot' && <>{head('Aaron Blake', 'WhatsApp')}<div className="jigsaw-demo-chat"><p>Hi Aaron, do you have a forklift licence?</p><p className="mine">Yes</p><p>Please reply with a photo of it.</p><p className="mine">Photo sent</p></div></>}
-    {product.key === 'voip' && <>{head('Harbour Joinery', 'Connected 0:42')}<div className="jigsaw-demo-keys">{[[Pause, 'Hold'], [MicOff, 'Mute'], [ArrowRightLeft, 'Transfer']].map(([Icon, name]) => { const Key = Icon as typeof Phone; return <span key={name as string}><Key size={22} />{name as string}</span>; })}</div><footer><span className="jigsaw-demo-end"><Phone size={22} /></span></footer></>}
-    {product.key === 'automations' && <>{head('You Say On The Call', '\u201cI\u2019ll send you our terms\u201d')}{rows([['Terms of Business', 'Sent'], ['CRM / ATS record', 'Updated'], ['Call recording', 'Saved']])}</>}
+    {product.key === 'ai-calls' && <>{head('Priya Shah', 'Forklift Driver')}{rows([['Right to work?', 'Yes'], ['Forklift licence?', 'Yes'], ['Able to travel to site?', 'Yes']])}{foot('soon', 'Documents Requested')}</>}
+    {product.key === 'chatbot' && <>{head('Aaron Blake', 'WhatsApp')}<div className="jigsaw-demo-chat"><p>Hi Aaron, do you have a forklift licence?</p><p className="mine">Yes</p><p>Please reply with a photo of it.</p><p className="mine">Photo sent</p></div>{foot('live', 'Documents Received')}</>}
+    {product.key === 'voip' && <>{head('You Say On The Call', '\u201cI\u2019ll send you our terms\u201d')}{rows([['Terms of Business', 'Sent'], ['CRM / ATS record', 'Updated'], ['Call recording', 'Saved']])}{foot('live', 'Call Saved')}</>}
+    {product.key === 'automations' && <>{head('Aaron Blake', 'WhatsApp, SMS and email')}{rows([['WhatsApp message', 'Saved'], ['Email attachment', 'Filed'], ['CRM / ATS record', 'Updated']])}{foot('live', 'Record Updated')}</>}
   </div>;
 }
 
@@ -127,7 +128,7 @@ export function ProductScreen({ slug, connect }: { slug: string; connect?: boole
         <h1>{product.name}</h1><p>{product.line}</p>
         <ul>{product.points.map((point) => <li key={point}><Check size={20} aria-hidden="true" />{point}</li>)}</ul>
         {!!live.length && <div className="jigsaw-live-list" aria-label="Connected systems">{live.map((item) => <span key={item.uid}><Check size={16} aria-hidden="true" />{item.name}</span>)}</div>}
-        {!product.soon && <Link className="jigsaw-btn jigsaw-btn-primary jigsaw-btn-large" href={`${productPath(product.slug)}/connect`}>{connectLabel(product, connections)}</Link>}
+        {product.soon ? <button type="button" className="jigsaw-btn jigsaw-btn-large" disabled>Connect</button> : <Link className="jigsaw-btn jigsaw-btn-primary jigsaw-btn-large" href={`${productPath(product.slug)}/connect`}>{connectLabel(product, connections)}</Link>}
       </div>
       <ProductDemo product={product} />
     </div>

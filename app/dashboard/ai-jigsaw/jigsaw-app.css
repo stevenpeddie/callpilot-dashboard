@@ -191,3 +191,9 @@
 .jigsaw-connected-systems .jigsaw-product-icon{width:42px;height:42px}.jigsaw-connected-systems .jigsaw-card>i{position:absolute;top:13px;right:13px;width:9px;height:9px;border-radius:50%;background:var(--mint);animation:jigsaw-live 1.2s ease-out infinite}
 @media(max-width:900px){.jigsaw-connected-systems>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .dark .jigsaw-shell>aside div{background-color:var(--paper)!important}
+/* Symmetry: every box has one title line, one message line and the same size button */
+.jigsaw-products section>strong,.jigsaw-products section>strong+span{white-space:nowrap}.jigsaw-products section>strong+span{padding-right:0;font-size:16px}
+.jigsaw-shell .jigsaw-products .jigsaw-btn{min-width:124px;justify-content:center}
+.jigsaw-full-copy p,.jigsaw-full-copy li{white-space:nowrap}.jigsaw-demo{min-height:470px}.jigsaw-demo.mint footer{animation-delay:3.2s}
+@media(max-width:640px){.jigsaw-shell .jigsaw-products .jigsaw-btn{width:100%}.jigsaw-products section>strong{font-size:22px}}
+@media(max-width:380px){.jigsaw-products section>strong{font-size:20px}.jigsaw-products section>strong+span{font-size:14px}}
