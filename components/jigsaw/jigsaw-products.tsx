@@ -147,6 +147,32 @@ export function JigsawHome({ overview }: { overview: Overview }) {
   </div>;
 }
 
+/** Ten recruiter questions at speed: ticked answers on a call, or a WhatsApp chat. The names are made up. */
+const QUESTIONS: [string, string][] = [
+  ['Right to work in the UK?', 'Yes'], ['Forklift licence?', 'Counterbalance'], ['Years of experience?', '5 years'], ['Available to start?', 'Monday'], ['Night shifts?', 'Yes'],
+  ['Weekends?', 'Yes'], ['Own transport?', 'Yes'], ['Pay expected?', '\u00a315 an hour'], ['Two references?', 'Yes'],
+];
+const LAST_QUESTION: Record<string, [string, string]> = { 'ai-calls': ['WhatsApp for your documents?', 'Yes'], chatbot: ['Photo of your licence?', 'Sent'] };
+function AgentDemo({ product }: { product: Product }) {
+  const chat = product.key === 'chatbot', questions = [...QUESTIONS, LAST_QUESTION[product.key]], total = questions.length, last = chat ? total * 2 : total;
+  const [step, setStep] = useState(last);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setStep(0);
+    // Hold the finished result for a moment, then start again.
+    const timer = window.setInterval(() => setStep((value) => value >= last + (chat ? 14 : 8) ? 0 : value + 1), chat ? 190 : 330);
+    return () => window.clearInterval(timer);
+  }, [chat, last]);
+  const shown = Math.min(step, last), answered = chat ? Math.floor(shown / 2) : shown, done = shown === last;
+  return <div className={`jigsaw-demo jigsaw-agent-demo ${product.tint}`} aria-hidden="true">
+    <header><ProductIcon product={product} size={22} single /><div><strong>{chat ? 'Aaron Blake' : 'Priya Shah'}</strong><span>{chat ? 'WhatsApp' : 'Forklift Driver'}</span></div>
+      <span className="jigsaw-agent-count"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" /><circle cx="30" cy="30" r="26" pathLength={total} strokeDasharray={`${answered} ${total}`} /></svg><b>{answered}</b></span></header>
+    {chat ? <div className="jigsaw-agent-window"><div className="jigsaw-demo-chat">{questions.flat().slice(0, shown).map((text, index) => <p key={index} className={index % 2 ? 'mine' : undefined}>{text}</p>)}</div></div>
+      : <div className="jigsaw-agent-window"><ul>{questions.slice(0, shown).map(([text, answer]) => <li key={text}>{text}<b><Check size={14} />{answer}</b></li>)}</ul></div>}
+    <footer className={done ? 'done' : undefined}><span className={`jigsaw-pill ${chat ? 'live' : 'soon'}`}><i />{chat ? 'Documents Received' : 'Documents Requested'}</span></footer>
+  </div>;
+}
+
 /** A short looping picture of the product working. The names are made up. */
 function ProductDemo({ product }: { product: Product }) {
   const [round, setRound] = useState(0);
@@ -155,8 +181,6 @@ function ProductDemo({ product }: { product: Product }) {
   const foot = (tone: string, text: string) => <footer><span className={`jigsaw-pill ${tone}`}><i />{text}</span></footer>;
   const rows = (items: [string, string][]) => <ul>{items.map(([text, answer]) => <li key={text}>{text}<b><Check size={14} />{answer}</b></li>)}</ul>;
   return <div className={`jigsaw-demo ${product.tint}`} key={round} aria-hidden="true">
-    {product.key === 'ai-calls' && <>{head('Priya Shah', 'Forklift Driver')}{rows([['Right to work?', 'Yes'], ['Forklift licence?', 'Yes'], ['Able to travel to site?', 'Yes']])}{foot('soon', 'Documents Requested')}</>}
-    {product.key === 'chatbot' && <>{head('Aaron Blake', 'WhatsApp')}<div className="jigsaw-demo-chat"><p>Hi Aaron, do you have a forklift licence?</p><p className="mine">Yes</p><p>Please reply with a photo of it.</p><p className="mine">Photo sent</p></div>{foot('live', 'Documents Received')}</>}
     {product.key === 'voip' && <>{head('Harbour Joinery', 'Live call 0:42')}<div className="jigsaw-demo-voice"><span>{Array.from({ length: 32 }, (_, bar) => <i key={bar} style={{ animationDelay: `${-((bar * 7) % 11) / 10}s` }} />)}</span><p>{'\u201cI\u2019ll send you our '}<mark>terms</mark>{' and a '}<mark>credit account form</mark>{'\u201d'}</p></div>{rows([['Terms of Business', 'Sent'], ['Credit account form', 'Sent'], ['CRM / ATS record', 'Updated']])}{foot('live', 'Done From This Call')}</>}
     {product.key === 'whatsapp' && <>{head('Megan Cole', 'WhatsApp and SMS')}<div className="jigsaw-demo-chat"><p>Are you free for a shift tomorrow?</p><p className="mine">Yes, what time?</p><p>7am at the main site.</p><p className="mine">See you there</p></div>{foot('live', 'Saved To Record')}</>}
     {product.key === 'microsoft365' && <>{head('Bright Path Foods', 'New email')}{rows([['Client order', 'Flagged'], ['Attachment', 'Filed'], ['Timesheet', 'Sent']])}{foot('live', 'Inbox Sorted')}</>}
@@ -180,7 +204,7 @@ export function ProductScreen({ slug, connect }: { slug: string; connect?: boole
         {!!live.length && <div className="jigsaw-live-list" aria-label="Connected systems">{live.map((item) => <span key={item.uid}><Check size={16} aria-hidden="true" />{item.name}</span>)}</div>}
         {product.soon ? <button type="button" className="jigsaw-btn jigsaw-btn-large" disabled>Connect</button> : <Link className="jigsaw-btn jigsaw-btn-primary jigsaw-btn-large" href={`${productPath(product.slug)}/connect`}>{connectLabel(product, connections)}</Link>}
       </div>
-      <ProductDemo product={product} />
+      {product.inside ? <AgentDemo product={product} /> : <ProductDemo product={product} />}
     </div>
     {product.key === 'voip' && <ChannelGrid slug={product.slug} />}
   </div>;
