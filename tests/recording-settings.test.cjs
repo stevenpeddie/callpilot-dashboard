@@ -13,7 +13,7 @@ function load(hooks = React, request = () => Promise.resolve({ can_manage: false
   const module = { exports: {} };
   vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2020 } }).outputText, {
     module, exports: module.exports, Object, Error,
-    require: name => name === 'react' ? hooks : name === 'lucide-react' ? Object.fromEntries(['Check', 'Info', 'Loader2', 'RefreshCw'].map(name => [name, () => null])) : name === '@/services/jigsaw-service' ? { apiRequest: request } : requireProject(name),
+    require: name => name === './jigsaw-info' ? require('./jigsaw-info-stub.cjs') : name === 'react' ? hooks : name === 'lucide-react' ? Object.fromEntries(['Check', 'Info', 'Loader2', 'RefreshCw'].map(name => [name, () => null])) : name === '@/services/jigsaw-service' ? { apiRequest: request } : requireProject(name),
   });
   return module.exports;
 }

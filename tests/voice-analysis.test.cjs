@@ -15,7 +15,7 @@ function load(hooks = React, request = () => Promise.resolve({ results: [] })) {
   const module = { exports: {} }, calls = [];
   vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2020 } }).outputText, {
     module, exports: module.exports, Date, Number, Error, encodeURIComponent,
-    require: name => name === 'react' ? hooks : name === 'next/link' ? { default: props => React.createElement('a', props, props.children) } : name === 'lucide-react' ? { Bell: () => null, MessageCircle: () => null, Mic: () => null, RefreshCw: () => null, UserRound: () => null } : name === '@/services/jigsaw-service' ? { jigsaw: (...args) => { calls.push(args); return request(...args); }, results: response => response?.results || [] } : requireProject(name),
+    require: name => name === './jigsaw-info' ? require('./jigsaw-info-stub.cjs') : name === 'react' ? hooks : name === 'next/link' ? { default: props => React.createElement('a', props, props.children) } : name === 'lucide-react' ? { Bell: () => null, MessageCircle: () => null, Mic: () => null, RefreshCw: () => null, UserRound: () => null } : name === '@/services/jigsaw-service' ? { jigsaw: (...args) => { calls.push(args); return request(...args); }, results: response => response?.results || [] } : requireProject(name),
   });
   return { ...module.exports, calls };
 }

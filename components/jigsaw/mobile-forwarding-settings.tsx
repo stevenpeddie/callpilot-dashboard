@@ -1,5 +1,6 @@
 'use client';
 
+import { JigsawInfo } from './jigsaw-info';
 import { useEffect, useState } from 'react';
 import { apiRequest } from '@/services/jigsaw-service';
 
@@ -23,13 +24,13 @@ export function MobileForwardingSettings() {
     finally { setBusy(false); }
   }
   return <section className="jigsaw-card">
-    <div className="jigsaw-card-header"><div><h2>When my app does not answer</h2><p>Your own fallback preference for normal business phone calls.</p></div></div>
+    <div className="jigsaw-card-header"><div><h2>When my app does not answer</h2><JigsawInfo>Your own fallback preference for normal business phone calls.</JigsawInfo></div></div>
     <div className="jigsaw-card-pad jigsaw-form">
       {value ? <>
         <label className="jigsaw-inline"><input type="checkbox" role="switch" className="jigsaw-switch" checked={value.enabled} disabled={busy} onChange={event => setValue({ ...value, enabled: event.target.checked })} />If the app does not answer, ring my mobile number</label>
         <label className="jigsaw-label">My mobile number<input type="tel" className="jigsaw-input" autoComplete="tel" placeholder="+447911123456" value={value.number} disabled={busy} onChange={event => setValue({ ...value, number: event.target.value })} /></label>
         <p className="jigsaw-small">{value.cost_notice} Off by default. WhatsApp calls use the unanswered/voicemail flow.</p>
-        <p className="jigsaw-small">Registered handsets have 45 seconds to answer. With no registered handset, forwarding can start immediately alongside the browser. A shared ring group uses the first available forwarding extension in extension order.</p>
+        <JigsawInfo label="Guide">Registered handsets have 45 seconds to answer. With no registered handset, forwarding can start immediately alongside the browser. A shared ring group uses the first available forwarding extension in extension order.</JigsawInfo>
         <div><button type="button" className="jigsaw-btn jigsaw-btn-primary" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save my forwarding preference'}</button></div>
       </> : !failure && <p role="status">Loading your forwarding preference…</p>}
       {failure && <p role="alert" className="jigsaw-notice error">{failure}</p>}

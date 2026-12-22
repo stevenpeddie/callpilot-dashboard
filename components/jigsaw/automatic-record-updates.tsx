@@ -1,5 +1,6 @@
 'use client';
 
+import { JigsawInfo } from './jigsaw-info';
 import type { Alert, JsonRecord } from '@/services/jigsaw-service';
 
 const stateLabels: Record<string, string> = {
@@ -25,7 +26,7 @@ export function AutomaticRecordUpdates({ payload }: { payload: JsonRecord }) {
   const failed = records.filter(record => record.status === 'failed').length;
   const unconfirmed = records.filter(record => record.status === 'uncertain').length;
   return <section className="jigsaw-form mt-3" aria-label="Automatic JobAdder record updates" style={{ width: '100%', gap: 10 }}>
-    <p className="jigsaw-small">Updates were applied automatically; no contact selection is required.</p>
+    <JigsawInfo label="Guide">Updates were applied automatically; no contact selection is required.</JigsawInfo>
     <p className="jigsaw-small" role="status">{completed} of {records.length} records updated{failed ? ` · ${failed} failed` : ''}{unconfirmed ? ` · ${unconfirmed} unconfirmed` : ''}</p>
     <ul aria-label="JobAdder record update results" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
       {records.map((record, index) => {

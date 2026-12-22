@@ -1,5 +1,6 @@
 'use client';
 
+import { JigsawInfo } from './jigsaw-info';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Bell, MessageCircle, Mic, RefreshCw, UserRound } from 'lucide-react';
@@ -91,7 +92,7 @@ export function VoiceAnalysisPanel() {
     return () => { active = false; };
   }, [revision]);
   return <section className="jigsaw-card" aria-label="Recent call analysis">
-    <div className="jigsaw-card-header"><div><h2>Recent call analysis</h2><p>See what the saved transcript triggered, or why a request needs attention.</p></div><button type="button" className="jigsaw-btn" disabled={loading} onClick={() => setRevision(value => value + 1)}><RefreshCw size={14} /> Refresh</button></div>
+    <div className="jigsaw-card-header"><div><h2>Recent call analysis</h2><JigsawInfo>See what the saved transcript triggered, or why a request needs attention.</JigsawInfo></div><button type="button" className="jigsaw-btn" disabled={loading} onClick={() => setRevision(value => value + 1)}><RefreshCw size={14} /> Refresh</button></div>
     {loading ? <div className="jigsaw-empty" role="status"><span className="jigsaw-spinner" /><span>Loading call analysis…</span></div> : error ? <div className="jigsaw-card-pad"><p role="alert">{error}</p><button type="button" className="jigsaw-link mt-2" onClick={() => setRevision(value => value + 1)}>Try again</button></div> : entries.length ? entries.map(event => <VoiceAnalysisResult event={event} key={text(event.uid)} />) : <div className="jigsaw-empty"><span className="jigsaw-icon"><Mic size={20} /></span><strong>No call analysis yet</strong><p>After a recorded call is transcribed, its command result appears here. Earlier calls may not have a saved analysis result.</p></div>}
   </section>;
 }

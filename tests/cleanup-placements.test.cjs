@@ -12,7 +12,7 @@ function load(file, extras = {}) {
   const module = { exports: {} };
   const source = ts.transpileModule(fs.readFileSync(path.join(project, file), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2020 } }).outputText;
   vm.runInNewContext(source, { module, exports: module.exports, Date, Number, Object, String, Set, Error, Array, URLSearchParams, encodeURIComponent,
-    require: name => extras[name] || (name === 'react' ? React : name === 'react/jsx-runtime' ? require(path.join(project, 'node_modules/react/jsx-runtime')) : name === 'lucide-react' ? new Proxy({}, { get: () => () => null }) : name === '@/services/jigsaw-service' ? { jigsaw() {}, results } : name === '@/services/jigsaw-additions-service' ? { cleanup() {} } : require(name)),
+    require: name => name === './jigsaw-info' ? require('./jigsaw-info-stub.cjs') : extras[name] || (name === 'react' ? React : name === 'react/jsx-runtime' ? require(path.join(project, 'node_modules/react/jsx-runtime')) : name === 'lucide-react' ? new Proxy({}, { get: () => () => null }) : name === '@/services/jigsaw-service' ? { jigsaw() {}, results } : name === '@/services/jigsaw-additions-service' ? { cleanup() {} } : require(name)),
   }); return module.exports;
 }
 const ui = load('components/jigsaw/additions-ui.tsx');

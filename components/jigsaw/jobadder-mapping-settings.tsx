@@ -1,5 +1,6 @@
 'use client';
 
+import { JigsawInfo } from './jigsaw-info';
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { Check, Database, ExternalLink, Info, Loader2, RefreshCw, ShieldCheck, Users } from 'lucide-react';
@@ -51,7 +52,7 @@ function Notice({ children, error = false }: { children: ReactNode; error?: bool
   return <div className={`jigsaw-notice${error ? ' error' : ''}`} role={error ? 'alert' : 'status'}><Info size={16} /><div>{children}</div></div>;
 }
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
-  return <label className="jigsaw-field" style={{ minWidth: 0 }}>{label}{children}{hint && <small>{hint}</small>}</label>;
+  return <label className="jigsaw-field" style={{ minWidth: 0 }}>{label}{children}{hint && (hint.length > 60 ? <JigsawInfo>{hint}</JigsawInfo> : <small>{hint}</small>)}</label>;
 }
 function Destination({ label, value, saved, choices, verified, disabled, onChange, emptyLabel, hint }: {
   label: string; value: string; saved: string; choices: Choice[]; verified: boolean; disabled: boolean;
@@ -159,30 +160,30 @@ export function JobAdderMappingSettings() {
   };
 
   return <section className="jigsaw-card" id="jobadder-mappings">
-    <div className="jigsaw-card-header" style={{ flexWrap: 'wrap' }}><div><h2>JobAdder workflow settings</h2><p>Choose the statuses and consultant assignments your business uses.</p></div>{config?.can_manage && config.connected && <button className="jigsaw-btn" disabled={!!busy || loading} onClick={loadChoices}>{busy === 'load' ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} Load JobAdder choices</button>}</div>
+    <div className="jigsaw-card-header" style={{ flexWrap: 'wrap' }}><div><h2>JobAdder workflow settings</h2><JigsawInfo>Choose the statuses and consultant assignments your business uses.</JigsawInfo></div>{config?.can_manage && config.connected && <button className="jigsaw-btn" disabled={!!busy || loading} onClick={loadChoices}>{busy === 'load' ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} Load JobAdder choices</button>}</div>
     <div className="jigsaw-card-pad jigsaw-form">
-      {loading ? <div className="jigsaw-inline" role="status"><span className="jigsaw-spinner" />Loading JobAdder settings…</div> : accessDenied || (config && !config.can_manage) ? <Notice>A business owner or administrator can manage these JobAdder settings.</Notice> : !config ? <><Notice error>{failure || 'Unable to load JobAdder settings.'}</Notice><div><button className="jigsaw-btn" onClick={loadConfig}><RefreshCw size={14} /> Try again</button></div></> : !config.connected ? <><Notice>Connect your business’s JobAdder account before choosing workflow settings.</Notice><div><Link href="/dashboard/connect-ats" className="jigsaw-btn jigsaw-btn-primary">Connect JobAdder <ExternalLink size={14} /></Link></div></> : <>
-        <Notice>Load the choices from your connected JobAdder account, then select the destinations you want. Map only the workflows you use; actions without a mapping wait for setup.</Notice>
+      {loading ? <div className="jigsaw-inline" role="status"><span className="jigsaw-spinner" />Loading JobAdder settings…</div> : accessDenied || (config && !config.can_manage) ? <Notice>A business owner or administrator can manage these JobAdder settings.</Notice> : !config ? <><Notice error>{failure || 'Unable to load JobAdder settings.'}</Notice><div><button className="jigsaw-btn" onClick={loadConfig}><RefreshCw size={14} /> Try again</button></div></> : !config.connected ? <><JigsawInfo label="Guide">Connect your business’s JobAdder account before choosing workflow settings.</JigsawInfo><div><Link href="/dashboard/connect-ats" className="jigsaw-btn jigsaw-btn-primary">Connect JobAdder <ExternalLink size={14} /></Link></div></> : <>
+        <JigsawInfo label="Guide">Load the choices from your connected JobAdder account, then select the destinations you want. Map only the workflows you use; actions without a mapping wait for setup.</JigsawInfo>
         {lookupFailure && <Notice error>{lookupFailure}</Notice>}
         {lookups && Object.entries(lookups.errors).map(([catalog, message]) => <Notice key={catalog} error><strong>{CATALOG_NAMES[catalog as Catalog] || catalog}:</strong> {message} Other available choices can still be saved.</Notice>)}
         <form className="jigsaw-form" onSubmit={save}>
-          <div className="jigsaw-form"><div className="jigsaw-inline"><span className="jigsaw-icon"><Database size={17} /></span><div><h3>Workflow statuses</h3><p className="jigsaw-small">Select the JobAdder status for each step. Your workflow names remain the same.</p></div></div>
+          <div className="jigsaw-form"><div className="jigsaw-inline"><span className="jigsaw-icon"><Database size={17} /></span><div><h3>Workflow statuses</h3><JigsawInfo>Select the JobAdder status for each step. Your workflow names remain the same.</JigsawInfo></div></div>
             <div className="jigsaw-form-grid">{config.workflows.map((workflow) => <Destination key={workflow.key} label={`${workflow.label} JobAdder status`} value={draft.statuses[workflow.status_name] || ''} saved={text(config.mappings.status_ids[workflow.status_name])} choices={choices(statusCatalog(workflow))} verified={verified(statusCatalog(workflow))} disabled={!!busy} emptyLabel="Leave this step unmapped" hint={`${workflow.resource === 'candidates' ? 'Candidate' : 'Client contact'} record · Workflow: ${workflow.status_name}`} onChange={(value) => update('statuses', workflow.status_name, value)} />)}</div>
           </div>
           <hr className="jigsaw-divider" />
-          <div className="jigsaw-form"><div className="jigsaw-inline"><span className="jigsaw-icon"><Users size={17} /></span><div><h3>Consultant assignments</h3><p className="jigsaw-small">Match each CallPilot consultant to the person who should receive their JobAdder callback tasks.</p></div></div>
+          <div className="jigsaw-form"><div className="jigsaw-inline"><span className="jigsaw-icon"><Users size={17} /></span><div><h3>Consultant assignments</h3><JigsawInfo>Match each CallPilot consultant to the person who should receive their JobAdder callback tasks.</JigsawInfo></div></div>
             {config.members.length ? <div className="jigsaw-form-grid">{config.members.map((member) => <Destination key={member.id} label={`JobAdder consultant for ${member.name || member.email}`} value={draft.consultants[String(member.id)] || ''} saved={text(config.mappings.consultant_ids[String(member.id)])} choices={choices('consultants')} verified={verified('consultants')} disabled={!!busy} emptyLabel="No JobAdder consultant selected" hint={member.email} onChange={(value) => update('consultants', String(member.id), value)} />)}</div> : <p className="jigsaw-small">No active CallPilot consultants are available to map.</p>}
           </div>
           <hr className="jigsaw-divider" />
           <div className="jigsaw-form">
             <h3>Open JobAdder profiles during calls</h3>
-            <p className="jigsaw-small">Incoming and outgoing calls open the matched candidate or client in a new tab. A contact with both records opens both. Allow pop-ups for CallPilot.</p>
+            <JigsawInfo label="Guide">Incoming and outgoing calls open the matched candidate or client in a new tab. A contact with both records opens both. Allow pop-ups for CallPilot.</JigsawInfo>
             {(['candidate', 'client'] as const).map(kind => <Field key={kind} label={`${kind === 'candidate' ? 'Candidate' : 'Client contact'} profile URL format`} hint="Copy a browser profile URL from your JobAdder account and replace the record ID with {id}. Leave blank to use the connected instance default or saved contact link.">
               <input className="jigsaw-input" aria-label={`${kind === 'candidate' ? 'Candidate' : 'Client contact'} profile URL format`} value={draft.profileUrls[kind]} disabled={!!busy} placeholder={config.profile_url_defaults?.[kind] || "HTTPS JobAdder profile URL containing {id}"} onChange={event => { const value = event.target.value; setDraft(current => ({ ...current, profileUrls: { ...current.profileUrls, [kind]: value } })); setFeedback(''); setFailure(''); }} />
             </Field>)}
           </div>
           <hr className="jigsaw-divider" />
-          <div className="jigsaw-form"><div className="jigsaw-inline"><span className="jigsaw-icon"><ShieldCheck size={17} /></span><div><h3>Client order drafts</h3><p className="jigsaw-small">Select the job status your business uses for unpublished drafts awaiting consultant review.</p></div></div>
+          <div className="jigsaw-form"><div className="jigsaw-inline"><span className="jigsaw-icon"><ShieldCheck size={17} /></span><div><h3>Client order drafts</h3><JigsawInfo>Select the job status your business uses for unpublished drafts awaiting consultant review.</JigsawInfo></div></div>
             <Destination label="New order draft status" value={draft.draftStatus} saved={text(config.mappings.draft_job_status_id)} choices={choices('job_statuses')} verified={verified('job_statuses')} disabled={!!busy} emptyLabel="Do not create order drafts" hint="Your JobAdder administrator should confirm this status keeps new orders unpublished." onChange={(value) => { setDraft((current) => ({ ...current, draftStatus: value })); setDraftConfirmed(false); setFeedback(''); setFailure(''); }} />
             {needsDraftConfirmation && <label className="jigsaw-inline jigsaw-small"><input type="checkbox" checked={draftConfirmed} disabled={!!busy} onChange={(event) => setDraftConfirmed(event.target.checked)} /> I confirm this JobAdder status is for unpublished drafts that require consultant review.</label>}
           </div>

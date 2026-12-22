@@ -18,7 +18,7 @@ function harness() {
   };
   const module = { exports: {} };
   vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX } }).outputText, {
-    module, exports: module.exports, require: name => name === 'react' ? hooks : name === 'next/link' ? { default: 'a' }
+    module, exports: module.exports, require: name => name === './jigsaw-info' ? require('./jigsaw-info-stub.cjs') : name === 'react' ? hooks : name === 'next/link' ? { default: 'a' }
       : name === 'lucide-react' ? new Proxy({}, { get: () => 'span' }) : name === '@/services/jigsaw-service' ? {
         JigsawApiError: class extends Error {}, jigsaw: (...args) => new Promise((resolve, reject) => requests.push({ args, resolve, reject })),
       } : require(name),

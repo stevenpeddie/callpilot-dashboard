@@ -14,7 +14,7 @@ function load(file, extra = {}) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2020 },
   }).outputText;
   vm.runInNewContext(source, { module, exports: module.exports, Date, Number, Object, String, Array, Math, JSON,
-    require: name => extra[name] || (name === 'react' ? React : name === 'react/jsx-runtime' ? require(path.join(project, 'node_modules/react/jsx-runtime')) : name === 'next/link' ? { default: props => React.createElement('a', props, props.children) } : name === 'lucide-react' ? new Proxy({}, { get: () => () => null }) : name === '@/services/jigsaw-service' ? { jigsaw() { throw Error('Unexpected API write during render'); } } : require(name)),
+    require: name => name === './jigsaw-info' ? require('./jigsaw-info-stub.cjs') : extra[name] || (name === 'react' ? React : name === 'react/jsx-runtime' ? require(path.join(project, 'node_modules/react/jsx-runtime')) : name === 'next/link' ? { default: props => React.createElement('a', props, props.children) } : name === 'lucide-react' ? new Proxy({}, { get: () => () => null }) : name === '@/services/jigsaw-service' ? { jigsaw() { throw Error('Unexpected API write during render'); } } : require(name)),
   });
   return module.exports;
 }

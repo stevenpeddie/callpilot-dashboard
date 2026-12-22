@@ -47,7 +47,7 @@ test('candidate names label number conversations and preview never invents deliv
 const noopIcon = () => null;
 const icons = { ArrowLeft: noopIcon, ArrowRight: noopIcon, Info: noopIcon, Loader2: noopIcon, MessageCircle: noopIcon, Paperclip: noopIcon, Plus: noopIcon, RefreshCw: noopIcon, Search: noopIcon, Send: noopIcon, Users: noopIcon };
 function component(imports = {}) { return load('components/jigsaw/message-conversations.tsx', {
-  react: React, 'next/link': { default: props => React.createElement('a', props, props.children) }, 'next/navigation': {}, 'lucide-react': icons,
+  './jigsaw-info': require('./jigsaw-info-stub.cjs'), react: React, 'next/link': { default: props => React.createElement('a', props, props.children) }, 'next/navigation': {}, 'lucide-react': icons,
   '@/services/jigsaw-service': { jigsaw() {}, results: value => value?.results || [] }, '@/hooks/use-conversation-history': {}, '@/lib/conversation-history': helpers,
   '@/lib/message-delivery': { messageDeliveryHint: () => '' }, './whatsapp-template-workflows': { approvedManualTemplateOptions: () => [] }, './record-contact-selector': {}, ...imports,
 }); }

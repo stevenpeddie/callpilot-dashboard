@@ -11,7 +11,7 @@ const moduleSource = fs.readFileSync(path.join(project, 'components/jigsaw/micro
 const exportsObject = { exports: {} };
 vm.runInNewContext(ts.transpileModule(moduleSource, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2020 } }).outputText, {
   module: exportsObject, exports: exportsObject.exports, Date, Number, Object, String, Set, Error, Array, URL, encodeURIComponent,
-  require: name => name === 'react' ? React : name === 'react/jsx-runtime' ? require(path.join(project, 'node_modules/react/jsx-runtime')) : name === 'next/link' ? { default: props => React.createElement('a', props, props.children) } : name === 'lucide-react' ? { Mail: () => null, Info: () => null } : name === './record-contact-selector' ? { RecordContactSelector: () => React.createElement('span', null, 'Search records') } : name === '@/services/jigsaw-service' ? { jigsaw() {}, results: d => d?.results || [] } : require(name),
+  require: name => name === './jigsaw-info' ? require('./jigsaw-info-stub.cjs') : name === 'react' ? React : name === 'react/jsx-runtime' ? require(path.join(project, 'node_modules/react/jsx-runtime')) : name === 'next/link' ? { default: props => React.createElement('a', props, props.children) } : name === 'lucide-react' ? { Mail: () => null, Info: () => null } : name === './record-contact-selector' ? { RecordContactSelector: () => React.createElement('span', null, 'Search records') } : name === '@/services/jigsaw-service' ? { jigsaw() {}, results: d => d?.results || [] } : require(name),
 });
 const { workflowDraft, workflowPayload, emailList, ImportedEmail, workflowReviewMessage } = exportsObject.exports;
 const ready = () => workflowDraft({ mailboxes: ['staff@example.test'], notify_from: 'staff@example.test', timesheets_to: 'payroll@example.test', orders_notify_to: 'orders@example.test' });
@@ -92,7 +92,7 @@ test('retry automatic matching queues the run without submitting a selected cont
   const hooks = { ...React, useState: initial => [initial, () => {}] };
   vm.runInNewContext(ts.transpileModule(moduleSource, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2020 } }).outputText, {
     module: isolated, exports: isolated.exports, Date, Number, Object, String, Set, Error, Array, URL, encodeURIComponent,
-    require: name => name === 'react' ? hooks : name === 'react/jsx-runtime' ? require(path.join(project, 'node_modules/react/jsx-runtime')) : name === 'next/link' ? { default: props => React.createElement('a', props, props.children) } : name === 'lucide-react' ? { Mail: () => null, Info: () => null } : name === '@/services/jigsaw-service' ? { jigsaw: async (...args) => { calls.push(args); return { queued: true }; }, results: d => d?.results || [] } : require(name),
+    require: name => name === './jigsaw-info' ? require('./jigsaw-info-stub.cjs') : name === 'react' ? hooks : name === 'react/jsx-runtime' ? require(path.join(project, 'node_modules/react/jsx-runtime')) : name === 'next/link' ? { default: props => React.createElement('a', props, props.children) } : name === 'lucide-react' ? { Mail: () => null, Info: () => null } : name === '@/services/jigsaw-service' ? { jigsaw: async (...args) => { calls.push(args); return { queued: true }; }, results: d => d?.results || [] } : require(name),
   });
   let refreshed = 0;
   const tree = isolated.exports.AutomaticRunMatch({ item: { run_uid: 'run/unsafe', contact_uid: 'must-not-be-sent' }, onMatched() { refreshed += 1; } });
@@ -111,7 +111,7 @@ test('automatic activity alerts have no person picker and include every communic
   const source = fs.readFileSync(path.join(project, 'components/jigsaw/automatic-record-matching.tsx'), 'utf8');
   vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2020 } }).outputText, {
     module: isolated, exports: isolated.exports,
-    require: name => name === 'react/jsx-runtime' ? require(path.join(project, 'node_modules/react/jsx-runtime')) : require(name),
+    require: name => name === './jigsaw-info' ? require('./jigsaw-info-stub.cjs') : name === 'react/jsx-runtime' ? require(path.join(project, 'node_modules/react/jsx-runtime')) : require(name),
   });
   const html = renderToStaticMarkup(React.createElement(isolated.exports.AutomaticRecordMatching, {
     payload: { email: '<script>bad()</script>@example.test', phone: '+447911123456' },

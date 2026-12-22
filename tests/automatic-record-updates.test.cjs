@@ -11,7 +11,7 @@ const moduleSource = fs.readFileSync(path.join(project, 'components/jigsaw/autom
 const componentModule = { exports: {} };
 vm.runInNewContext(ts.transpileModule(moduleSource, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2020 } }).outputText, {
   module: componentModule, exports: componentModule.exports, URL, String, Array, Number,
-  require: name => name === 'react/jsx-runtime' ? require(path.join(project, 'node_modules/react/jsx-runtime')) : require(name),
+  require: name => name === './jigsaw-info' ? require('./jigsaw-info-stub.cjs') : name === 'react/jsx-runtime' ? require(path.join(project, 'node_modules/react/jsx-runtime')) : require(name),
 });
 const { AutomaticRecordUpdates, isAutomaticRecordUpdate } = componentModule.exports;
 const target = (kind, ats_id, status = 'completed', extra = {}) => ({ kind, ats_id, key: `${kind}:${ats_id}`, status, ats_url: `https://eu3.jobadder.com/${kind === 'candidate' ? 'candidates' : 'contacts'}/${ats_id}`, operations: [{ operation: 'note', status }], ...extra });

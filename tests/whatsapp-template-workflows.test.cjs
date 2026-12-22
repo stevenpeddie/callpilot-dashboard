@@ -14,7 +14,7 @@ function load(relative, replacements = {}) {
   vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2020 } }).outputText, {
     module, exports: module.exports, Object, String, Array, Event, Error,
     window: { addEventListener() {}, removeEventListener() {} },
-    require: name => replacements[name] || requireProject(name),
+    require: name => name === './jigsaw-info' ? require('./jigsaw-info-stub.cjs') : replacements[name] || requireProject(name),
   });
   return module.exports;
 }

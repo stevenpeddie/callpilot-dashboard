@@ -1,5 +1,6 @@
 'use client';
 
+import { JigsawInfo } from './jigsaw-info';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Info, RefreshCw } from 'lucide-react';
 import { jigsaw, type JsonRecord } from '@/services/jigsaw-service';
@@ -12,8 +13,8 @@ export function Status({ value }: { value?: unknown }) {
   return <span className={`jigsaw-badge ${color}`}>{label(name)}</span>;
 }
 export function Notice({ children, error = false }: { children: ReactNode; error?: boolean }) { return <div className={`jigsaw-notice ${error ? 'error' : ''}`} role={error ? 'alert' : 'status'}><Info size={16} /><div>{children}</div></div>; }
-export function Field({ label: name, hint, children }: { label: string; hint?: string; children: ReactNode }) { return <label className="jigsaw-field">{name}{children}{hint && <small>{hint}</small>}</label>; }
-export function Panel({ title, subtitle, action, children }: { title: string; subtitle?: string; action?: ReactNode; children: ReactNode }) { return <section className="jigsaw-card"><div className="jigsaw-card-header"><div><h2>{title}</h2>{subtitle && <p>{subtitle}</p>}</div>{action}</div>{children}</section>; }
+export function Field({ label: name, hint, children }: { label: string; hint?: string; children: ReactNode }) { return <label className="jigsaw-field">{name}{children}{hint && <JigsawInfo>{hint}</JigsawInfo>}</label>; }
+export function Panel({ title, subtitle, action, children }: { title: string; subtitle?: string; action?: ReactNode; children: ReactNode }) { return <section className="jigsaw-card"><div className="jigsaw-card-header"><div><h2>{title}</h2>{subtitle && <JigsawInfo>{subtitle}</JigsawInfo>}</div>{action}</div>{children}</section>; }
 export function Empty({ children }: { children: ReactNode }) { return <div className="jigsaw-empty">{children}</div>; }
 export function useAdditionResource<T = JsonRecord>(path: string, initial: T, poll = false) {
   const [data, setData] = useState<T>(initial), [loading, setLoading] = useState(true), [error, setError] = useState(''), [revision, setRevision] = useState(0);

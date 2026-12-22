@@ -1,3 +1,4 @@
+import { JigsawInfo } from './jigsaw-info';
 import Link from 'next/link';
 
 const ROOT = '/dashboard/ai-jigsaw';
@@ -21,16 +22,14 @@ export function JigsawSetup() {
     <header className="jigsaw-setup-heading">
       <div>
         <h1>AI Jigsaw Setup</h1>
-        <p>Connect your existing accounts. No new accounts needed.</p>
       </div>
       <Link href={ROOT} className="jigsaw-setup-back">Back to overview</Link>
     </header>
     <ol className="jigsaw-setup-grid" aria-label="Connection steps">
       {JIGSAW_SETUP_STEPS.map((step, index) => <li className="jigsaw-setup-step" key={step.title}>
-        <span className="jigsaw-setup-number">STEP {String(index + 1).padStart(2, '0')}</span>
+        <span className="jigsaw-setup-number">{index + 1}</span>
         <div className="jigsaw-setup-copy">
-          <h2>{step.title}</h2>
-          <p>{step.description}</p>
+          <h2>{step.title}</h2><JigsawInfo>{step.description}</JigsawInfo>
         </div>
         <Link href={step.href} className="jigsaw-setup-action">{step.label}</Link>
       </li>)}

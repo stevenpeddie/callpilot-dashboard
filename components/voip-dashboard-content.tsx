@@ -36,7 +36,10 @@ import {
     Mail,
     Users,
     RefreshCw,
-    ExternalLink
+    ExternalLink,
+    ArrowDownLeft,
+    ArrowUpRight,
+    Delete,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -131,6 +134,16 @@ export interface PhoneSessionState {
     dialing: boolean;
     label: string;
 }
+const PHONE_KEYS = [["1", ""], ["2", "ABC"], ["3", "DEF"], ["4", "GHI"], ["5", "JKL"], ["6", "MNO"], ["7", "PQRS"], ["8", "TUV"], ["9", "WXYZ"], ["*", ""], ["0", ""], ["#", ""]]
+
+/** Time today, otherwise the date, as in the CallPilot app. */
+function phoneTime(value: string) {
+    const date = new Date(value)
+    return date.toDateString() === new Date().toDateString()
+        ? date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
+        : date.toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+}
+
 interface VoipDashboardContentProps {
     flowUid?: string;
     embedded?: boolean;
@@ -1810,7 +1823,6 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                 : activeCall ? matchedActiveCaller?.name || activeWho || "Active call" : isDialing ? "Starting call" : status });
     }, [status, activeCall, incomingCall, isDialing, callType, currentCallChannel, matchedIncomingCaller?.name, matchedActiveCaller?.name, incomingCaller, activeWho, onPhoneStateChange]);
 
-    const arrow = { inbound: "↙", outbound: "↗" }
 
     const renderLookupDetail = (label: string, value?: React.ReactNode, icon?: React.ReactNode) => {
         if (!value) return null
@@ -1881,11 +1893,11 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
     }
 
     return (
-        <div className={`flex-1 bg-background text-foreground font-sans ${embedded ? "p-4 md:p-6" : "overflow-y-auto p-4 md:p-8 min-h-screen"}`}>
-            <div className="w-full max-w-4xl mx-auto space-y-4">
+        <div className={`flex-1 bg-background text-foreground font-sans ${embedded ? "jigsaw-phone" : "overflow-y-auto p-4 md:p-8 min-h-screen"}`}>
+            <div className={`w-full mx-auto space-y-4 ${embedded ? "max-w-6xl" : "max-w-4xl"}`}>
                 {sharedCall && !activeCall && <Card><CardContent className="p-4 flex items-center justify-between gap-3"><p className="text-sm">Call in progress on another device · {sharedCall.number}</p><Button variant="destructive" size="sm" disabled={endingSharedCall} onClick={() => void endSharedCall()}>{endingSharedCall ? 'Ending…' : 'End call on all devices'}</Button></CardContent></Card>}
                 {/* The parent Jigsaw layout preserves this phone across workspace navigation. */}
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                {!embedded && <div className="flex flex-wrap items-center justify-between gap-2">
                     <Link href={JIGSAW_CONTACTS_HREF} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"><Users className="w-4 h-4" /> AI Jigsaw contacts</Link>
                     <Button
                         variant="ghost"
@@ -1896,13 +1908,13 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                         <ArrowLeft className="w-4 h-4" />
                         Recent calls
                     </Button>
-                </div>
+                </div>}
 
                 <div className="space-y-4">
                     <div className="min-w-0 space-y-4">
                 {/* Header matching HTML template */}
-                <div className="p-4 rounded-2xl border border-border/70 bg-card shadow-sm space-y-2">
-                    <div className="flex items-center justify-between">
+                <div className="phone-head space-y-2">
+                    <div className="flex items-center justify-between gap-3">
                         <h1 className={`text-xl font-bold tracking-tight text-foreground${embedded ? "" : " uppercase"}`}>
                             {embedded ? "VoIP Business Lines" : "VOIP Business Phone"}
                         </h1>
@@ -1910,22 +1922,14 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                             id="status"
                             variant="outline"
                             title={statusDetail}
-                            className={`font-mono text-xs px-2.5 py-0.5 font-semibold transition-all ${
-                                status === "online"
-                                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
-                                    : status === "connecting"
-                                    ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 animate-pulse"
-                                    : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30"
-                            }`}
+                            data-status={status}
+                            className="phone-status"
                         >
-                            {status === "online" ? "Online" : status === "connecting" ? "Connecting…" : "Offline"}
+                            <i aria-hidden="true" />{status === "online" ? "Online" : status === "connecting" ? "Connecting…" : "Offline"}
                         </Badge>
                     </div>
 
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                        Logged in: <strong className="text-foreground">{userName}</strong> (ext {extension})<br />
-                        Main Number: <strong className="text-foreground">{mainNumber}</strong>
-                    </p>
+                    <p className="phone-line">{userName} · Ext {extension} · {mainNumber}</p>
                     {status !== "online" && statusDetail && (
                         <div className="flex items-center justify-between gap-3" role="status" aria-live="polite">
                             <p className={`text-xs ${status === "offline" ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground"}`}>
@@ -1944,24 +1948,6 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                         </div>
                     )}
                 </div>
-
-                <details className="p-4 rounded-xl border border-border/70 bg-card text-xs space-y-3">
-                    <summary className="cursor-pointer font-semibold">Phone setup{phoneSetup && !phoneSetup.local_checks_ok ? " · Action needed" : " and webhook"}</summary>
-                    <p className="text-muted-foreground">Browser registration and contact matching do not confirm that the destination call can be placed. These checks read this backend's local settings.</p>
-                    <dl className="space-y-2 break-all">
-                        <div><dt className="font-semibold">API used by this phone</dt><dd>{VOICE_BASE}</dd></div>
-                        <div><dt className="font-semibold">Voice webhook for this phone</dt><dd>{`${VOICE_BASE.replace(/\/$/, "")}/voice/webhooks/telnyx/`}</dd></div>
-                        {phoneSetup && <>
-                            <div><dt className="font-semibold">SIP credential connection ID</dt><dd>{phoneSetup.configuration.credential_connection_id || "Missing"}</dd></div>
-                            <div><dt className="font-semibold">Voice API application ID</dt><dd>{phoneSetup.configuration.call_control_app_id || "Missing"}</dd></div>
-                        </>}
-                    </dl>
-                    {phoneSetup?.configuration.voice_webhook_url && phoneSetup.configuration.voice_webhook_url !== `${VOICE_BASE.replace(/\/$/, "")}/voice/webhooks/telnyx/` && <p role="alert" className="text-amber-700 dark:text-amber-400 break-all">The backend public URL points to {phoneSetup.configuration.voice_webhook_url}. Ask your administrator to check PUBLIC_BASE_URL. Telnyx voice webhooks must reach the same backend and database as this phone.</p>}
-                    {phoneSetup && <ul className="space-y-1">{phoneSetup.checks.map(check => <li key={check.code} className={check.ok ? "text-muted-foreground" : "text-rose-600 dark:text-rose-400"}>{check.ok ? "✓" : "Missing:"} {check.message}</li>)}</ul>}
-                    {phoneSetupError && <p role="alert" className="text-rose-600">{phoneSetupError}</p>}
-                    <p className="text-muted-foreground">Set this voice webhook on both the Telnyx SIP connection and Voice API application. Telnyx account balance, outbound profile and country permissions still need checking in Telnyx. Keep API keys on the backend.</p>
-                    <Button variant="outline" size="sm" disabled={phoneSetupBusy} onClick={() => void loadPhoneSetup()}>{phoneSetupBusy ? "Checking…" : "Check again"}</Button>
-                </details>
 
                 {/* Sound Banner */}
                 {soundBannerVisible && (
@@ -2198,90 +2184,32 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                     </Card>
                 )}
 
-                {/* Section: Dial */}
-                <Card className="border border-border/70 bg-card shadow-sm">
-                    <CardContent className="p-4 space-y-3">
-                        <div className="flex gap-2" role="group" aria-label="Call type">
-                            {(["phone", "whatsapp"] as const).map(channel => <Button key={channel} type="button" size="sm" variant={callType === channel ? "default" : "outline"} aria-pressed={callType === channel} disabled={isDialing || !!activeCall || !!incomingCall} onClick={() => { setCallType(channel); setCallError(null) }}>{callChannelLabel(channel)}</Button>)}
-                        </div>
-                        <div className="flex gap-2">
-                            <div className="relative flex-1 min-w-0">
-                                <Phone className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-                                <Input
-                                    id="dial-input"
-                                    placeholder={callType === "whatsapp" ? "WhatsApp number, e.g. +44…" : "Enter telephone number"}
-                                    inputMode="tel"
-                                    autoComplete="off"
-                                    className="pl-9 h-11 text-base font-medium rounded-xl"
-                                    value={dialNumber}
-                                    onChange={e => setDialNumber(e.target.value)}
-                                    onKeyDown={e => {
-                                        if (e.key === "Enter") void startSelectedCall(dialNumber)
-                                    }}
-                                    disabled={isDialing}
-                                />
-                            </div>
-                            <Button
-                                id="btn-call"
-                                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold h-11 px-6 rounded-xl gap-2 shadow-sm shrink-0"
-                                onClick={() => void startSelectedCall(dialNumber)}
-                                disabled={isDialing || status !== "online" || !!activeCall || !!incomingCall || (callType === "whatsapp" && (whatsApp.loading || whatsApp.requesting || !whatsApp.setup?.outbound_ready || !whatsAppPermissionAllowsCall(whatsApp.permission, whatsAppTarget)))}
-                            >
-                                {isDialing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Phone className="w-4 h-4" />}
-                                {isDialing ? "CALLING" : callType === "whatsapp" ? "CALL WHATSAPP" : "CALL"}
-                            </Button>
-                        </div>
-                        {callType === "whatsapp" && <div className="text-xs space-y-2" aria-live="polite">
-                            <p className="text-muted-foreground">WhatsApp calls use {whatsApp.setup?.business_number || "your configured WhatsApp business number"}. Your recipient must grant call permission.</p>
-                            {whatsApp.loading ? <p role="status">Checking WhatsApp readiness and call permission…</p> : <>
-                                {whatsApp.failure ? <p role="alert" className="text-rose-600 dark:text-rose-400">{whatsApp.failure}</p> : !whatsApp.setup?.outbound_ready ? <p className="text-amber-700 dark:text-amber-400">WhatsApp calling is unavailable. <Link className="underline" href="/dashboard/ai-jigsaw/voip">Check calling setup</Link></p> : !isWhatsAppNumber(whatsAppTarget) ? <p>Enter the recipient’s international WhatsApp number to check call permission.</p> : whatsApp.permission?.number === whatsAppTarget ? <div className="space-y-1">
-                                    <p><strong>{whatsAppPermissionAllowsCall(whatsApp.permission, whatsAppTarget) ? "Call permission granted" : `Call permission: ${whatsApp.permission.status.replace(/_/g, " ")}`}</strong>{whatsApp.permission.detail && ` · ${whatsApp.permission.detail}`}</p>
-                                    {whatsApp.permission.expires_at && <p className="text-muted-foreground">Permission expires: {new Date(whatsApp.permission.expires_at).toLocaleString()}</p>}
-                                    {whatsApp.permission.can_request && !whatsAppPermissionAllowsCall(whatsApp.permission, whatsAppTarget) && <Button type="button" size="sm" variant="outline" disabled={whatsApp.requesting || isDialing || !!activeCall || !!incomingCall} onClick={() => void whatsApp.request()}>{whatsApp.requesting ? "Requesting…" : "Request call permission"}</Button>}
-                                    {!whatsAppPermissionAllowsCall(whatsApp.permission, whatsAppTarget) && <p className="text-muted-foreground">The recipient approves the request in WhatsApp. Requests need an active WhatsApp service window and follow WhatsApp request limits.</p>}
-                                </div> : <p>Call permission has not been checked.</p>}
-                            </>}
-                            <Button type="button" size="sm" variant="ghost" disabled={whatsApp.loading || whatsApp.requesting || isDialing} onClick={whatsApp.refresh}>Check again</Button>
-                        </div>}
-                    </CardContent>
-                </Card>
-
+                <div className="phone-grid">
+                <div className="space-y-3 min-w-0">
                 {/* Tabs */}
-                <div className="p-1 rounded-xl bg-muted/60 border border-border/50 flex gap-1">
+                <div className="phone-segment">
                     <button
                         data-tab="recent"
-                        className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all ${
-                            currentTab === "recent"
-                                ? "bg-background text-foreground shadow-sm"
-                                : "text-muted-foreground hover:text-foreground"
-                        }`}
+                        aria-pressed={currentTab === "recent"}
                         onClick={() => setCurrentTab("recent")}
                     >
-                        Recent Calls
+                        Recent
                     </button>
                     <button
                         data-tab="missed"
-                        className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all ${
-                            currentTab === "missed"
-                                ? "bg-background text-foreground shadow-sm"
-                                : "text-muted-foreground hover:text-foreground"
-                        }`}
+                        aria-pressed={currentTab === "missed"}
                         onClick={() => setCurrentTab("missed")}
                     >
-                        Missed Calls
+                        Missed
                     </button>
                     <button
                         data-tab="voicemail"
-                        className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5 ${
-                            currentTab === "voicemail"
-                                ? "bg-background text-foreground shadow-sm"
-                                : "text-muted-foreground hover:text-foreground"
-                        }`}
+                        aria-pressed={currentTab === "voicemail"}
                         onClick={() => setCurrentTab("voicemail")}
                     >
                         Voicemail
                         {unreadVoicemails > 0 && (
-                            <span id="vm-badge" className="bg-rose-500 text-white rounded-full px-1.5 py-0.2 text-[10px] font-bold leading-tight">
+                            <span id="vm-badge" className="phone-count">
                                 {unreadVoicemails}
                             </span>
                         )}
@@ -2289,9 +2217,9 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                 </div>
 
                 {/* List Container */}
-                <Card className="border border-border/70 bg-card shadow-sm overflow-hidden">
-                    <CardContent className="p-2">
-                        <ul id="list" className="space-y-1.5">
+                <Card className="phone-list">
+                    <CardContent className="p-0">
+                        <ul id="list">
                             {listErrorMessage ? (
                                 <li className="p-4 text-center rounded-xl bg-muted/30">
                                     <div className="text-sm font-semibold text-rose-600">Could not load</div>
@@ -2307,7 +2235,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                                     voicemailsList.map(v => (
                                         <li
                                             key={v.uid || v.id}
-                                            className="p-3 rounded-xl border border-border/60 bg-background/50 hover:bg-muted/40 transition-colors space-y-2"
+                                            className="phone-voicemail space-y-2"
                                         >
                                             <div className="flex items-center justify-between gap-2">
                                                 <div
@@ -2321,7 +2249,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                                                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                                     {!v.is_read && (
                                                         <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[10px] font-bold px-1.5 py-0">
-                                                            NEW
+                                                            New
                                                         </Badge>
                                                     )}
                                                     <span className="font-mono text-[11px]">{mmss(v.duration)}</span>
@@ -2367,74 +2295,31 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                             ) : (
                                 filteredCalls.map(c => {
                                     const isMissed = c.direction === "inbound" && c.status === "missed"
-                                    const who = c.contact_name ? `${c.contact_name} · ${c.number}` : c.number
-                                    const sub = `${new Date(c.started_at).toLocaleString()} · ${
-                                        c.status === "completed" ? mmss(c.duration) : c.status.replace("_", " ")
-                                    }${c.handled_by ? ` · ${c.handled_by}` : ""}`
+                                    const incoming = c.direction === "inbound"
+                                    const detail = [isMissed ? "Missed" : incoming ? "Incoming" : "Outgoing", c.channel === "whatsapp" && "WhatsApp", c.status === "completed" ? mmss(c.duration) : !isMissed && c.status.replace(/[_-]/g, " ").replace(/^./, (letter: string) => letter.toUpperCase()), c.handled_by].filter(Boolean).join(" · ")
+                                    const Arrow = incoming ? ArrowDownLeft : ArrowUpRight
 
                                     return (
-                                        <li
-                                            key={c.uid || c.id}
-                                            className={`p-3 rounded-xl border transition-all flex items-center justify-between gap-3 ${
-                                                isMissed
-                                                    ? "border-rose-500/20 bg-rose-500/5 hover:bg-rose-500/10"
-                                                    : "border-border/60 bg-background/50 hover:bg-muted/40"
-                                            }`}
-                                        >
-                                            <div className="flex items-center gap-3 min-w-0">
-                                                <div
-                                                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                                                        isMissed
-                                                            ? "bg-rose-500/10 text-rose-600 dark:text-rose-400"
-                                                            : c.direction === "inbound"
-                                                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                                                            : "bg-blue-500/10 text-blue-600 dark:text-blue-400"
-                                                    }`}
-                                                >
-                                                    {isMissed ? (
-                                                        <PhoneMissed className="w-4 h-4" />
-                                                    ) : c.direction === "inbound" ? (
-                                                        <PhoneIncoming className="w-4 h-4" />
-                                                    ) : (
-                                                        <PhoneOutgoing className="w-4 h-4" />
-                                                    )}
-                                                </div>
-                                                <div className="min-w-0">
-                                                    <div
-                                                        className={`font-semibold text-xs sm:text-sm truncate hover:underline cursor-pointer flex items-center gap-1.5 ${
-                                                            isMissed ? "text-rose-600 dark:text-rose-400" : "text-foreground"
-                                                        }`}
-                                                        onClick={() => { setDialNumber(c.number); setCallType(c.channel === "whatsapp" ? "whatsapp" : "phone") }}
-                                                        title="Fill dial box with this number"
-                                                    >
-                                                        <span className="truncate">
-                                                            {isMissed ? "✖ " : arrow[c.direction] + " "}
-                                                            {who}
-                                                        </span>
-                                                        {c.has_voicemail && (
-                                                            <Badge variant="outline" className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30 text-[10px] font-semibold px-1.5 py-0">
-                                                                voicemail
-                                                            </Badge>
-                                                        )}
-                                                    </div>
-                                                    <div className="text-[11px] text-muted-foreground mt-0.5 truncate">
-                                                        {callChannelLabel(c.channel)} · {sub}
-                                                    </div>
-                                                    {callFailureMessage(c) && <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 whitespace-normal break-words">{callFailureMessage(c)}</p>}
-                                                    {c.contact_uid && <Link href={contactRecordHref(c.contact_uid)} className="text-[11px] text-primary hover:underline">Open AI Jigsaw record</Link>}
-                                                    {c.match_state === "ambiguous" && <p className="text-[11px] text-amber-700 dark:text-amber-400">Multiple contact matches</p>}
-                                                </div>
+                                        <li key={c.uid || c.id} className="phone-row">
+                                            <span className="phone-avatar" aria-hidden="true">{c.contact_name ? c.contact_name.split(" ").slice(0, 2).map((part: string) => part[0]).join("").toUpperCase() : "?"}</span>
+                                            <div className="min-w-0 flex-1">
+                                                <button type="button" className="phone-name" onClick={() => { setDialNumber(c.number); setCallType(c.channel === "whatsapp" ? "whatsapp" : "phone") }} title={c.contact_name ? c.number : "Fill dial box with this number"}>{c.contact_name || c.number}</button>
+                                                <div className="phone-detail"><Arrow data-kind={isMissed || ["no-answer", "no_answer", "failed", "busy"].includes(c.status) ? "missed" : incoming ? "incoming" : "outgoing"} aria-hidden="true" /><span>{detail}{c.has_voicemail ? " · Voicemail" : ""}</span></div>
+                                                {callFailureMessage(c) && <p className="phone-problem">{callFailureMessage(c)}</p>}
+                                                {c.match_state === "ambiguous" && <p className="phone-problem">Multiple contact matches</p>}
                                             </div>
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
+                                            {c.contact_uid && <Link href={contactRecordHref(c.contact_uid)} className="phone-record">Record</Link>}
+                                            <time dateTime={c.started_at} title={new Date(c.started_at).toLocaleString()}>{phoneTime(c.started_at)}</time>
+                                            <button
+                                                type="button"
+                                                className="phone-call"
                                                 onClick={() => { if (c.channel === "whatsapp") { setDialNumber(c.number); setCallType("whatsapp") } else void dial(c.number) }}
-                                                className="h-8 px-2 text-xs text-muted-foreground hover:text-emerald-600 shrink-0"
+                                                aria-label={`Call ${c.contact_name || c.number}`}
                                                 title={c.channel === "whatsapp" ? "Check WhatsApp call permission" : "Call this number"}
                                                 disabled={isDialing || status !== "online" || !!activeCall || !!incomingCall}
                                             >
-                                                <Phone className="w-3.5 h-3.5" />
-                                            </Button>
+                                                <Phone />
+                                            </button>
                                         </li>
                                     )
                                 })
@@ -2442,11 +2327,81 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                         </ul>
                     </CardContent>
                 </Card>
+                </div>
+                {/* Section: Dial */}
+                <Card className="phone-dial">
+                    <CardContent className="p-4 space-y-3">
+                        <div className="phone-segment" role="group" aria-label="Call type">
+                            {(["phone", "whatsapp"] as const).map(channel => <button key={channel} type="button" aria-pressed={callType === channel} disabled={isDialing || !!activeCall || !!incomingCall} onClick={() => { setCallType(channel); setCallError(null) }}>{callChannelLabel(channel)}</button>)}
+                        </div>
+                        <Input
+                            id="dial-input"
+                            placeholder={callType === "whatsapp" ? "WhatsApp number, e.g. +44…" : "Enter telephone number"}
+                            aria-label="Number to call"
+                            inputMode="tel"
+                            autoComplete="off"
+                            className="phone-number"
+                            value={dialNumber}
+                            onChange={e => setDialNumber(e.target.value)}
+                            onKeyDown={e => {
+                                if (e.key === "Enter") void startSelectedCall(dialNumber)
+                            }}
+                            disabled={isDialing}
+                        />
+                        <div className="phone-keys" role="group" aria-label="Keypad">
+                            {PHONE_KEYS.map(([digit, letters]) => <button key={digit} type="button" disabled={isDialing} onClick={() => setDialNumber(`${dialNumber}${digit}`)}>{digit}{letters && <small>{letters}</small>}</button>)}
+                        </div>
+                        <div className="phone-actions">
+                            <button type="button" aria-label="Add +" disabled={isDialing || dialNumber.startsWith("+")} onClick={() => setDialNumber(`+${dialNumber}`)}>+</button>
+                            <button
+                                id="btn-call"
+                                type="button"
+                                aria-label={isDialing ? "Calling" : callType === "whatsapp" ? "Call WhatsApp" : "Call"}
+                                onClick={() => void startSelectedCall(dialNumber)}
+                                disabled={isDialing || status !== "online" || !!activeCall || !!incomingCall || (callType === "whatsapp" && (whatsApp.loading || whatsApp.requesting || !whatsApp.setup?.outbound_ready || !whatsAppPermissionAllowsCall(whatsApp.permission, whatsAppTarget)))}
+                            >
+                                {isDialing ? <Loader2 className="animate-spin" /> : <Phone />}
+                            </button>
+                            <button type="button" aria-label="Delete last digit" disabled={isDialing || !dialNumber} onClick={() => setDialNumber(dialNumber.slice(0, -1))}><Delete /></button>
+                        </div>
+                        {callType === "whatsapp" && <div className="text-xs space-y-2" aria-live="polite">
+                            <p className="text-muted-foreground">WhatsApp calls use {whatsApp.setup?.business_number || "your configured WhatsApp business number"}. Your recipient must grant call permission.</p>
+                            {whatsApp.loading ? <p role="status">Checking WhatsApp readiness and call permission…</p> : <>
+                                {whatsApp.failure ? <p role="alert" className="text-rose-600 dark:text-rose-400">{whatsApp.failure}</p> : !whatsApp.setup?.outbound_ready ? <p className="text-amber-700 dark:text-amber-400">WhatsApp calling is unavailable. <Link className="underline" href="/dashboard/ai-jigsaw/voip">Check calling setup</Link></p> : !isWhatsAppNumber(whatsAppTarget) ? <p>Enter the recipient’s international WhatsApp number to check call permission.</p> : whatsApp.permission?.number === whatsAppTarget ? <div className="space-y-1">
+                                    <p><strong>{whatsAppPermissionAllowsCall(whatsApp.permission, whatsAppTarget) ? "Call permission granted" : `Call permission: ${whatsApp.permission.status.replace(/_/g, " ")}`}</strong>{whatsApp.permission.detail && ` · ${whatsApp.permission.detail}`}</p>
+                                    {whatsApp.permission.expires_at && <p className="text-muted-foreground">Permission expires: {new Date(whatsApp.permission.expires_at).toLocaleString()}</p>}
+                                    {whatsApp.permission.can_request && !whatsAppPermissionAllowsCall(whatsApp.permission, whatsAppTarget) && <Button type="button" size="sm" variant="outline" disabled={whatsApp.requesting || isDialing || !!activeCall || !!incomingCall} onClick={() => void whatsApp.request()}>{whatsApp.requesting ? "Requesting…" : "Request call permission"}</Button>}
+                                    {!whatsAppPermissionAllowsCall(whatsApp.permission, whatsAppTarget) && <p className="text-muted-foreground">The recipient approves the request in WhatsApp. Requests need an active WhatsApp service window and follow WhatsApp request limits.</p>}
+                                </div> : <p>Call permission has not been checked.</p>}
+                            </>}
+                            <Button type="button" size="sm" variant="ghost" disabled={whatsApp.loading || whatsApp.requesting || isDialing} onClick={whatsApp.refresh}>Check again</Button>
+                        </div>}
+                    </CardContent>
+                </Card>
+                </div>
 
-                <Card><CardContent className="p-4 space-y-3">
+                <Card className="phone-messages"><CardContent className="p-4 space-y-3">
                     <Button variant="outline" onClick={() => setShowMessages(value => !value)} aria-expanded={showMessages}>WhatsApp &amp; SMS messages</Button>
                     {showMessages && <PhoneMessages />}
                 </CardContent></Card>
+
+                <details className="phone-setup text-xs space-y-3">
+                    <summary className="cursor-pointer font-semibold">Phone setup{phoneSetup && !phoneSetup.local_checks_ok ? " · Action needed" : ""}</summary>
+                    <p className="text-muted-foreground">Browser registration and contact matching do not confirm that the destination call can be placed. These checks read this backend's local settings.</p>
+                    <dl className="space-y-2 break-all">
+                        <div><dt className="font-semibold">API used by this phone</dt><dd>{VOICE_BASE}</dd></div>
+                        <div><dt className="font-semibold">Voice webhook for this phone</dt><dd>{`${VOICE_BASE.replace(/\/$/, "")}/voice/webhooks/telnyx/`}</dd></div>
+                        {phoneSetup && <>
+                            <div><dt className="font-semibold">SIP credential connection ID</dt><dd>{phoneSetup.configuration.credential_connection_id || "Missing"}</dd></div>
+                            <div><dt className="font-semibold">Voice API application ID</dt><dd>{phoneSetup.configuration.call_control_app_id || "Missing"}</dd></div>
+                        </>}
+                    </dl>
+                    {phoneSetup?.configuration.voice_webhook_url && phoneSetup.configuration.voice_webhook_url !== `${VOICE_BASE.replace(/\/$/, "")}/voice/webhooks/telnyx/` && <p role="alert" className="text-amber-700 dark:text-amber-400 break-all">The backend public URL points to {phoneSetup.configuration.voice_webhook_url}. Ask your administrator to check PUBLIC_BASE_URL. Telnyx voice webhooks must reach the same backend and database as this phone.</p>}
+                    {phoneSetup && <ul className="space-y-1">{phoneSetup.checks.map(check => <li key={check.code} className={check.ok ? "text-muted-foreground" : "text-rose-600 dark:text-rose-400"}>{check.ok ? "✓" : "Missing:"} {check.message}</li>)}</ul>}
+                    {phoneSetupError && <p role="alert" className="text-rose-600">{phoneSetupError}</p>}
+                    <p className="text-muted-foreground">Set this voice webhook on both the Telnyx SIP connection and Voice API application. Telnyx account balance, outbound profile and country permissions still need checking in Telnyx. Keep API keys on the backend.</p>
+                    <Button variant="outline" size="sm" disabled={phoneSetupBusy} onClick={() => void loadPhoneSetup()}>{phoneSetupBusy ? "Checking…" : "Check again"}</Button>
+                </details>
 
                 {/* Footer Notice */}
                 <p className="text-center text-[11px] text-muted-foreground/80 py-2">
