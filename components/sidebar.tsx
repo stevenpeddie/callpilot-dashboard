@@ -42,9 +42,11 @@ import { profileService } from '@/services/profile-service';
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Connection keys in the client's plan. Left out, the full menu shows. */
+  products?: string[];
 }
 
-export function Sidebar({ isOpen, onClose }: SidebarProps) {
+export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   // Check if current route is a settings page to initialize the view
@@ -109,7 +111,11 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     { icon: MessageSquare, label: 'Support Tickets', href: '/dashboard/help/support-tickets', isBold: true },
   ];
 
-  const currentMenuItems = isSettingsView ? settingsMenuItems : menuItems;
+  // A client sees the menu items for their products only. Headings without items are dropped.
+  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'Connect ATS': ['ats'], 'Business Phone Numbers': ['voip'], 'AI Call Builder': ['ai-calls'], 'Testing Screening': ['ai-calls'], 'Call Activity': ['ai-calls', 'voip'] };
+  const planItems = products ? menuItems.filter((item) => item.isHeader || (MENU_PLAN[item.label] || []).some((key) => key === '*' || products.includes(key))) : menuItems;
+  const visibleItems = planItems.filter((item, index) => !item.isHeader || (planItems[index + 1] && !planItems[index + 1].isHeader));
+  const currentMenuItems = isSettingsView ? settingsMenuItems : visibleItems;
 
   const handleViewToggle = () => {
     if (isSettingsView) {

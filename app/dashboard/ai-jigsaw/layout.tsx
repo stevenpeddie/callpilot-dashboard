@@ -5,7 +5,8 @@ import { JigsawPhoneHost } from '@/components/jigsaw/jigsaw-phone-host';
 import { useRouter } from 'next/navigation';
 import { Sidebar } from '@/components/sidebar';
 import { Topbar } from '@/components/topbar';
-import { apiRequest } from '@/services/jigsaw-service';
+import { apiRequest, type Overview } from '@/services/jigsaw-service';
+import { ProductsContext } from '@/components/jigsaw/jigsaw-products';
 import { cookieUtils } from '@/services/auth-service';
 import './jigsaw.css';
 import './jigsaw-overview.css';
@@ -18,10 +19,12 @@ export default function JigsawLayout({ children }: { children: React.ReactNode }
   const [authenticated, setAuthenticated] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [products, setProducts] = useState<string[] | undefined>();
   useEffect(() => {
     let active = true;
     if (!cookieUtils.get('access') && !cookieUtils.get('refresh')) { router.replace('/login'); return; }
-    apiRequest('/me/').then(() => { if (active) setAuthenticated(true); }).catch((error) => {
+    // The plan is read first so a client never sees a flash of other products. If it cannot be read, the page shows its own error.
+    apiRequest('/me/').then(async () => { const plan = await apiRequest<Overview>('/jigsaw/overview/').catch(() => null); if (active) { setProducts(plan?.products); setAuthenticated(true); } }).catch((error) => {
       if (!active) return;
       if (error.status === 401) router.replace('/login');
       else setAuthError('Unable to check your account. Check your connection and try again.');
@@ -29,12 +32,12 @@ export default function JigsawLayout({ children }: { children: React.ReactNode }
     return () => { active = false; };
   }, [router]);
   if (!authenticated) return <div className="jigsaw-auth">{authError ? <div role="alert"><p>{authError}</p><button onClick={() => window.location.reload()}>Try again</button></div> : <><span className="jigsaw-spinner" /><p>Opening AI Jigsaw…</p></>}</div>;
-  return <div className="jigsaw-shell flex h-dvh overflow-hidden bg-white dark:bg-black">
-    <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+  return <ProductsContext.Provider value={products}><div className="jigsaw-shell flex h-dvh overflow-hidden bg-white dark:bg-black">
+    <Sidebar products={products} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
     <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
       <Topbar isSidebarOpen={sidebarOpen} onMenuClick={() => setSidebarOpen((value) => !value)} />
       <div className="jigsaw-brand" aria-hidden="true" />
       <div className="jigsaw-root"><Suspense fallback={<p className="jigsaw-small">Opening workspace…</p>}><JigsawPhoneHost>{children}</JigsawPhoneHost></Suspense></div>
     </div>
-  </div>;
+  </div></ProductsContext.Provider>;
 }

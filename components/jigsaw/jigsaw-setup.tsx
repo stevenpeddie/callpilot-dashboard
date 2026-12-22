@@ -1,5 +1,6 @@
 import { JigsawInfo } from './jigsaw-info';
 import Link from 'next/link';
+import { useProducts } from './jigsaw-products';
 
 const ROOT = '/dashboard/ai-jigsaw';
 
@@ -17,7 +18,12 @@ export const JIGSAW_SETUP_STEPS = [
 ] as const;
 
 /** Setup navigation uses the existing integration screens; it never changes credentials or live mode. */
+// The plan key each step needs; steps without one apply to every client.
+const STEP_PLAN: Record<string, string> = { 'Business Phone Numbers': 'voip', 'ATS/CRM': 'ats', 'WhatsApp & SMS': 'whatsapp', 'AI Providers': 'ai', 'Microsoft 365': 'microsoft365', Timesheets: 'timesheets', Accounting: 'xero', Automations: 'automations', 'Test & Go Live': 'voip' };
+
 export function JigsawSetup() {
+  const products = useProducts();
+  const steps = JIGSAW_SETUP_STEPS.filter((step) => !products || !STEP_PLAN[step.title] || products.includes(STEP_PLAN[step.title]));
   return <div className="jigsaw-setup">
     <header className="jigsaw-setup-heading">
       <div>
@@ -26,7 +32,7 @@ export function JigsawSetup() {
       <Link href={ROOT} className="jigsaw-setup-back">Back to overview</Link>
     </header>
     <ol className="jigsaw-setup-grid" aria-label="Connection steps">
-      {JIGSAW_SETUP_STEPS.map((step, index) => <li className="jigsaw-setup-step" key={step.title}>
+      {steps.map((step, index) => <li className="jigsaw-setup-step" key={step.title}>
         <span className="jigsaw-setup-number">{index + 1}</span>
         <div className="jigsaw-setup-copy">
           <h2>{step.title}</h2><JigsawInfo>{step.description}</JigsawInfo>

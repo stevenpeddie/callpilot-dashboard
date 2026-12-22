@@ -151,6 +151,18 @@ test('Sales Lane and Tender Lane open as apps and are not counted as connections
 test('a business with a plan sees only its own products and a way to add more', () => {
   const html = render({ ...overview([connection('voip')]), products: ['voip', 'whatsapp'] });
   assert.deepEqual(rows(html).map(row => [row.name, row.status || '']), [['VoIP Business Lines', 'Connected'], ['WhatsApp & SMS', 'Not Connected'], ['Add Products', '']]);
-  assert.deepEqual(dials(html), [['Connected', 50], ['Communication', 50]]);
+  assert.deepEqual(dials(html), [['Connected', 50]]);
   assert.doesNotMatch(html, /Xero|Financials|Tender Lane|Automations/);
+});
+
+test('a new client sees only the three products, with no figures, prices or other connections', () => {
+  const html = render({ ...overview([]), products: [] });
+  assert.deepEqual([...html.matchAll(/<h2>([^<]*)<\/h2>/g)].map(match => match[1]), ['Applicant Screening Call', 'VoIP', 'Automation']);
+  assert.equal(rows(html).length, 0);
+  assert.doesNotMatch(html, /\$|£|Sales Lane|Tender Lane|Financials|Timesheets|jigsaw-ticker|jigsaw-dial/);
+  const { pageInPlan } = load('components/jigsaw/jigsaw-products.tsx');
+  assert.equal(pageInPlan(['voip'], 'xero'), false);
+  assert.equal(pageInPlan(['voip'], 'voip'), true);
+  assert.equal(pageInPlan([], 'workspace'), false);
+  assert.equal(pageInPlan(undefined, 'xero'), true);
 });

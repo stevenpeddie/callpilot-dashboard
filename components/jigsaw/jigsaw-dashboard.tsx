@@ -16,6 +16,7 @@ import { CandidateCleanup } from './candidate-cleanup';
 import { SalesNavigator } from './sales-navigator';
 import { JigsawOverview } from './jigsaw-overview';
 import { JigsawSetup } from './jigsaw-setup';
+import { clientName, JigsawProducts, NotInPlan, pageInPlan, useProducts } from './jigsaw-products';
 import { JigsawSectionMetrics } from './jigsaw-section-metrics';
 import { JigsawConnectionGuide } from './jigsaw-connection-guide';
 import { DocumentExpiry } from './document-expiry';
@@ -75,15 +76,16 @@ export function JigsawDashboard({ section }: { section: string[] }) {
   const isWorkspace = current === 'workspace' || current === 'mobile';
   const activeLayer = LAYERS.find((layer) => layer.key === current);
   const title = current === 'overview' ? 'AI Jigsaw' : isWorkspace ? 'Workspace' : current === 'sales' ? 'AI Sales Agent' : current === 'cleanup' ? 'AI Candidate Clean-Up And Certificate Expiry' : current === 'automations' ? 'Automations' : current === 'setup' ? 'AI Jigsaw Setup' : JIGSAW_SECTIONS.find(item => item.key === current)?.name || activeLayer?.name || 'AI Jigsaw';
+  const products = useProducts();
   const lane = current === 'sales-lane' || current === 'tender-lane';
-  const presentation = current === 'overview' || current === 'setup' || lane;
+  const presentation = current === 'overview' || current === 'setup' || current === 'products' || lane;
   return <div className={`jigsaw-page${isWorkspace ? ' jigsaw-is-workspace' : ''}${presentation ? ' jigsaw-presentation-page' : ''}`}>
     <div className="jigsaw-breadcrumb"><Link href="/dashboard">CallPilot</Link><ChevronRight size={12} /><Link href={ROOT}>AI Jigsaw</Link>{current !== 'overview' && <><ChevronRight size={12} /><span>{isWorkspace ? 'Workspace' : activeLayer?.short || JIGSAW_SECTIONS.find((item) => item.key === current)?.name || titleCase(current)}</span></>}</div>
     {!presentation && <header className="jigsaw-heading"><h1>{title}</h1><div className="jigsaw-header-actions">{!isWorkspace && <ConnectionMenu current={current} />}{current !== 'setup' && <Link href={`${ROOT}/setup`} className="jigsaw-btn"><HelpCircle size={15} /> Setup guide</Link>}{!isWorkspace && <Link href={`${ROOT}/workspace/calls`} className="jigsaw-btn jigsaw-btn-primary"><MonitorSmartphone size={15} /> Open workspace</Link>}</div></header>}
     <div className="jigsaw-screen-enter" key={section.join('/')}>
-      {lane ? <LaneScreen lane={current} /> : current === 'overview' ? <OverviewScreen /> : current === 'sales' ? <SalesNavigator section={section[1]} /> : current === 'cleanup' ? <CandidateCleanup /> : isWorkspace ? <WorkspaceScreen screen={section[1] || 'calls'} recordId={section[2]} /> : current === 'automations' ? <AutomationsScreen /> : current === 'setup' ? <JigsawSetup /> : ['agents', 'calendar'].includes(current) ? <JigsawConnectionGuide kind={current as 'agents' | 'calendar'} /> : activeLayer ? <LayerScreen layer={activeLayer} /> : <Empty title="This page could not be found"><Link href={ROOT} className="jigsaw-link">Return to the overview</Link></Empty>}
+      {!pageInPlan(products, current) ? <NotInPlan /> : current === 'products' ? <JigsawProducts products={products} /> : lane ? <LaneScreen lane={current} /> : current === 'overview' ? <OverviewScreen /> : current === 'sales' ? <SalesNavigator section={section[1]} /> : current === 'cleanup' ? <CandidateCleanup /> : isWorkspace ? <WorkspaceScreen screen={section[1] || 'calls'} recordId={section[2]} /> : current === 'automations' ? <AutomationsScreen /> : current === 'setup' ? <JigsawSetup /> : ['agents', 'calendar'].includes(current) ? <JigsawConnectionGuide kind={current as 'agents' | 'calendar'} /> : activeLayer ? <LayerScreen layer={activeLayer} /> : <Empty title="This page could not be found"><Link href={ROOT} className="jigsaw-link">Return to the overview</Link></Empty>}
     </div>
-    {isWorkspace && <nav className="jigsaw-bottom-nav" aria-label="Consultant workspace">{WORKSPACE.map((item) => <Link key={item.key} href={`${ROOT}/workspace/${item.key}`} className={(section[1] || 'calls') === item.key || (section[1] === 'record' && item.key === 'contacts') ? 'active' : ''}><item.icon size={20} />{item.name}</Link>)}</nav>}
+    {isWorkspace && pageInPlan(products, current) && <nav className="jigsaw-bottom-nav" aria-label="Consultant workspace">{WORKSPACE.map((item) => <Link key={item.key} href={`${ROOT}/workspace/${item.key}`} className={(section[1] || 'calls') === item.key || (section[1] === 'record' && item.key === 'contacts') ? 'active' : ''}><item.icon size={20} />{item.name}</Link>)}</nav>}
   </div>;
 }
 
@@ -108,10 +110,10 @@ function OverviewScreen() {
 
 /** Every connection page stays one tap away without a long tab strip on each screen. */
 function ConnectionMenu({ current }: { current: string }) {
-  const products = useResource<Overview | null>('overview/', null).data?.products;
+  const products = useProducts();
   const inPlan = (key: string) => !products || products.includes(key);
   return <details className="jigsaw-menu" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.open = false; }}><summary className="jigsaw-btn"><Layers3 size={15} aria-hidden="true" /> Connections</summary>
-    <nav aria-label="AI Jigsaw layers"><Link href={ROOT}>Overview</Link>{JIGSAW_SECTIONS.filter((item) => inPlan(item.key)).map((item) => <Link key={item.key} href={item.href || `${ROOT}#layer-${item.key}`} aria-current={current === item.key ? 'page' : undefined}>{item.name}</Link>)}{inPlan('automations') && <Link href={`${ROOT}/automations`} aria-current={current === 'automations' ? 'page' : undefined}>Automations</Link>}</nav></details>;
+    <nav aria-label="AI Jigsaw layers"><Link href={ROOT}>Overview</Link>{JIGSAW_SECTIONS.filter((item) => inPlan(item.key)).map((item) => <Link key={item.key} href={item.href || `${ROOT}#layer-${item.key}`} aria-current={current === item.key ? 'page' : undefined}>{clientName(products, item.key, item.name)}</Link>)}{inPlan('automations') && <Link href={`${ROOT}/automations`} aria-current={current === 'automations' ? 'page' : undefined}>Automations</Link>}</nav></details>;
 }
 
 function LayerScreen({ layer }: { layer: typeof LAYERS[number] }) {

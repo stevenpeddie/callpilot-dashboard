@@ -135,3 +135,14 @@
 .jigsaw-shell .jigsaw-btn-danger-text,.jigsaw-shell .jigsaw-root [class*=text-red]{color:var(--ink)}
 .jigsaw-shell .recharts-legend-item-text{color:var(--ink)!important}
 .jigsaw-shell .uppercase{text-transform:capitalize;letter-spacing:0}
+/* Products a client can buy */
+.jigsaw-products{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.jigsaw-products section{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:24px 22px;animation:jigsaw-rise .35s ease-out both}.jigsaw-products section:nth-child(2){animation-delay:.07s}.jigsaw-products section:nth-child(3){animation-delay:.14s}
+.jigsaw-shell .jigsaw-products h2{font-size:22px;line-height:28px;font-weight:800;letter-spacing:-.02em}
+.jigsaw-products ul{display:grid;gap:12px;margin:0 0 6px;padding:0;list-style:none;flex:1}.jigsaw-products li{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500}.jigsaw-products li svg{flex:none;stroke-width:2.6}
+.jigsaw-products .jigsaw-btn{width:100%}.jigsaw-products .jigsaw-pill{min-height:40px;padding:0 14px}
+.jigsaw-product-icon{position:relative;display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--tint)}.jigsaw-product-icon.blue{--tint:var(--blue-tint);--tone:var(--blue)}.jigsaw-product-icon.mint{--tint:var(--mint-tint);--tone:var(--mint)}.jigsaw-product-icon.amber{--tint:var(--amber-tint);--tone:var(--amber)}
+.jigsaw-product-icon i{position:absolute;inset:-5px;border-radius:50%;border:2px solid transparent;border-top-color:var(--tone);border-right-color:var(--tone);animation:jigsaw-orbit 1.2s linear infinite}
+@keyframes jigsaw-rise{from{opacity:0;transform:translateY(10px)}}
+.jigsaw-empty .jigsaw-btn{margin-top:14px}
+.jigsaw-shell>aside>div{background:var(--paper)}.jigsaw-shell>aside nav>div,.jigsaw-shell>aside a,.jigsaw-shell>aside a svg{color:var(--ink)!important}
