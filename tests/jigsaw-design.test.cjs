@@ -172,8 +172,11 @@ test('each live product has a Connect button and the chatbot does not until it i
     const html = renderToStaticMarkup(React.createElement(ProductScreen, { slug: item.slug }));
     assert.equal(html.includes(`href="/dashboard/ai-jigsaw/products/${item.slug}/connect"`), !item.soon, item.name);
   }
-  assert.match(renderToStaticMarkup(React.createElement(ProductScreen, { slug: 'voip', connect: true })), /Any Other System/);
-  assert.doesNotMatch(renderToStaticMarkup(React.createElement(ProductScreen, { slug: 'chatbot', connect: true })), /Any Other System/);
+  assert.match(renderToStaticMarkup(React.createElement(ProductScreen, { slug: 'voip', connect: true })), /Search any system[\s\S]*Bullhorn[\s\S]*Connect any other API/);
+  assert.doesNotMatch(renderToStaticMarkup(React.createElement(ProductScreen, { slug: 'chatbot', connect: true })), /Search any system/);
+  const { findSystems } = load('components/jigsaw/jigsaw-products.tsx');
+  assert.deepEqual(Array.from(findSystems('zoho').flatMap(group => group.names)), ['Zoho Recruit']);
+  assert.equal(findSystems('no such system').length, 0);
   assert.equal(suggestField('phone', ['id', 'mobile_number', 'email']), 'mobile_number');
   assert.equal(suggestField('status', ['id']), '');
   assert.equal(pageInPlan(['voip'], 'xero'), false);

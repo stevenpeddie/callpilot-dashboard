@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { createContext, useContext, useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowRightLeft, Check, ChevronRight, MessageCircle, Mic, MicOff, Pause, Phone, Plug, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRightLeft, BarChart3, Check, ChevronRight, Database, Mail, MessageCircle, Mic, MicOff, Pause, Phone, Plug, Search, Zap } from 'lucide-react';
 import { jigsaw, results } from '@/services/jigsaw-service';
 
 const ROOT = '/dashboard/ai-jigsaw';
@@ -37,9 +37,12 @@ function useConnections() {
   useEffect(() => { let active = true; jigsaw('integrations/custom/').then((data) => { if (active) setItems(results<CustomConnection>(data)); }).catch(() => undefined); return () => { active = false; }; }, []);
   return items;
 }
+const liveConnections = (product: Product, connections: CustomConnection[]) => connections.filter((item) => item.product === product.key && item.status === 'connected');
+/** Connect until the first system is joined, then Connect To for adding more. */
+const connectLabel = (product: Product, connections: CustomConnection[]) => liveConnections(product, connections).length ? 'Connect to' : 'Connect';
 function ProductStatus({ product, products, connections }: { product: Product; products: string[]; connections: CustomConnection[] }) {
   if (product.soon) return <span className="jigsaw-pill soon"><i aria-hidden="true" />Coming Soon</span>;
-  if (connections.some((item) => item.product === product.key && item.status === 'connected')) return <span className="jigsaw-pill connected"><i aria-hidden="true" />Connected</span>;
+  if (liveConnections(product, connections).length) return <span className="jigsaw-pill live"><i aria-hidden="true" />Live</span>;
   return products.includes(product.key) ? <span className="jigsaw-pill ready"><i aria-hidden="true" />Active</span> : null;
 }
 function ProductIcon({ product, size = 28 }: { product: Product; size?: number }) {
@@ -56,7 +59,7 @@ export function JigsawProducts({ products = [] }: { products?: string[] }) {
       <Link className="jigsaw-product-open" href={productPath(item.slug)} aria-label={`Open ${item.name}`} />
       <span className="jigsaw-product-top"><ProductIcon product={item} /><ProductStatus product={item} products={products} connections={connections} /></span>
       <strong>{item.name}</strong><span>{item.line}</span>
-      {!item.soon && <Link className="jigsaw-btn jigsaw-btn-primary" href={`${productPath(item.slug)}/connect`} aria-label={`Connect ${item.name}`}>Connect</Link>}
+      {!item.soon && <Link className="jigsaw-btn jigsaw-btn-primary" href={`${productPath(item.slug)}/connect`} aria-label={`${connectLabel(item, connections)} ${item.name}`}>{connectLabel(item, connections)}</Link>}
     </section>)}</div>
   </div>;
 }
@@ -78,23 +81,35 @@ function ProductDemo({ product }: { product: Product }) {
 export function ProductScreen({ slug, connect }: { slug: string; connect?: boolean }) {
   const product = PRODUCTS.find((item) => item.slug === slug), products = useProducts() || [], connections = useConnections();
   if (!product) return <div className="jigsaw-empty"><strong>This page could not be found</strong><Link className="jigsaw-link" href={ROOT}>Return to the overview</Link></div>;
+  const live = liveConnections(product, connections);
   if (connect && !product.soon) return <ConnectScreen product={product} />;
   return <div className="jigsaw-full">
-    <Link className="jigsaw-btn" href={`${ROOT}/products`}><ArrowLeft size={16} aria-hidden="true" />Back</Link>
+    <div className="jigsaw-full-top"><Link className="jigsaw-btn" href={`${ROOT}/products`}><ArrowLeft size={16} aria-hidden="true" />Back</Link><ProductStatus product={product} products={products} connections={connections} /></div>
     <div className="jigsaw-full-grid">
       <div className="jigsaw-full-copy">
-        <span className="jigsaw-inline"><ProductIcon product={product} size={32} /><ProductStatus product={product} products={products} connections={connections} /></span>
+        <ProductIcon product={product} size={32} />
         <h1>{product.name}</h1><p>{product.line}</p>
         <ul>{product.points.map((point) => <li key={point}><Check size={20} aria-hidden="true" />{point}</li>)}</ul>
-        {!product.soon && <Link className="jigsaw-btn jigsaw-btn-primary jigsaw-btn-large" href={`${productPath(product.slug)}/connect`}>Connect</Link>}
+        {!!live.length && <div className="jigsaw-live-list" aria-label="Connected systems">{live.map((item) => <span key={item.uid}><Check size={16} aria-hidden="true" />{item.name}</span>)}</div>}
+        {!product.soon && <Link className="jigsaw-btn jigsaw-btn-primary jigsaw-btn-large" href={`${productPath(product.slug)}/connect`}>{connectLabel(product, connections)}</Link>}
       </div>
       <ProductDemo product={product} />
     </div>
   </div>;
 }
 
-// Systems with a ready-made sign-in keep using the existing connection page.
+// Examples to search. Those marked ready use the existing connection page; the rest use the API form.
+export const SYSTEMS = [
+  { group: 'CRM / ATS', tint: 'blue', icon: Database, names: ['JobAdder', 'Greenhouse', 'Ashby', 'RecruitCRM', 'Bullhorn', 'Zoho Recruit', 'Salesforce', 'HubSpot', 'Workable'] },
+  { group: 'Email And Calendar', tint: 'amber', icon: Mail, names: ['Microsoft 365', 'Gmail', 'Google Calendar'] },
+  { group: 'Messages', tint: 'mint', icon: MessageCircle, names: ['WhatsApp', 'Microsoft Teams', 'Slack'] },
+  { group: 'Accounts And Timesheets', tint: 'red', icon: BarChart3, names: ['Xero', 'Sage', 'QuickBooks', 'Timesheet Portal', 'Deputy', 'BrightHR'] },
+];
 const READY = ['JobAdder', 'Greenhouse', 'Ashby', 'RecruitCRM'];
+export function findSystems(query: string) {
+  const words = query.trim().toLowerCase();
+  return SYSTEMS.map((group) => ({ ...group, names: group.names.filter((name) => !words || name.toLowerCase().includes(words) || group.group.toLowerCase().includes(words)) })).filter((group) => group.names.length);
+}
 const SIGN_IN = { api_key: 'API Key', basic: 'Username And Password', oauth2: 'Client ID And Secret' };
 type SignIn = keyof typeof SIGN_IN;
 const FIELDS = [['name', 'Name'], ['phone', 'Phone'], ['email', 'Email'], ['job', 'Job'], ['status', 'Status']];
@@ -105,6 +120,8 @@ export function suggestField(key: string, fields: string[]): string {
 }
 
 function ConnectScreen({ product }: { product: Product }) {
+  const [query, setQuery] = useState('');
+  const choose = (system: string) => { setName(system); setStep(1); };
   const [step, setStep] = useState(0), [busy, setBusy] = useState(false), [failure, setFailure] = useState('');
   const [name, setName] = useState(''), [address, setAddress] = useState(''), [signIn, setSignIn] = useState<SignIn>('api_key'), [first, setFirst] = useState(''), [second, setSecond] = useState('');
   const [fields, setFields] = useState<string[]>([]), [mapping, setMapping] = useState<Record<string, string>>({});
@@ -121,9 +138,19 @@ function ConnectScreen({ product }: { product: Product }) {
   const steps = ['Choose System', 'Sign In', 'Match Fields'];
   return <div className="jigsaw-full narrow">
     {step < 3 && (step ? <button type="button" className="jigsaw-btn" disabled={busy} onClick={() => { setFailure(''); setStep(step - 1); }}><ArrowLeft size={16} aria-hidden="true" />Back</button> : <Link className="jigsaw-btn" href={productPath(product.slug)}><ArrowLeft size={16} aria-hidden="true" />Back</Link>)}
-    {step < 3 && <><h1>Connect {product.name}</h1><ol className="jigsaw-steps">{steps.map((item, index) => <li key={item} aria-current={index === step ? 'step' : undefined} className={index < step ? 'done' : ''}><b>{index < step ? <Check size={15} /> : index + 1}</b>{item}</li>)}</ol></>}
+    {step < 3 && <><h1>Connect {product.name} To</h1><ol className="jigsaw-steps">{steps.map((item, index) => <li key={item} aria-current={index === step ? 'step' : undefined} className={index < step ? 'done' : ''}><b>{index < step ? <Check size={15} /> : index + 1}</b>{item}</li>)}</ol></>}
     {failure && <div className="jigsaw-notice error" role="alert">{failure}</div>}
-    {step === 0 && <div className="jigsaw-systems">{READY.map((item) => <Link key={item} className="jigsaw-card" href="/dashboard/connect-ats">{item}<ChevronRight size={18} aria-hidden="true" /></Link>)}<button type="button" className="jigsaw-card any" onClick={() => setStep(1)}><Plug size={20} aria-hidden="true" />Any Other System<ChevronRight size={18} aria-hidden="true" /></button></div>}
+    {step === 0 && <>
+      <form className="jigsaw-system-search" role="search" onSubmit={(event) => { event.preventDefault(); const found = findSystems(query).flatMap((group) => group.names); if (query.trim() && !found.length) choose(query.trim()); }}>
+        <label className="jigsaw-search"><Search size={20} aria-hidden="true" /><input id="system-search" type="search" placeholder="Search any system" aria-label="Search any system" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+        <button className="jigsaw-btn jigsaw-btn-primary">Search</button>
+      </form>
+      {findSystems(query).map((group) => <section className="jigsaw-system-group" key={group.group} aria-label={group.group}><h2>{group.group}</h2><div className="jigsaw-systems">{group.names.map((system) => {
+        const Icon = group.icon, inside = <><span className={`jigsaw-product-icon ${group.tint}`} aria-hidden="true"><Icon size={18} /></span>{system}<ChevronRight size={18} aria-hidden="true" /></>;
+        return READY.includes(system) ? <Link key={system} className="jigsaw-card" href="/dashboard/connect-ats">{inside}</Link> : <button key={system} type="button" className="jigsaw-card" onClick={() => choose(system)}>{inside}</button>;
+      })}</div></section>)}
+      <button type="button" className="jigsaw-system-any" onClick={() => choose(findSystems(query).length ? '' : query.trim())}><Plug size={20} aria-hidden="true" />{query.trim() && !findSystems(query).length ? `Connect ${query.trim()}` : 'Connect any other API'}<ChevronRight size={18} aria-hidden="true" /></button>
+    </>}
     {step === 1 && <form className="jigsaw-card jigsaw-card-pad jigsaw-form" onSubmit={test}>
       <label className="jigsaw-field">System name<input id="connect-name" className="jigsaw-input" required maxLength={80} value={name} onChange={(event) => setName(event.target.value)} /></label>
       <label className="jigsaw-field">API address<input id="connect-address" className="jigsaw-input" type="url" required pattern="https://.*" title="Start with https://" placeholder="https://" value={address} onChange={(event) => setAddress(event.target.value)} /></label>
