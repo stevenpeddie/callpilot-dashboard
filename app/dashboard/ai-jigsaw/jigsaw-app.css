@@ -201,7 +201,12 @@
 .jigsaw-products{grid-template-columns:repeat(3,minmax(0,1fr))}.jigsaw-products section,.jigsaw-products.compact section{min-height:268px;padding:26px 24px 24px}
 .jigsaw-shell .jigsaw-products .jigsaw-btn{position:relative;right:auto;bottom:auto;width:100%;margin-top:14px}.jigsaw-products section>strong{font-size:22px}
 .jigsaw-products section:nth-child(5){animation-delay:.24s}.jigsaw-products section:nth-child(6){animation-delay:.3s}
-.jigsaw-connected-systems>div{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.jigsaw-shell .jigsaw-connected-systems .jigsaw-card{flex-direction:row;gap:14px;padding:14px 20px;font-size:16px}.jigsaw-connected-systems .jigsaw-card>i{position:static;margin-left:auto}
-@media(max-width:1180px){.jigsaw-products{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.jigsaw-connected-systems>div{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.jigsaw-shell .jigsaw-connected-systems .jigsaw-card{flex-direction:row;gap:14px;padding:14px 20px;font-size:16px}.jigsaw-connected-systems .jigsaw-card>i{position:static;margin-left:auto}
+@media(max-width:1180px){.jigsaw-connected-systems>div{grid-template-columns:repeat(2,minmax(0,1fr))}.jigsaw-products{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.jigsaw-products{grid-template-columns:minmax(0,1fr)}.jigsaw-products section,.jigsaw-products.compact section{min-height:230px}.jigsaw-connected-systems>div{grid-template-columns:minmax(0,1fr);gap:10px}}
 .jigsaw-demo.mint .jigsaw-demo-chat .mine{background:var(--blue)}
+.jigsaw-add{margin-left:auto;padding:3px;border-radius:50%;background:var(--blue);color:#fff;stroke-width:3}
+/* VoIP: a live call, the words heard and what was sent */
+.jigsaw-demo-voice{display:grid;gap:14px;padding:18px;border-radius:16px;background:var(--paper)}.jigsaw-demo-voice span{display:flex;align-items:center;justify-content:space-between;height:44px}.jigsaw-demo-voice span i{width:5px;height:100%;border-radius:3px;background:var(--blue);animation:jigsaw-voice .55s ease-in-out infinite alternate}
+.jigsaw-demo-voice p{margin:0;text-align:center;font-size:16px;font-weight:700;line-height:1.7}.jigsaw-demo-voice mark{padding:4px 9px;border-radius:8px;background:var(--blue);color:#fff}@keyframes jigsaw-voice{from{transform:scaleY(.14)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.jigsaw-demo-voice span i{animation:none;transform:scaleY(.5)}}

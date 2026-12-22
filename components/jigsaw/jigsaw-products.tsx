@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { createContext, useContext, useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, BarChart3, CalendarDays, Check, ChevronRight, Clock3, Database, Mail, MessageCircle, MessageSquareText, Mic, Phone, Plug, Search, Zap } from 'lucide-react';
+import { ArrowLeft, BarChart3, CalendarDays, Check, ChevronRight, Clock3, Database, Mail, MessageCircle, MessageSquareText, Mic, Phone, Plug, Plus, Search, Share2, Zap } from 'lucide-react';
 import { jigsaw, results, type Overview } from '@/services/jigsaw-service';
 
 const ROOT = '/dashboard/ai-jigsaw';
@@ -23,7 +23,7 @@ export const clientName = (products: string[] | undefined, key: string, name: st
 
 /** The six boxes every client sees, in two rows of three. No prices are shown here. */
 export const PRODUCTS = [
-  { key: 'voip', slug: 'voip', name: 'VoIP', icon: Phone, tint: 'mint', line: 'Voice recognition automation', points: ['Say it and documents are sent', 'Calls saved to your CRM / ATS', 'Hold, mute and transfer'] },
+  { key: 'voip', slug: 'voip', name: 'VoIP', icon: Phone, tint: 'mint', line: 'Voice recognition automation', points: ['Say it and documents are sent', 'Call from your CRM / ATS', 'Every call saved to the record'] },
   { key: 'ai-calls', slug: 'screening', name: 'Applicant Screening Call', icon: Mic, tint: 'blue', line: 'Pre-qualifies applicants 24/7', points: ['Asks your job questions', 'Collects their documents', 'Updates your CRM / ATS'] },
   { key: 'chatbot', slug: 'chatbot', name: 'Recruiter Chatbot', icon: MessageCircle, tint: 'red', soon: true, line: 'Screens applicants by WhatsApp', points: ['Asks your job questions', 'Collects their documents', 'Updates your CRM / ATS'] },
   { key: 'automations', slug: 'automation', name: 'Automation', icon: Zap, tint: 'amber', line: 'WhatsApp, SMS, Email to ATS / CRM', points: ['Messages saved to the record', 'Attachments filed for you', 'Missed calls followed up'] },
@@ -94,7 +94,8 @@ export function JigsawHome({ overview }: { overview: Overview }) {
     <section className="jigsaw-connected-systems" aria-label="Connected systems">
       <header><h2>Connected Systems</h2><Link className="jigsaw-btn" href={`${productPath('automation')}/connect`}>Connect to</Link></header>
       <div>{systems.map((item) => <Link key={item.name} className="jigsaw-card" href={`${ROOT}/${item.page}`} aria-label={`${item.name}: Live`}><span className={`jigsaw-product-icon ${item.tint}`} aria-hidden="true"><item.icon size={20} /></span><strong>{item.name}</strong><i aria-hidden="true" /></Link>)}
-        {extra.map((name) => <span key={name} className="jigsaw-card"><span className="jigsaw-product-icon blue" aria-hidden="true"><Plug size={20} /></span><strong>{name}</strong><i aria-hidden="true" /></span>)}</div>
+        {extra.map((name) => <span key={name} className="jigsaw-card"><span className="jigsaw-product-icon blue" aria-hidden="true"><Plug size={20} /></span><strong>{name}</strong><i aria-hidden="true" /></span>)}
+        <Link className="jigsaw-card" href={`${productPath('messages')}/connect`} aria-label="Connect Social Media"><span className="jigsaw-product-icon amber" aria-hidden="true"><Share2 size={20} /></span><strong>Social Media</strong><Plus className="jigsaw-add" size={20} aria-hidden="true" /></Link></div>
     </section>
   </div>;
 }
@@ -109,7 +110,7 @@ function ProductDemo({ product }: { product: Product }) {
   return <div className={`jigsaw-demo ${product.tint}`} key={round} aria-hidden="true">
     {product.key === 'ai-calls' && <>{head('Priya Shah', 'Forklift Driver')}{rows([['Right to work?', 'Yes'], ['Forklift licence?', 'Yes'], ['Able to travel to site?', 'Yes']])}{foot('soon', 'Documents Requested')}</>}
     {product.key === 'chatbot' && <>{head('Aaron Blake', 'WhatsApp')}<div className="jigsaw-demo-chat"><p>Hi Aaron, do you have a forklift licence?</p><p className="mine">Yes</p><p>Please reply with a photo of it.</p><p className="mine">Photo sent</p></div>{foot('live', 'Documents Received')}</>}
-    {product.key === 'voip' && <>{head('You Say On The Call', '\u201cI\u2019ll send you our terms\u201d')}{rows([['Terms of Business', 'Sent'], ['CRM / ATS record', 'Updated'], ['Call recording', 'Saved']])}{foot('live', 'Call Saved')}</>}
+    {product.key === 'voip' && <>{head('Harbour Joinery', 'Live call 0:42')}<div className="jigsaw-demo-voice"><span>{Array.from({ length: 32 }, (_, bar) => <i key={bar} style={{ animationDelay: `${-((bar * 7) % 11) / 10}s` }} />)}</span><p>{'\u201cI\u2019ll send you our '}<mark>terms</mark>{' and a '}<mark>credit account form</mark>{'\u201d'}</p></div>{rows([['Terms of Business', 'Sent'], ['Credit account form', 'Sent'], ['CRM / ATS record', 'Updated']])}{foot('live', 'Done From This Call')}</>}
     {product.key === 'whatsapp' && <>{head('Megan Cole', 'WhatsApp and SMS')}<div className="jigsaw-demo-chat"><p>Are you free for a shift tomorrow?</p><p className="mine">Yes, what time?</p><p>7am at the main site.</p><p className="mine">See you there</p></div>{foot('live', 'Saved To Record')}</>}
     {product.key === 'microsoft365' && <>{head('Bright Path Foods', 'New email')}{rows([['Client order', 'Flagged'], ['Attachment', 'Filed'], ['Timesheet', 'Sent']])}{foot('live', 'Inbox Sorted')}</>}
     {product.key === 'automations' && <>{head('Aaron Blake', 'WhatsApp, SMS and email')}{rows([['WhatsApp message', 'Saved'], ['Email attachment', 'Filed'], ['CRM / ATS record', 'Updated']])}{foot('live', 'Record Updated')}</>}
@@ -141,6 +142,7 @@ export const SYSTEMS = [
   { group: 'CRM / ATS', tint: 'blue', icon: Database, names: ['JobAdder', 'Greenhouse', 'Ashby', 'RecruitCRM', 'Bullhorn', 'Zoho Recruit', 'Salesforce', 'HubSpot', 'Workable'] },
   { group: 'Email And Calendar', tint: 'amber', icon: Mail, names: ['Microsoft 365', 'Gmail', 'Google Calendar'] },
   { group: 'Messages', tint: 'mint', icon: MessageCircle, names: ['WhatsApp', 'Microsoft Teams', 'Slack'] },
+  { group: 'Social Media', tint: 'red', icon: Share2, names: ['Facebook', 'Instagram', 'LinkedIn', 'TikTok', 'X', 'YouTube'] },
   { group: 'Accounts And Timesheets', tint: 'red', icon: BarChart3, names: ['Xero', 'Sage', 'QuickBooks', 'Timesheet Portal', 'Deputy', 'BrightHR'] },
 ];
 const READY = ['JobAdder', 'Greenhouse', 'Ashby', 'RecruitCRM'];
@@ -159,6 +161,7 @@ export function suggestField(key: string, fields: string[]): string {
 
 function ConnectScreen({ product }: { product: Product }) {
   const [query, setQuery] = useState('');
+  const matches = (group: string) => Number(product.key === 'whatsapp' && ['Messages', 'Social Media'].includes(group));
   const choose = (system: string) => { setName(system); setStep(1); };
   const [step, setStep] = useState(0), [busy, setBusy] = useState(false), [failure, setFailure] = useState('');
   const [name, setName] = useState(''), [address, setAddress] = useState(''), [signIn, setSignIn] = useState<SignIn>('api_key'), [first, setFirst] = useState(''), [second, setSecond] = useState('');
@@ -183,7 +186,7 @@ function ConnectScreen({ product }: { product: Product }) {
         <label className="jigsaw-search"><Search size={20} aria-hidden="true" /><input id="system-search" type="search" placeholder="Search any system" aria-label="Search any system" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
         <button className="jigsaw-btn jigsaw-btn-primary">Search</button>
       </form>
-      {findSystems(query).map((group) => <section className="jigsaw-system-group" key={group.group} aria-label={group.group}><h2>{group.group}</h2><div className="jigsaw-systems">{group.names.map((system) => {
+      {[...findSystems(query)].sort((a, b) => matches(b.group) - matches(a.group)).map((group) => <section className="jigsaw-system-group" key={group.group} aria-label={group.group}><h2>{group.group}</h2><div className="jigsaw-systems">{group.names.map((system) => {
         const Icon = group.icon, inside = <><span className={`jigsaw-product-icon ${group.tint}`} aria-hidden="true"><Icon size={18} /></span>{system}<ChevronRight size={18} aria-hidden="true" /></>;
         return READY.includes(system) ? <Link key={system} className="jigsaw-card" href="/dashboard/connect-ats">{inside}</Link> : <button key={system} type="button" className="jigsaw-card" onClick={() => choose(system)}>{inside}</button>;
       })}</div></section>)}
