@@ -93,7 +93,7 @@ export function PaymentPage({ planUid }: PaymentPageProps) {
     }
 
     return (
-        <div className="flex-1 overflow-y-auto bg-gray-50/50 py-12 px-4 shadow-inner">
+        <div className="flex-1 overflow-y-auto bg-white py-12 px-4 shadow-inner">
             <div className="max-w-xl mx-auto">
                 <div className="mb-8">
                     <h1 className="text-3xl font-bold text-[#1e293b] mb-2">Payment Details</h1>

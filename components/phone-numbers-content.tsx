@@ -1,5 +1,6 @@
 "use client"
 
+import { tidyLabel } from "@/lib/utils"
 import type React from "react"
 import { useState, useEffect, useRef } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -734,7 +735,7 @@ export function PhoneNumbersContent() {
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     <CardTitle className="text-lg md:text-xl font-bold tracking-tight text-gray-900 dark:text-gray-100 truncate">{number.phone_number}</CardTitle>
-                                                    <span className={`px-2 py-0.5 rounded-full text-[9px] md:text-[10px] font-bold uppercase tracking-wider ${number.status === 'ACTIVE' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'}`}>{number.status}</span>
+                                                    <span className={`px-2 py-0.5 rounded-full text-[9px] md:text-[10px] font-bold uppercase tracking-wider ${number.status === 'ACTIVE' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'}`}>{tidyLabel(number.status)}</span>
                                                 </div>
                                                 <CardDescription className="mt-1 flex items-center gap-1.5 md:gap-2 text-xs md:text-sm truncate">
                                                     <span className="font-bold text-blue-600 dark:text-blue-400">{number.country_code}</span>

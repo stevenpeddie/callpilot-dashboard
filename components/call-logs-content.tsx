@@ -1,5 +1,6 @@
 "use client"
 
+import { tidyLabel } from "@/lib/utils"
 import { useState, useEffect } from "react"
 import {
     Table,
@@ -249,7 +250,7 @@ export function CallLogsContent() {
     }
 
     const formatTimestamp = (timestamp: string) => {
-        return new Date(timestamp).toLocaleString()
+        return new Date(timestamp).toLocaleString('en-GB')
     }
 
     const filteredCallLogs = callLogs.filter(log => {
@@ -340,7 +341,7 @@ export function CallLogsContent() {
                                                         ) : (
                                                             <PhoneOutgoing className="w-4 h-4 text-green-500" />
                                                         )}
-                                                        <span className="text-xs">{log.state}</span>
+                                                        <span className="text-xs">{tidyLabel(log.state)}</span>
                                                     </div>
                                                 </TableCell>
                                                 <TableCell className="text-sm">{log.from_number || "N/A"}</TableCell>
@@ -348,10 +349,10 @@ export function CallLogsContent() {
                                                 <TableCell className="text-sm">{log.duration || "N/A"}</TableCell>
                                                 <TableCell>
                                                     <Badge
-                                                        variant={log.call_status.toLowerCase() === 'completed' ? 'default' : 'secondary'}
+                                                        variant="secondary" data-tone={log.call_status.toLowerCase() === 'completed' ? 'mint' : 'amber'}
                                                         className="capitalize text-[10px]"
                                                     >
-                                                        {log.call_status}
+                                                        {tidyLabel(log.call_status)}
                                                     </Badge>
                                                 </TableCell>
                                                 <TableCell className="text-sm">{formatTimestamp(log.created_at)}</TableCell>
@@ -478,7 +479,7 @@ export function CallLogsContent() {
                                             >
                                                 <div className="flex items-center justify-between gap-4 mb-2">
                                                     <span className="text-[10px] font-bold uppercase tracking-wider opacity-70">
-                                                        {msg.role}
+                                                        {tidyLabel(msg.role)}
                                                     </span>
                                                 </div>
                                                 {/* Message Content with Scrollbar support */}

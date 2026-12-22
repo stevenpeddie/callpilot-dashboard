@@ -1605,7 +1605,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                         ${tx.amount}
                                                     </td>
                                                     <td className="py-5 pl-4 text-gray-900 dark:text-gray-100 whitespace-nowrap border-b border-gray-100 dark:border-gray-800">
-                                                        {new Date(tx.created_at).toLocaleString('en-US', {
+                                                        {new Date(tx.created_at).toLocaleString('en-GB', {
                                                             month: 'short',
                                                             day: 'numeric',
                                                             year: 'numeric',

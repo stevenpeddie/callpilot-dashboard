@@ -200,7 +200,7 @@ export function ProductScreen({ slug, connect }: { slug: string; connect?: boole
         <ProductIcon product={product} size={32} />
         <h1>{product.name}</h1><p>{product.line}</p>
         <ul>{product.points.map((point) => <li key={point}><Check size={20} aria-hidden="true" />{point}</li>)}</ul>
-        {product.inside && <Link className="jigsaw-card jigsaw-agent-link" href={!product.soon && (!plan || plan.includes(product.key)) ? '/dashboard/ai-call-flow-options' : `${productPath(product.slug)}${product.soon ? '' : '/connect'}`} aria-disabled={product.soon || undefined}><strong>{product.inside}</strong>{product.soon ? <span className="jigsaw-pill soon"><i aria-hidden="true" />Coming Soon</span> : <ChevronRight size={20} aria-hidden="true" />}</Link>}
+        {product.inside && <Link className="jigsaw-card jigsaw-agent-link" href={!product.soon && (!plan || plan.includes(product.key)) ? '/dashboard/phone-call-flows' : `${productPath(product.slug)}${product.soon ? '' : '/connect'}`} aria-disabled={product.soon || undefined}><strong>{product.inside}</strong>{product.soon ? <span className="jigsaw-pill soon"><i aria-hidden="true" />Coming Soon</span> : <ChevronRight size={20} aria-hidden="true" />}</Link>}
         {!!live.length && <div className="jigsaw-live-list" aria-label="Connected systems">{live.map((item) => <span key={item.uid}><Check size={16} aria-hidden="true" />{item.name}</span>)}</div>}
         {product.soon ? <button type="button" className="jigsaw-btn jigsaw-btn-large" disabled>Connect</button> : <Link className="jigsaw-btn jigsaw-btn-primary jigsaw-btn-large" href={`${productPath(product.slug)}/connect`}>{connectLabel(product, connections)}</Link>}
       </div>

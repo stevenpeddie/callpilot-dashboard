@@ -16,7 +16,7 @@ import { Edit2, Trash2, Mail, Phone, Shield, Calendar, UserPlus, X, Loader2, Sen
 import { profileService } from "@/services/profile-service"
 import { LoaderOverlay } from "@/components/auth/loader-overlay"
 import { ToastNotification } from "@/components/auth/toast-notification"
-import { cn } from "@/lib/utils"
+import { cn , tidyLabel } from "@/lib/utils"
 import {
     Dialog,
     DialogContent,
@@ -407,7 +407,7 @@ export function OrganizationUsersContent() {
 
     const formatTimestamp = (timestamp: string) => {
         if (!timestamp) return "N/A"
-        return new Date(timestamp).toLocaleDateString()
+        return new Date(timestamp).toLocaleDateString('en-GB')
     }
 
     const canEditUser = (item: OrgUser) => {
@@ -434,7 +434,7 @@ export function OrganizationUsersContent() {
     }
 
     return (
-        <div className="flex-1 overflow-y-auto bg-gray-50/50 dark:bg-gray-950">
+        <div className="flex-1 overflow-y-auto bg-white dark:bg-gray-950">
             <LoaderOverlay isLoading={isLoading} />
 
             {toast && (
@@ -562,7 +562,7 @@ export function OrganizationUsersContent() {
                                                     <TableCell className="py-4 px-6">
                                                         <div className="flex items-center gap-2">
                                                             <Shield className="h-4 w-4 text-blue-500" />
-                                                            <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">{item.role}</span>
+                                                            <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">{tidyLabel(item.role)}</span>
                                                         </div>
                                                     </TableCell>
                                                     <TableCell className="py-4 px-6">
@@ -570,7 +570,7 @@ export function OrganizationUsersContent() {
                                                             variant="outline"
                                                             className={getStatusBadgeClass(item.status)}
                                                         >
-                                                            {item.status}
+                                                            {tidyLabel(item.status)}
                                                         </Badge>
                                                     </TableCell>
                                                     <TableCell className="py-4 px-6 text-sm text-gray-600 dark:text-gray-400">
@@ -640,7 +640,7 @@ export function OrganizationUsersContent() {
                                                             variant="outline"
                                                             className="bg-orange-50 text-orange-700 dark:bg-orange-900/20 dark:text-orange-400 border-orange-200 dark:border-orange-800 px-2.5 py-0.5 rounded-lg capitalize"
                                                         >
-                                                            {item.invitation_status}
+                                                            {tidyLabel(item.invitation_status)}
                                                         </Badge>
                                                     </TableCell>
                                                     <TableCell className="py-4 px-6 text-right">

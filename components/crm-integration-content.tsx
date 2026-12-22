@@ -444,7 +444,7 @@ export function CRMIntegrationContent() {
             <AlertDialog open={disconnectDialog.show} onOpenChange={(val) => setDisconnectDialog({ ...disconnectDialog, show: val })}>
                 <AlertDialogContent className="dark:bg-gray-900 dark:border-gray-800">
                     <AlertDialogHeader>
-                        <AlertDialogTitle className="dark:text-gray-100">Are you sure to disconnect Your {disconnectDialog.platform?.name} Account from Callpilot?</AlertDialogTitle>
+                        <AlertDialogTitle className="dark:text-gray-100">Are you sure to disconnect Your {disconnectDialog.platform?.name} Account from CallPilot?</AlertDialogTitle>
                         <AlertDialogDescription className="dark:text-gray-400">
                             This action will remove the integration and disable automation features for this platform.
                         </AlertDialogDescription>

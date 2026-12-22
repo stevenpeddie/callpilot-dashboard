@@ -29,10 +29,10 @@ const helpSections = [
         title: "ATS Connection",
         icon: Link2,
         faqs: [
-            { q: "How do I connect my ATS to Callpilot?", a: "Navigate to Settings → Integrations, select your ATS provider from the list, and follow the OAuth authentication flow. Most connections are established in under 2 minutes." },
+            { q: "How do I connect my ATS to CallPilot?", a: "Navigate to Settings → Integrations, select your ATS provider from the list, and follow the OAuth authentication flow. Most connections are established in under 2 minutes." },
             { q: "Which ATS platforms are supported?", a: "CallPilot integrates with all major ATS and CRM platforms through our flexible API. If your system supports API access, integration can be configured quickly." },
             { q: "My ATS sync is failing. What should I do?", a: "First, check that your API credentials are still valid. Go to Settings → Integrations → your ATS and click 'Re-authenticate'. If the issue persists, check that the required scopes/permissions are enabled on your ATS side." },
-            { q: "How often does data sync between my ATS and Callpilot?", a: "Data syncs automatically every 15 minutes. You can also trigger a manual sync from the Integrations page by clicking the refresh icon." },
+            { q: "How often does data sync between my ATS and CallPilot?", a: "Data syncs automatically every 15 minutes. You can also trigger a manual sync from the Integrations page by clicking the refresh icon." },
         ],
     },
     {
@@ -59,7 +59,7 @@ const helpSections = [
         icon: Users,
         faqs: [
             { q: "How do I import contacts?", a: "Go to Contacts → Import. You can upload a CSV file, connect a Google Sheet, or sync directly from your ATS or CRM integration." },
-            { q: "How does lead scoring work?", a: "Callpilot uses AI to score leads based on engagement signals — call duration, responses, meeting bookings, and custom criteria you define in Settings → Lead Scoring." },
+            { q: "How does lead scoring work?", a: "CallPilot uses AI to score leads based on engagement signals — call duration, responses, meeting bookings, and custom criteria you define in Settings → Lead Scoring." },
             { q: "Can I segment my contacts?", a: "Yes. Use Smart Lists to create dynamic segments based on tags, lead score, call history, location, or any custom field." },
         ],
     },
@@ -77,7 +77,7 @@ const helpSections = [
         faqs: [
             { q: "How do I add team members?", a: "Go to Settings → Team → Invite Member. Enter their email and assign a role (Admin, Manager, or Agent). They'll receive an invitation email." },
             { q: "How do I change my plan?", a: "Navigate to Settings → Billing → Change Plan. You can upgrade or downgrade at any time. Changes take effect at the start of your next billing cycle." },
-            { q: "Is my data secure?", a: "Yes. Callpilot uses AES-256 encryption at rest, TLS 1.3 in transit, and is SOC 2 Type II compliant. We never share your data with third parties." },
+            { q: "Is my data secure?", a: "Yes. CallPilot uses AES-256 encryption at rest, TLS 1.3 in transit, and is SOC 2 Type II compliant. We never share your data with third parties." },
         ],
     }
 ];
@@ -93,7 +93,7 @@ export function HelpContent() {
                         <Headphones size={24} />
                     </div> */}
                     <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Help Center</h1>
-                    <p className="text-gray-500 dark:text-gray-400">Find answers to common questions about Callpilot</p>
+                    <p className="text-gray-500 dark:text-gray-400">Find answers to common questions about CallPilot</p>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">

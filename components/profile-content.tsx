@@ -34,11 +34,11 @@ const CustomToggle = ({ checked, onChange, label, description }: { checked: bool
             <p className="text-sm text-gray-500 dark:text-gray-400">{description}</p>
             <button
                 onClick={() => onChange(!checked)}
-                className={`relative w-[70px] h-[28px] rounded-full transition-colors duration-200 flex items-center px-1.5 ${checked ? 'bg-[#56CCF2]' : 'bg-gray-300 dark:bg-gray-700'
+                className={`relative w-[70px] h-[28px] rounded-full transition-colors duration-200 flex items-center px-1.5 ${checked ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-700'
                     }`}
             >
                 <span className={`text-[11px] font-semibold text-white uppercase transition-opacity duration-200 ${checked ? 'opacity-100 ml-0.5' : 'opacity-0'}`}>
-                    ON
+                    On
                 </span>
                 <div
                     className={`absolute w-[22px] h-[22px] bg-white rounded-full shadow-sm transform transition-transform duration-200 ${checked ? 'right-1' : 'left-1'

@@ -226,7 +226,7 @@ export default function ReportPage({ featureUid }: ReportPageProps) {
     const formatDate = (dateString: string | null) => {
         if (!dateString || dateString === "None") return "-"
         try {
-            return new Date(dateString).toLocaleString()
+            return new Date(dateString).toLocaleString('en-GB')
         } catch (e) {
             return dateString
         }
@@ -560,8 +560,7 @@ export default function ReportPage({ featureUid }: ReportPageProps) {
             )}
 
             <Button
-                variant="ghost"
-                className="text-primary bg-primary/30 hover:bg-black hover:text-white mt-4 cursor-pointer"
+                variant="outline" className="mt-4 cursor-pointer"
                 onClick={() => router.back()}
             >
                 <ArrowLeft className="h-5 w-5 mr-2" />

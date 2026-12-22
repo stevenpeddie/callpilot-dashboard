@@ -4,6 +4,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { BaseUIProvider } from "@/components/base-ui-provider"
 
 import './globals.css'
+import './corporate.css'
 
 
 export const metadata: Metadata = {

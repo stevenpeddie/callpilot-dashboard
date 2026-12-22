@@ -1,5 +1,6 @@
 "use client"
 
+import { tidyLabel } from "@/lib/utils"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import {
@@ -167,7 +168,7 @@ export function AICallFlowOptionsContent() {
             <div className="max-w-[1200px] mx-auto space-y-6">
                 <div className="flex flex-row justify-between">
                     <div className="flex flex-col gap-1">
-                        <h1 className="text-lg font-semibold text-gray-900 dark:text-gray-100 tracking-tight">Callpillot Flow Store</h1>
+                        <h1 className="text-lg font-semibold text-gray-900 dark:text-gray-100 tracking-tight">CallPilot Flow Store</h1>
                     </div>
                 </div>
 
@@ -307,11 +308,11 @@ export function AICallFlowOptionsContent() {
                                                         {flow.name}
                                                     </h2>
                                                     <div className="flex items-center gap-3 text-sm text-gray-500 font-medium capitalize">
-                                                        <span>{flow.call_direction}</span>
+                                                        <span>{tidyLabel(flow.call_direction)}</span>
                                                         <Info size={14} className="cursor-help" />
                                                     </div>
                                                     <div className="flex items-center gap-3 text-sm text-gray-500 font-medium uppercase text-xs tracking-wider">
-                                                        <span>{flow.flow_category.replace(/_/g, ' ')}</span>
+                                                        <span>{tidyLabel(flow.flow_category.replace(/_/g, ' '))}</span>
                                                     </div>
                                                 </div>
                                             </div>

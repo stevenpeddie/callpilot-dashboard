@@ -2266,7 +2266,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                                             </div>
                                             <div className="text-[11px] text-muted-foreground flex items-center gap-1">
                                                 <Clock className="w-3 h-3 text-muted-foreground/70" />
-                                                {new Date(v.created_at).toLocaleString()}
+                                                {new Date(v.created_at).toLocaleString('en-GB')}
                                             </div>
                                             {v.contact_name && <p className="text-[11px] text-muted-foreground">{v.from}</p>}
                                             {v.contact_uid && <Link href={contactRecordHref(v.contact_uid)} className="text-[11px] text-primary hover:underline">Open AI Jigsaw record</Link>}
@@ -2318,7 +2318,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                                                 {c.match_state === "ambiguous" && <p className="phone-problem">Multiple contact matches</p>}
                                             </div>
                                             {c.contact_uid && <Link href={contactRecordHref(c.contact_uid)} className="phone-record">Record</Link>}
-                                            <time dateTime={c.started_at} title={new Date(c.started_at).toLocaleString()}>{phoneTime(c.started_at)}</time>
+                                            <time dateTime={c.started_at} title={new Date(c.started_at).toLocaleString('en-GB')}>{phoneTime(c.started_at)}</time>
                                             <button
                                                 type="button"
                                                 className="phone-call"
@@ -2378,7 +2378,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                             {whatsApp.loading ? <p role="status">Checking WhatsApp readiness and call permission…</p> : <>
                                 {whatsApp.failure ? <p role="alert" className="text-rose-600 dark:text-rose-400">{whatsApp.failure}</p> : !whatsApp.setup?.outbound_ready ? <p className="text-amber-700 dark:text-amber-400">WhatsApp calling is unavailable. <Link className="underline" href="/dashboard/ai-jigsaw/voip">Check calling setup</Link></p> : !isWhatsAppNumber(whatsAppTarget) ? <p>Enter the recipient’s international WhatsApp number to check call permission.</p> : whatsApp.permission?.number === whatsAppTarget ? <div className="space-y-1">
                                     <p><strong>{whatsAppPermissionAllowsCall(whatsApp.permission, whatsAppTarget) ? "Call permission granted" : `Call permission: ${whatsApp.permission.status.replace(/_/g, " ")}`}</strong>{whatsApp.permission.detail && ` · ${whatsApp.permission.detail}`}</p>
-                                    {whatsApp.permission.expires_at && <p className="text-muted-foreground">Permission expires: {new Date(whatsApp.permission.expires_at).toLocaleString()}</p>}
+                                    {whatsApp.permission.expires_at && <p className="text-muted-foreground">Permission expires: {new Date(whatsApp.permission.expires_at).toLocaleString('en-GB')}</p>}
                                     {whatsApp.permission.can_request && !whatsAppPermissionAllowsCall(whatsApp.permission, whatsAppTarget) && <Button type="button" size="sm" variant="outline" disabled={whatsApp.requesting || isDialing || !!activeCall || !!incomingCall} onClick={() => void whatsApp.request()}>{whatsApp.requesting ? "Requesting…" : "Request call permission"}</Button>}
                                     {!whatsAppPermissionAllowsCall(whatsApp.permission, whatsAppTarget) && <p className="text-muted-foreground">The recipient approves the request in WhatsApp. Requests need an active WhatsApp service window and follow WhatsApp request limits.</p>}
                                 </div> : <p>Call permission has not been checked.</p>}

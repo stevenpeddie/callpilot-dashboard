@@ -1,5 +1,6 @@
 "use client"
 
+import { tidyLabel } from "@/lib/utils"
 import { useState, useEffect } from "react"
 import { MoreHorizontal, Globe, Loader2, Bookmark, Settings2, CheckCircle2, ShieldAlert } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -318,10 +319,10 @@ export function PhoneCallFlowsContent() {
                                         </DialogTitle>
                                         <div className="flex flex-row flex-wrap gap-2 justify-center sm:justify-start">
                                             <div className="flex items-center text-xs text-gray-500 font-medium capitalize">
-                                                <span className="bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded text-gray-600 dark:text-gray-300">{selectedFlow.call_direction} Call</span>
+                                                <span className="bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded text-gray-600 dark:text-gray-300">{tidyLabel(selectedFlow.call_direction)} Call</span>
                                             </div>
                                             <div className="flex items-center text-xs text-gray-500 font-medium uppercase tracking-wider">
-                                                <span className="bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded text-gray-600 dark:text-gray-300">{selectedFlow.flow_category.replace(/_/g, ' ')}</span>
+                                                <span className="bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded text-gray-600 dark:text-gray-300">{tidyLabel(selectedFlow.flow_category.replace(/_/g, ' '))}</span>
                                             </div>
                                         </div>
                                         <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mt-2">

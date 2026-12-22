@@ -336,7 +336,7 @@ export function VoipReportsContent({ flowUid }: VoipReportsContentProps) {
                                                 </div>
                                                 <div className="text-[11px] text-muted-foreground flex items-center gap-1">
                                                     <Clock className="w-3 h-3 text-muted-foreground/70" />
-                                                    {new Date(v.created_at).toLocaleString()}
+                                                    {new Date(v.created_at).toLocaleString('en-GB')}
                                                 </div>
                                                 {v.ready ? (
                                                     <audio
@@ -372,7 +372,7 @@ export function VoipReportsContent({ flowUid }: VoipReportsContentProps) {
                                     filteredCalls.map(c => {
                                         const isMissed = c.direction === "inbound" && c.status === "missed"
                                         const who = c.contact_name ? `${c.contact_name} · ${c.number}` : c.number
-                                        const sub = `${new Date(c.started_at).toLocaleString()} · ${c.status === "completed" ? mmss(c.duration) : c.status.replace("_", " ")
+                                        const sub = `${new Date(c.started_at).toLocaleString('en-GB')} · ${c.status === "completed" ? mmss(c.duration) : c.status.replace("_", " ")
                                             }${c.handled_by ? ` · ${c.handled_by}` : ""}`
 
                                         return (

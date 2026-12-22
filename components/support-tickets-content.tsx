@@ -1,3 +1,4 @@
+import { tidyLabel } from "@/lib/utils"
 import React, { useState, useEffect } from 'react';
 import {
     MessageSquare,
@@ -66,7 +67,7 @@ const getStatusDetails = (status: string) => {
             };
         default:
             return {
-                label: status || 'Unknown',
+                label: tidyLabel(status) || 'Unknown',
                 color: 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400',
                 dot: 'bg-gray-500'
             };
@@ -76,7 +77,7 @@ const getStatusDetails = (status: string) => {
 const formatDate = (dateString: string) => {
     if (!dateString) return '';
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString('en-GB', {
         month: 'short',
         day: 'numeric',
         year: 'numeric'

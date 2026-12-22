@@ -1,5 +1,6 @@
 "use client"
 
+import { tidyLabel } from "@/lib/utils"
 import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -202,7 +203,7 @@ export function NumberListPage() {
                                                     </CardTitle>
                                                     <span className={`px-2 py-0.5 rounded-full text-[9px] md:text-[10px] font-bold uppercase tracking-wider ${number.status === 'ACTIVE' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
                                                         }`}>
-                                                        {number.status}
+                                                        {tidyLabel(number.status)}
                                                     </span>
                                                 </div>
                                                 <CardDescription className="mt-1 flex items-center gap-1.5 md:gap-2 text-xs md:text-sm truncate">

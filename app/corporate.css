@@ -1,0 +1,75 @@
+/* The AI Jigsaw look for every other page: login, menu pages, settings and their pop-ups.
+   AI Jigsaw keeps its own stylesheet, so nothing here applies while its shell is on the page. */
+@font-face{font-family:'Plus Jakarta Sans';font-weight:200 800;font-display:swap;src:url('/fonts/plus-jakarta-sans.woff2') format('woff2')}
+body:not(:has(.jigsaw-shell)){
+  --ink:#0B0F19;--paper:#FFFFFF;--soft:#F5F6F8;--line:#E6E8EC;--hint:#6B7280;--blue:#1463FF;--mint:#2EC4A0;--amber:#F07A1A;--red:#E03131;--blue-tint:#E8F0FD;--mint-tint:#E3F6EE;--amber-tint:#FDF1DC;--red-tint:#FBE5E5;
+  --background:0 0% 100%;--foreground:223 39% 7%;--card:0 0% 100%;--card-foreground:223 39% 7%;--popover:0 0% 100%;--popover-foreground:223 39% 7%;--primary:220 100% 54%;--primary-foreground:0 0% 100%;--secondary:220 18% 97%;--secondary-foreground:223 39% 7%;--muted:220 18% 97%;--muted-foreground:223 39% 7%;--accent:220 18% 97%;--accent-foreground:223 39% 7%;--destructive:0 74% 54%;--destructive-foreground:0 0% 100%;--border:220 14% 91%;--input:220 14% 91%;--ring:220 100% 54%;--radius:14px;
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:var(--paper);
+}
+.dark body:not(:has(.jigsaw-shell)){
+  --ink:#FFFFFF;--paper:#000000;--soft:#1A1A1A;--line:#2C2C2C;--hint:#A3A3A3;--blue-tint:#13254A;--mint-tint:#0F2E29;--amber-tint:#33230F;--red-tint:#3A1717;
+  --background:0 0% 0%;--foreground:0 0% 100%;--card:0 0% 0%;--card-foreground:0 0% 100%;--popover:0 0% 0%;--popover-foreground:0 0% 100%;--secondary:0 0% 10%;--secondary-foreground:0 0% 100%;--muted:0 0% 10%;--muted-foreground:0 0% 100%;--accent:0 0% 10%;--accent-foreground:0 0% 100%;--border:0 0% 17%;--input:0 0% 17%;
+}
+body:not(:has(.jigsaw-shell)){
+  /* Menu and top bar */
+  & aside,& header.sticky{background:var(--paper)!important;border-color:var(--line)}& aside *{border-color:var(--line)}
+  & header.sticky::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:linear-gradient(90deg,var(--blue) 25%,var(--red) 25% 50%,var(--amber) 50% 75%,var(--mint) 75%)}
+  & header.sticky{margin-bottom:4px}
+  & aside nav{display:flex;flex-direction:column;gap:2px}& aside nav>*{margin-top:0!important;margin-bottom:0!important}& aside nav>div{padding:14px 12px 4px;font-size:12px;font-weight:700;color:var(--ink)}
+  & aside nav a{min-height:40px;border-radius:10px;color:var(--ink);background:none}& aside nav a:hover{background:var(--soft)}& aside nav a.bg-gray-200{background:var(--blue-tint)}
+  & aside svg{stroke-width:1.9;color:var(--ink)}& aside nav a.bg-gray-200 svg{color:var(--blue)}& aside span,& aside button{font-size:13px;color:var(--ink)}
+
+  /* Writing: black on white, white on black */
+  & :is(.text-black,.text-slate-900,.text-slate-700,.text-slate-600,.text-slate-500,.text-gray-950,.text-gray-900,.text-gray-800,.text-gray-700,.text-gray-600,.text-gray-500,.text-gray-400,.text-gray-300,.text-gray-200,.text-gray-100,.text-headline,.text-body,.text-muted-foreground,.text-primary,.text-destructive){color:var(--ink)}
+  & :is(.text-blue-800,.text-blue-700,.text-blue-600,.text-blue-500,.text-blue-400,.text-indigo-600,.text-purple-700,.text-purple-600,.text-green-800,.text-green-700,.text-green-600,.text-green-500,.text-emerald-700,.text-emerald-600,.text-amber-800,.text-amber-700,.text-amber-600,.text-amber-500,.text-yellow-700,.text-yellow-600,.text-orange-600,.text-red-800,.text-red-700,.text-red-600,.text-red-500,.text-red-400,.text-rose-700,.text-rose-600,.text-rose-500):not(svg){color:var(--ink)}
+  & [class*="text-[#"]:not(svg):not(.text-white){color:var(--ink)}
+  & svg:is(.text-blue-600,.text-blue-500,.text-blue-700,.text-primary,.text-indigo-600){color:var(--blue)}& svg:is(.text-green-500,.text-green-600,.text-emerald-600,.text-emerald-500){color:var(--mint)}& svg:is(.text-amber-500,.text-amber-600,.text-yellow-500,.text-orange-500){color:var(--amber)}& svg:is(.text-red-500,.text-red-600,.text-rose-600,.text-destructive){color:var(--red)}
+  & .uppercase{text-transform:none}& [class*="tracking-[0."]{letter-spacing:0}& :is(.tracking-wide,.tracking-wider,.tracking-widest){letter-spacing:0}& .italic{font-style:normal}
+  & h1{font-size:30px;line-height:36px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}& h2{font-size:20px;line-height:26px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}& h3{font-weight:800;color:var(--ink)}
+  & main a:not(:is(.bg-blue-600,.bg-black,.text-white)):is(.text-blue-600,.text-blue-500,.text-primary){font-weight:700;text-decoration:underline;text-decoration-color:var(--blue);text-underline-offset:4px}
+
+  /* Surfaces */
+  & :is(.bg-white,.bg-gray-950,.bg-background,.bg-card){background-color:var(--paper)}
+  & :is(.bg-gray-50,.bg-gray-100,.bg-slate-50,.bg-slate-100,.bg-gray-50\/50,.bg-gray-50\/80,.bg-gray-200){background-color:var(--soft)}
+  & :is(.bg-\[\#EEF1F5\],.bg-\[\#F7F8FA\],.bg-\[\#F9FAFB\],.bg-\[\#ebf0f5\]){background-color:var(--soft)}
+  & :is(.border-gray-100,.border-gray-200,.border-gray-300,.border-gray-200\/60,.border-slate-200,.border-border,[class*="border-[#E"]){border-color:var(--line)}
+  & :is(.bg-blue-50,.bg-blue-100,.bg-indigo-50,.bg-purple-50,.bg-purple-100,.bg-\[\#EBF2FF\]){background-color:var(--blue-tint);border-color:transparent}& :is(.bg-green-50,.bg-green-100,.bg-emerald-50,.bg-emerald-100){background-color:var(--mint-tint);border-color:transparent}& :is(.bg-amber-50,.bg-amber-100,.bg-yellow-50,.bg-yellow-100,.bg-orange-50,.bg-orange-100){background-color:var(--amber-tint);border-color:transparent}& :is(.bg-red-50,.bg-red-100,.bg-rose-50,.bg-rose-100){background-color:var(--red-tint);border-color:transparent}
+  & :is(.bg-green-500,.bg-green-600,.bg-emerald-500,.bg-emerald-600,.bg-\[\#5EBB78\]){background-color:var(--mint)}& :is(.bg-yellow-500,.bg-amber-500,.bg-orange-500){background-color:var(--amber)}& :is(.bg-red-500,.bg-red-600,.bg-red-700,.bg-destructive){background-color:var(--red)}& :is(.bg-blue-500,.bg-blue-600,.bg-blue-700,.bg-indigo-600){background-color:var(--blue)}
+  & :is(.shadow-sm,.shadow,.shadow-md,.shadow-lg,.shadow-xl):not([role]){box-shadow:none}
+
+  & main,& :has(>main),& :has(>header.sticky)>*:not(header){background-color:var(--paper)!important}& :is(.rounded-xl,.rounded-2xl,.rounded-3xl):is(.border){border-radius:20px}
+
+  /* Buttons: AI Blue with a black rim for the main action, white with a black rim for the rest */
+  & main,& .cp-page{--rim:var(--ink)}
+  & :is(button,a,label):is(.bg-black,.bg-gray-900,.bg-gray-950,.bg-primary,.bg-blue-600,.bg-blue-500,.bg-blue-700,.bg-foreground,.bg-\[\#1a1c1e\],.bg-\[\#0f172a\],.bg-\[\#111827\],.bg-\[\#2563EB\],.bg-\[\#147BFF\],.bg-\[\#0062FF\]):not([role=checkbox]):not([role=switch]){border:1px solid var(--ink);background:var(--blue);color:#fff;font-weight:700;border-radius:12px}
+  & :is(button,a):is(.bg-red-600,.bg-red-500,.bg-destructive,.bg-\[\#EF4444\]){border:1px solid var(--ink);background:var(--red);color:#fff;font-weight:700;border-radius:12px}& :is(button,a):is(.bg-green-600,.bg-emerald-600){border:1px solid var(--ink);color:#fff;font-weight:700;border-radius:12px}
+  & :is(button,a):is(.border-input,.border-gray-200,.border-gray-300):not([role=combobox]):not([role=switch]){border-color:var(--ink);background:var(--paper);color:var(--ink);font-weight:700;border-radius:12px}
+  & :is(button,a):is(.bg-gray-200,.bg-gray-100,.bg-slate-100,.bg-red-50,.bg-blue-100,.bg-\[\#e2e8f0\],.bg-\[\#EBF2FF\],.bg-\[\#ebf0f5\]):not(aside *):not([role=tab]):not(.rounded-full){border:1px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:700;border-radius:12px}
+  & button:disabled{opacity:.45}
+
+  /* Fields */
+  & :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea,button[role=combobox]){border:1px solid var(--line);border-radius:12px;background-color:var(--paper);color:var(--ink);font-weight:600;box-shadow:none}& :is(input,textarea)::placeholder{color:var(--hint);font-weight:500}& :is(input,select,textarea):focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+  & label{font-weight:700;color:var(--ink)}
+  & [role=switch][data-state=checked],& [role=checkbox][data-state=checked]{background:var(--blue);border-color:var(--blue)}
+
+  & table button:is(.text-sm,.text-xs,[class*=h-8],[class*=h-9]):not([class*=w-8]):not([class*=w-9]){border:1px solid var(--ink);background:var(--paper);color:var(--ink)}
+  & [data-tone=mint]{border:0;background:var(--mint-tint);color:var(--ink)}& [data-tone=amber]{border:0;background:var(--amber-tint);color:var(--ink)}
+  & :is(button):is(.bg-\[\#e2e8f0\],.bg-red-500\/10,.bg-red-50){border:1px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:700}
+
+  /* Tables and pop-ups */
+  & table{color:var(--ink)}& thead :is(tr,th){background:var(--soft);color:var(--ink);font-size:13px;font-weight:700;text-transform:none;letter-spacing:0}& :is(tr,td,th){border-color:var(--line)}
+  & :is([role=dialog],[role=alertdialog]){border:1px solid var(--line);border-top:6px solid var(--blue);border-radius:20px;background:var(--paper);color:var(--ink)}
+}
+/* Signed-out pages */
+.cp-page::before{content:"";position:fixed;inset:0 0 auto;z-index:5;height:6px;background:linear-gradient(90deg,#1463FF 25%,#E03131 25% 50%,#F07A1A 50% 75%,#2EC4A0 75%)}
+.cp-login-panel{display:grid;place-content:center;justify-items:center;aspect-ratio:1;border:1px solid #E6E8EC;border-radius:24px}.dark .cp-login-panel{border-color:#2C2C2C}
+.cp-login-panel>span{position:relative;display:grid;place-items:center;width:230px;height:230px;margin-bottom:34px;border-radius:50%;background:#fff}.cp-login-panel img{width:140px}
+.cp-login-panel i{position:absolute;inset:0;border:7px solid;border-color:#1463FF #E03131 #F07A1A #2EC4A0;border-radius:50%;animation:cp-turn 1.8s linear infinite}.cp-login-panel i+i{inset:-20px;border-width:3px;opacity:.6;animation-duration:3.2s;animation-direction:reverse}
+.cp-login-panel strong{font-size:42px;font-weight:800;letter-spacing:-.03em;line-height:1.1}.cp-login-panel p{margin-top:8px;font-size:18px;font-weight:600}
+@keyframes cp-turn{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.cp-login-panel i{animation:none}}
+/* Black mode is true black, never navy */
+.dark body:not(:has(.jigsaw-shell)){
+  & [class*="dark:bg-gray-9"]:not(button,a){background-color:var(--paper)}& [class*="dark:bg-gray-8"]:not(button,a){background-color:var(--soft)}& [class*="dark:border-gray-"]{border-color:var(--line)}
+  & [class*="dark:bg-blue-9"]:not(button,a){background-color:var(--blue-tint);background-image:none}
+}
+body:not(:has(.jigsaw-shell)) :is(.bg-violet-50,.bg-violet-100){background-color:var(--red-tint)}body:not(:has(.jigsaw-shell)) svg.text-violet-600,body:not(:has(.jigsaw-shell)) .text-violet-600{color:var(--red)}

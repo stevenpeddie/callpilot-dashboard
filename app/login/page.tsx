@@ -178,30 +178,16 @@ export default function SignInPage() {
     // }
 
     return (
-        <div className="min-h-screen bg-background">
+        <div className="cp-page min-h-screen bg-background">
             <div className="min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8">
                 <div className="w-full max-w-6xl">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-center">
                         {/* LEFT: centered video card (hidden on mobile) */}
                         <div className="hidden lg:block order-2 lg:order-1">
-                            <div className="rounded-2xl border border-border bg-card/40 shadow-sm overflow-hidden">
-                                <div className="p-4 sm:p-5">
-                                    <div className="relative w-full overflow-hidden rounded-xl bg-muted aspect-[4/4]">
-                                        <video
-                                            className="absolute inset-0 h-full w-full object-cover"
-                                            autoPlay
-                                            muted
-                                            loop
-                                            playsInline
-                                            preload="metadata"
-                                        >
-                                            <source src="/videos/call_pilot_v.mp4" type="video/mp4" />
-                                            Your browser does not support the video tag.
-                                        </video>
-                                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-background/25 via-transparent to-transparent" />
-                                        <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-border/30" />
-                                    </div>
-                                </div>
+                            <div className="cp-login-panel" aria-hidden="true">
+                                <span><i /><i /><img src="/callpilot-mark.png" alt="" /></span>
+                                <strong>CallPilot</strong>
+                                <p>VoIP + Automation + ATS</p>
                             </div>
                         </div>
 
