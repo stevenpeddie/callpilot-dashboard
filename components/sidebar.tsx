@@ -103,8 +103,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     { icon: User, label: 'Profile', href: '/dashboard/profile', isBold: true },
     { label: 'Organization', isHeader: true },
     { icon: FileText, label: 'Business Details', href: '/dashboard/organization', isBold: true },
-    ...(currentUserRole !== 'STAFF' && currentUserRole !== 'VOIP_USER' ? [{ icon: CreditCard, label: 'Billing', href: '/dashboard/billing', isBold: true }] : []),
-    ...(currentUserRole !== 'STAFF' && currentUserRole !== 'VOIP_USER' ? [{ icon: Users, label: 'Users', href: '/dashboard/users', isBold: true }] : []),
+    ...(['OWNER', 'ADMINISTRATOR'].includes(currentUserRole) ? [{ icon: CreditCard, label: 'Billing', href: '/dashboard/billing', isBold: true }] : []),
+    ...(['OWNER', 'ADMINISTRATOR'].includes(currentUserRole) ? [{ icon: Users, label: 'Users', href: '/dashboard/users', isBold: true }] : []),
     { label: 'Support Tickets', isHeader: true },
     { icon: MessageSquare, label: 'Support Tickets', href: '/dashboard/help/support-tickets', isBold: true },
   ];

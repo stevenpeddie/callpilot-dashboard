@@ -1,5 +1,8 @@
 "use client"
 
+import { useInfiniteList } from "@/hooks/use-infinite-list"
+import { InfiniteListFooter } from "@/components/infinite-list-footer"
+
 import { PhoneMessages } from "@/components/jigsaw/message-conversations"
 import "@/app/dashboard/ai-jigsaw/jigsaw.css"
 import React, { useState, useEffect, useRef, useCallback } from "react"
@@ -255,7 +258,8 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
     }
 
     // List Data
-    const [callsList, setCallsList] = useState<CallItem[]>([])
+    const callHistory = useInfiniteList<CallItem>(`/voice/api/calls/?filter=${currentTab === "missed" ? "missed" : ""}`, 'calls')
+    const callsList = callHistory.items
     const [voicemailsList, setVoicemailsList] = useState<VoicemailItem[]>([])
     const [unreadVoicemails, setUnreadVoicemails] = useState<number>(0)
     const [listErrorMessage, setListErrorMessage] = useState<string | null>(null)
@@ -895,15 +899,12 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                 const unread = vms.filter(v => !v.is_read).length
                 setUnreadVoicemails(unread)
             } else {
-                const url = cfgRef.current.callsUrl + (currentTabRef.current === "missed" ? "?filter=missed" : "")
-                const res = await api(url)
-                const calls: CallItem[] = Array.isArray(res?.calls) ? res.calls : []
-                setCallsList(calls)
+                callHistory.refresh()
             }
         } catch (e: any) {
             setListErrorMessage(e.message || "Failed to load calls")
         }
-    }, [VOICE_BASE])
+    }, [VOICE_BASE, callHistory.refresh])
 
     const channelOfCall = (call: any) => rtcCallChannel(call) === "whatsapp" || (call && whatsAppCallIdsRef.current.has(callId(call))) ? "whatsapp" : "phone"
 
@@ -2359,7 +2360,9 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                                         </li>
                                     ))
                                 )
-                            ) : filteredCalls.length === 0 ? (
+                            ) : callHistory.loading ? (
+                                <li className="p-6 text-center text-sm text-muted-foreground" role="status">Loading calls…</li>
+                            ) : filteredCalls.length === 0 && !callHistory.error ? (
                                 <li className="p-6 text-center text-xs text-muted-foreground flex flex-col items-center gap-2">
                                     <PhoneMissed className="w-8 h-8 text-muted-foreground/40" />
                                     <span>{currentTab === "missed" ? "No missed calls" : "No calls yet"}</span>
@@ -2439,6 +2442,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                                     )
                                 })
                             )}
+                        <li>{currentTab !== "voicemail" && <InfiniteListFooter hasMore={callHistory.hasMore} loading={callHistory.loading || callHistory.loadingMore} error={callHistory.error} loadMore={callHistory.items.length ? callHistory.loadMore : callHistory.reload} count={callsList.length} />}</li>
                         </ul>
                     </CardContent>
                 </Card>

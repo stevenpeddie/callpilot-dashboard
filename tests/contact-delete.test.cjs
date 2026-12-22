@@ -85,13 +85,13 @@ test('failed delete keeps the contact and confirmation visible, then permits an 
   assert.equal(h.render().props.open,false);
 });
 
-test('deleting the last contact on a later page moves back and reloads the list',()=>{
+test('deleting a contact resets the infinite list and reloads from its first batch',()=>{
   const dashboard=fs.readFileSync(path.join(__dirname,'../components/jigsaw/jigsaw-dashboard.tsx'),'utf8');
   const file=ts.createSourceFile('dashboard.tsx',dashboard,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
   let declaration;
   function visit(node){if(ts.isVariableDeclaration(node)&&node.name.getText(file)==='deleted')declaration=node.getText(file);ts.forEachChild(node,visit);}
   visit(file);assert.ok(declaration,'Production deleted callback is present');
-  for(const [count,expectedOffset] of [[1,0],[2,null]]){
+  for(const count of [1,2,100]){
     let offset=null,reloads=0,feedback;
     const module={exports:{}};
     vm.runInNewContext(ts.transpileModule(`const ${declaration};module.exports=deleted;`,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{
@@ -99,7 +99,7 @@ test('deleting the last contact on a later page moves back and reloads the list'
       setFailure(){},setFeedback:value=>{feedback=value;},setOffset:value=>{offset=value;},resource:{reload(){reloads++;}}
     });
     module.exports({name:'Alex Example'});
-    assert.equal(offset,expectedOffset);
+    assert.equal(offset,null);
     assert.equal(reloads,1);
     assert.equal(feedback,'Alex Example deleted from CallPilot contacts.');
   }
