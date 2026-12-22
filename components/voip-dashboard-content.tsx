@@ -1617,6 +1617,14 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
         }
     }
 
+    /** A short number is a colleague's extension; anything longer is an outside number. */
+    const transferToTyped = () => {
+        const typed = transferNumber.trim().replace(/^ext\.?\s*/i, "")
+        if (!/^\d{2,5}$/.test(typed)) { void doTransfer({ number: transferNumber.trim() }); return }
+        const colleague = colleagues.find(item => String(item.extension) === typed)
+        if (colleague) { setSelectedColleague(colleague.uid); void doTransfer({ extension_uid: colleague.uid }) }
+        else setTransferMsg(`Error: no colleague on extension ${typed}.`)
+    }
     const doTransfer = async (body: { extension_uid?: string; number?: string }) => {
         const cleanBody = body.number
             ? { ...body, number: sanitizeCallableNumber(body.number) }
@@ -1846,7 +1854,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
         const company = contact?.metadata?.company_name || contact?.metadata?.company?.name
 
         return (
-            <div className="rounded-xl border border-border/70 bg-muted/35 p-3 space-y-3">
+            <div className="call-contact rounded-xl border border-border/70 bg-muted/35 p-3 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
                         <div className="text-xs font-semibold uppercase tracking-wider">AI Jigsaw contact</div>
@@ -2105,10 +2113,10 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                                             }}
                                             disabled={isTransferring || transferPending}
                                         >
-                                            <option value="">Choose a colleague…</option>
+                                            <option value="">Choose an extension</option>
                                             {colleagues.map(c => (
                                                 <option key={c.uid} value={c.uid}>
-                                                    {c.name} ({c.extension})
+                                                    Ext {c.extension} · {c.name}
                                                 </option>
                                             ))}
                                         </select>
@@ -2132,7 +2140,8 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                                     <div className="flex gap-2">
                                         <Input
                                             id="transfer-number"
-                                            placeholder="…or an outside number"
+                                            placeholder="Or type an extension or outside number"
+                                            aria-label="Extension or outside number"
                                             inputMode="tel"
                                             className="h-9 text-xs"
                                             value={transferNumber}
@@ -2143,7 +2152,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                                             disabled={isTransferring || transferPending}
                                             onKeyDown={e => {
                                                 if (e.key === "Enter" && transferNumber.trim() && !isTransferring) {
-                                                    doTransfer({ number: transferNumber.trim() })
+                                                    transferToTyped()
                                                 }
                                             }}
                                         />
@@ -2153,7 +2162,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                                             variant="secondary"
                                             className="h-9 px-3 gap-1.5 text-xs font-semibold shrink-0"
                                             onClick={() => {
-                                                if (transferNumber.trim()) doTransfer({ number: transferNumber.trim() })
+                                                if (transferNumber.trim()) transferToTyped()
                                             }}
                                             disabled={!transferNumber.trim() || isTransferring || transferPending}
                                         >
