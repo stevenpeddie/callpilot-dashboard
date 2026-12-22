@@ -172,7 +172,7 @@
 .jigsaw-shell>aside>div{background:var(--paper)}.jigsaw-shell>aside nav>div,.jigsaw-shell>aside a,.jigsaw-shell>aside a svg{color:var(--ink)!important}
 /* Products in full-strength CallPilot colours */
 .jigsaw-products a{overflow:hidden!important}.jigsaw-products a:before{content:'';position:absolute;inset:0 0 auto;height:6px;background:var(--tone)}
-.jigsaw-products a:nth-child(1){--tone:var(--blue)}.jigsaw-products a:nth-child(2){--tone:var(--red)}.jigsaw-products a:nth-child(3){--tone:var(--mint)}.jigsaw-products a:nth-child(4){--tone:var(--amber)}
+.jigsaw-products a:nth-child(1){--tone:var(--blue)}.jigsaw-products a:nth-child(2){--tone:var(--mint)}.jigsaw-products a:nth-child(3){--tone:var(--amber)}.jigsaw-products a:nth-child(4){--tone:var(--red)}
 .jigsaw-products a:hover{border-color:var(--tone)}
 .jigsaw-product-icon{background:var(--tone);color:#fff}.jigsaw-product-icon svg{stroke-width:2.2}
 .jigsaw-demo{background:var(--tone)}.jigsaw-demo header{padding:14px 18px;border-radius:16px;background:var(--paper)}.jigsaw-demo header .jigsaw-product-icon{width:48px;height:48px}

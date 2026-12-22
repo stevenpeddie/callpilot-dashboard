@@ -159,7 +159,7 @@ test('a business with a plan sees only its own products and a way to add more', 
 test('a new client sees four product boxes that open full screen, with no prices or other connections', () => {
   const html = render({ ...overview([]), products: [] });
   const boxes = [...html.matchAll(/<a\b([^>]*class="jigsaw-card"[^>]*)>([\s\S]*?)<\/a>/g)].map(match => [label(match[2].match(/<strong>([\s\S]*?)<\/strong>/)[1]), match[1].match(/href="([^"]+)"/)[1].split('/').pop()]);
-  assert.deepEqual(boxes, [['Applicant Screening Call', 'screening'], ['Recruiter Chatbot', 'chatbot'], ['VoIP', 'voip'], ['Automation', 'automation']]);
+  assert.deepEqual(boxes, [['Applicant Screening Call', 'screening'], ['VoIP', 'voip'], ['Automation', 'automation'], ['Recruiter Chatbot', 'chatbot']]);
   assert.equal((html.match(/Coming Soon/g) || []).length, 1);
   assert.equal(rows(html).length, 0);
   assert.doesNotMatch(html, /\$|£|Sales Lane|Tender Lane|Financials|Timesheets|jigsaw-ticker|jigsaw-dial|billing/);
