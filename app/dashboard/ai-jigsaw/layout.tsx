@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { JigsawPhoneHost } from '@/components/jigsaw/jigsaw-phone-host';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Sidebar } from '@/components/sidebar';
 import { Topbar } from '@/components/topbar';
 import { apiRequest, type Overview } from '@/services/jigsaw-service';
@@ -16,6 +16,8 @@ import './jigsaw-app.css';
 
 export default function JigsawLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  // A product opens full screen, without the menu or top bar.
+  const fullScreen = /\/products\/./.test(usePathname() || '');
   const [authenticated, setAuthenticated] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [authError, setAuthError] = useState('');
@@ -32,7 +34,7 @@ export default function JigsawLayout({ children }: { children: React.ReactNode }
     return () => { active = false; };
   }, [router]);
   if (!authenticated) return <div className="jigsaw-auth">{authError ? <div role="alert"><p>{authError}</p><button onClick={() => window.location.reload()}>Try again</button></div> : <><span className="jigsaw-spinner" /><p>Opening AI Jigsaw…</p></>}</div>;
-  return <ProductsContext.Provider value={products}><div className="jigsaw-shell flex h-dvh overflow-hidden bg-white dark:bg-black">
+  return <ProductsContext.Provider value={products}><div data-full={fullScreen || undefined} className="jigsaw-shell flex h-dvh overflow-hidden bg-white dark:bg-black">
     <Sidebar products={products} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
     <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
       <Topbar isSidebarOpen={sidebarOpen} onMenuClick={() => setSidebarOpen((value) => !value)} />

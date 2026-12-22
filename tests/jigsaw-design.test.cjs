@@ -21,6 +21,7 @@ function load(relative) {
     'react': React,
     'react/jsx-runtime': require('react/jsx-runtime'),
     'next/link': { default: ({ children, ...props }) => React.createElement('a', props, children) },
+    '@/services/jigsaw-service': { jigsaw: () => Promise.resolve({ results: [] }), results: value => value?.results || [] },
     'lucide-react': new Proxy({}, { get: () => () => null }),
   };
   vm.runInNewContext(code, {
@@ -155,12 +156,25 @@ test('a business with a plan sees only its own products and a way to add more', 
   assert.doesNotMatch(html, /Xero|Financials|Tender Lane|Automations/);
 });
 
-test('a new client sees only the three products, with no figures, prices or other connections', () => {
+test('a new client sees four product boxes that open full screen, with no prices or other connections', () => {
   const html = render({ ...overview([]), products: [] });
-  assert.deepEqual([...html.matchAll(/<h2>([^<]*)<\/h2>/g)].map(match => match[1]), ['Applicant Screening Call', 'VoIP', 'Automation']);
+  const boxes = [...html.matchAll(/<a\b([^>]*class="jigsaw-card"[^>]*)>([\s\S]*?)<\/a>/g)].map(match => [label(match[2].match(/<strong>([\s\S]*?)<\/strong>/)[1]), match[1].match(/href="([^"]+)"/)[1].split('/').pop()]);
+  assert.deepEqual(boxes, [['Applicant Screening Call', 'screening'], ['Recruiter Chatbot', 'chatbot'], ['VoIP', 'voip'], ['Automation', 'automation']]);
+  assert.equal((html.match(/Coming Soon/g) || []).length, 1);
   assert.equal(rows(html).length, 0);
-  assert.doesNotMatch(html, /\$|£|Sales Lane|Tender Lane|Financials|Timesheets|jigsaw-ticker|jigsaw-dial/);
-  const { pageInPlan } = load('components/jigsaw/jigsaw-products.tsx');
+  assert.doesNotMatch(html, /\$|£|Sales Lane|Tender Lane|Financials|Timesheets|jigsaw-ticker|jigsaw-dial|billing/);
+});
+
+test('each live product has a Connect button and the chatbot does not until it is ready', () => {
+  const { ProductScreen, PRODUCTS, pageInPlan, suggestField } = load('components/jigsaw/jigsaw-products.tsx');
+  for (const item of PRODUCTS) {
+    const html = renderToStaticMarkup(React.createElement(ProductScreen, { slug: item.slug }));
+    assert.equal(html.includes(`href="/dashboard/ai-jigsaw/products/${item.slug}/connect"`), !item.soon, item.name);
+  }
+  assert.match(renderToStaticMarkup(React.createElement(ProductScreen, { slug: 'voip', connect: true })), /Any Other System/);
+  assert.doesNotMatch(renderToStaticMarkup(React.createElement(ProductScreen, { slug: 'chatbot', connect: true })), /Any Other System/);
+  assert.equal(suggestField('phone', ['id', 'mobile_number', 'email']), 'mobile_number');
+  assert.equal(suggestField('status', ['id']), '');
   assert.equal(pageInPlan(['voip'], 'xero'), false);
   assert.equal(pageInPlan(['voip'], 'voip'), true);
   assert.equal(pageInPlan([], 'workspace'), false);

@@ -16,7 +16,7 @@ import { CandidateCleanup } from './candidate-cleanup';
 import { SalesNavigator } from './sales-navigator';
 import { JigsawOverview } from './jigsaw-overview';
 import { JigsawSetup } from './jigsaw-setup';
-import { clientName, JigsawProducts, NotInPlan, pageInPlan, useProducts } from './jigsaw-products';
+import { clientName, JigsawProducts, NotInPlan, ProductScreen, pageInPlan, useProducts } from './jigsaw-products';
 import { JigsawSectionMetrics } from './jigsaw-section-metrics';
 import { JigsawConnectionGuide } from './jigsaw-connection-guide';
 import { DocumentExpiry } from './document-expiry';
@@ -80,10 +80,10 @@ export function JigsawDashboard({ section }: { section: string[] }) {
   const lane = current === 'sales-lane' || current === 'tender-lane';
   const presentation = current === 'overview' || current === 'setup' || current === 'products' || lane;
   return <div className={`jigsaw-page${isWorkspace ? ' jigsaw-is-workspace' : ''}${presentation ? ' jigsaw-presentation-page' : ''}`}>
-    <div className="jigsaw-breadcrumb"><Link href="/dashboard">CallPilot</Link><ChevronRight size={12} /><Link href={ROOT}>AI Jigsaw</Link>{current !== 'overview' && <><ChevronRight size={12} /><span>{isWorkspace ? 'Workspace' : activeLayer?.short || JIGSAW_SECTIONS.find((item) => item.key === current)?.name || titleCase(current)}</span></>}</div>
+    {!(current === 'products' && section[1]) && <div className="jigsaw-breadcrumb"><Link href="/dashboard">CallPilot</Link><ChevronRight size={12} /><Link href={ROOT}>AI Jigsaw</Link>{current !== 'overview' && <><ChevronRight size={12} /><span>{isWorkspace ? 'Workspace' : activeLayer?.short || JIGSAW_SECTIONS.find((item) => item.key === current)?.name || titleCase(current)}</span></>}</div>}
     {!presentation && <header className="jigsaw-heading"><h1>{title}</h1><div className="jigsaw-header-actions">{!isWorkspace && <ConnectionMenu current={current} />}{current !== 'setup' && <Link href={`${ROOT}/setup`} className="jigsaw-btn"><HelpCircle size={15} /> Setup guide</Link>}{!isWorkspace && <Link href={`${ROOT}/workspace/calls`} className="jigsaw-btn jigsaw-btn-primary"><MonitorSmartphone size={15} /> Open workspace</Link>}</div></header>}
     <div className="jigsaw-screen-enter" key={section.join('/')}>
-      {!pageInPlan(products, current) ? <NotInPlan /> : current === 'products' ? <JigsawProducts products={products} /> : lane ? <LaneScreen lane={current} /> : current === 'overview' ? <OverviewScreen /> : current === 'sales' ? <SalesNavigator section={section[1]} /> : current === 'cleanup' ? <CandidateCleanup /> : isWorkspace ? <WorkspaceScreen screen={section[1] || 'calls'} recordId={section[2]} /> : current === 'automations' ? <AutomationsScreen /> : current === 'setup' ? <JigsawSetup /> : ['agents', 'calendar'].includes(current) ? <JigsawConnectionGuide kind={current as 'agents' | 'calendar'} /> : activeLayer ? <LayerScreen layer={activeLayer} /> : <Empty title="This page could not be found"><Link href={ROOT} className="jigsaw-link">Return to the overview</Link></Empty>}
+      {!pageInPlan(products, current) ? <NotInPlan /> : current === 'products' ? section[1] ? <ProductScreen slug={section[1]} connect={section[2] === 'connect'} /> : <JigsawProducts products={products} /> : lane ? <LaneScreen lane={current} /> : current === 'overview' ? <OverviewScreen /> : current === 'sales' ? <SalesNavigator section={section[1]} /> : current === 'cleanup' ? <CandidateCleanup /> : isWorkspace ? <WorkspaceScreen screen={section[1] || 'calls'} recordId={section[2]} /> : current === 'automations' ? <AutomationsScreen /> : current === 'setup' ? <JigsawSetup /> : ['agents', 'calendar'].includes(current) ? <JigsawConnectionGuide kind={current as 'agents' | 'calendar'} /> : activeLayer ? <LayerScreen layer={activeLayer} /> : <Empty title="This page could not be found"><Link href={ROOT} className="jigsaw-link">Return to the overview</Link></Empty>}
     </div>
     {isWorkspace && pageInPlan(products, current) && <nav className="jigsaw-bottom-nav" aria-label="Consultant workspace">{WORKSPACE.map((item) => <Link key={item.key} href={`${ROOT}/workspace/${item.key}`} className={(section[1] || 'calls') === item.key || (section[1] === 'record' && item.key === 'contacts') ? 'active' : ''}><item.icon size={20} />{item.name}</Link>)}</nav>}
   </div>;
