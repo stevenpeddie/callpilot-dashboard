@@ -11,7 +11,7 @@ import { date, Empty, Field, label, matches, Notice, Panel, Refresh, ResourceSta
 const BASE = 'candidate-cleanup/';
 export function CandidateCleanup() {
   const [part, setPart] = useState('certificates');
-  return <div className="jigsaw-stack jigsaw-additions"><Panel title="JobAdder Clean-Up" subtitle="Live-placement certificate expiry and duplicate records, in one workspace."><div className="jigsaw-card-pad"><nav className="jigsaw-additions-tabs" aria-label="JobAdder clean-up parts">{[['certificates', 'Part 1 · Live Placement Certificates'], ['duplicates', 'Part 2 · Duplicates & Merge Log']].map(([key, name]) => <button type="button" key={key} className={part === key ? 'active' : ''} onClick={() => setPart(key)}>{name}</button>)}</nav></div></Panel>{part === 'certificates' ? <CertificateCleanup /> : <DuplicateCleanup />}</div>;
+  return <div className="jigsaw-stack jigsaw-additions"><Panel title="JobAdder Clean-Up" subtitle="Live-placement certificate expiry and duplicate records, in one workspace."><div className="jigsaw-card-pad"><nav className="jigsaw-additions-tabs" aria-label="JobAdder clean-up parts">{[['certificates', 'Live Placement Certificates'], ['duplicates', 'Duplicates & Merge Log']].map(([key, name]) => <button type="button" key={key} className={part === key ? 'active' : ''} onClick={() => setPart(key)}>{name}</button>)}</nav></div></Panel>{part === 'certificates' ? <CertificateCleanup /> : <DuplicateCleanup />}</div>;
 }
 
 export function CertificateCleanup() {

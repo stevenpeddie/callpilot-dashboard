@@ -24,7 +24,7 @@ export function JigsawPhoneHost({ children }: { children: ReactNode }) {
   useEffect(() => { if (visible) setActivated(true); }, [visible]);
 
   return <BusinessCallActivityProvider busy={businessCallIsBusy(phone)}>
-    {activated && !visible && <div className="jigsaw-notice" role="status" style={{ position: 'sticky', top: 0, zIndex: 20, margin: '12px 16px' }}>
+    {activated && !visible && <div className="jigsaw-notice jigsaw-phone-strip" role="status">
       <Phone size={16} /><div className="flex-1 min-w-0">
         <strong>{phone?.incoming ? `${phone.channel === 'whatsapp' ? 'Incoming WhatsApp call' : 'Incoming call'}: ${phone.label}` : phone?.active || phone?.dialing ? `${phone.channel === 'whatsapp' ? 'WhatsApp call' : 'Call'}: ${phone.label}` : `Business phone: ${phone?.status || 'connecting'}`}</strong>
       </div><Link className="jigsaw-btn" href={BUSINESS_PHONE_PATH}>{phone?.incoming ? 'Open incoming call' : 'Open phone'}</Link>

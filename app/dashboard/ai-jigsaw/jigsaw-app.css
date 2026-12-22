@@ -5,7 +5,7 @@
 .dark .jigsaw-shell{--ink:#FFFFFF;--paper:#000000;--soft:#1A1A1A;--line:#2C2C2C;--hint:#A3A3A3;--avatar:#333333;--blue-tint:#13254A;--mint-tint:#0F2E29;--amber-tint:#33230F;--red-tint:#3A1717;--off:#444444}
 .jigsaw-brand{flex:none;height:4px;background:linear-gradient(90deg,var(--blue) 25%,var(--red) 25% 50%,var(--amber) 50% 75%,var(--mint) 75%)}
 /* Menu and top bar: same items, lighter look */
-.jigsaw-shell>aside,.jigsaw-shell header{background:var(--paper);border-color:var(--line)}
+.jigsaw-shell>aside,.jigsaw-shell header.sticky{background:var(--paper)!important;border-color:var(--line)}
 .jigsaw-shell>aside *{border-color:var(--line)}
 .jigsaw-shell>aside nav{display:flex;flex-direction:column;gap:2px}
 .jigsaw-shell>aside nav>*{margin-top:0!important;margin-bottom:0!important}
@@ -62,9 +62,9 @@
 .jigsaw-shell .jigsaw-notice{border:0;border-radius:14px;background:var(--blue-tint);color:var(--ink);font-size:13px}.jigsaw-shell .jigsaw-notice.error{background:var(--red-tint);color:var(--ink)}.jigsaw-shell .jigsaw-notice.amber{background:var(--amber-tint);color:var(--ink)}.jigsaw-shell .jigsaw-notice.success{background:var(--mint-tint);color:var(--ink)}
 .jigsaw-shell .jigsaw-error{color:var(--ink);background:var(--red-tint);border-radius:8px;padding:6px 10px}
 /* AI Blue filters, as in the app */
-.jigsaw-sections,.jigsaw-shell .jigsaw-workspace-tabs,.jigsaw-phone .phone-segment{display:flex;gap:0;padding:4px;margin:0;border-radius:13px;background:var(--soft);overflow-x:auto}
-.jigsaw-sections button,.jigsaw-shell .jigsaw-workspace-tabs a,.jigsaw-phone .phone-segment button{flex:1 1 0;min-width:max-content;min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
-.jigsaw-sections button[aria-pressed=true],.jigsaw-shell .jigsaw-workspace-tabs a.active,.jigsaw-phone .phone-segment button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:800}
+.jigsaw-sections,.jigsaw-shell .jigsaw-additions-tabs,.jigsaw-shell .jigsaw-workspace-tabs,.jigsaw-phone .phone-segment{display:flex;gap:0;padding:4px;margin:0;border-radius:13px;background:var(--soft);overflow-x:auto}
+.jigsaw-sections button,.jigsaw-shell .jigsaw-additions-tabs button,.jigsaw-shell .jigsaw-workspace-tabs a,.jigsaw-phone .phone-segment button{flex:1 1 0;min-width:max-content;min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
+.jigsaw-sections button[aria-pressed=true],.jigsaw-shell .jigsaw-additions-tabs button.active,.jigsaw-shell .jigsaw-workspace-tabs a.active,.jigsaw-phone .phone-segment button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:800}
 /* Guidance on request */
 .jigsaw-info{position:relative;display:inline-block;flex:none;font-size:13px;font-weight:500}
 .jigsaw-info summary{display:inline-flex;align-items:center;gap:7px;list-style:none;cursor:pointer;font-weight:700;border-radius:99px}.jigsaw-info summary::-webkit-details-marker,.jigsaw-menu summary::-webkit-details-marker{display:none}
@@ -76,7 +76,7 @@
 .jigsaw-menu nav{position:absolute;z-index:30;right:0;top:46px;width:230px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--paper);box-shadow:0 8px 28px rgba(11,15,25,.14)}
 .jigsaw-menu nav a{display:flex;align-items:center;min-height:36px;padding:0 12px;border-radius:9px;color:var(--ink);font-size:13px;font-weight:600}.jigsaw-menu nav a:hover{background:var(--soft)}.jigsaw-menu nav a[aria-current]{background:var(--blue);color:#fff}
 /* Overview */
-.jigsaw-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.jigsaw-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
 .jigsaw-groups h2{margin:0 0 8px 4px!important}
 .jigsaw-row{display:flex;align-items:center;gap:11px;min-height:54px;padding:0 14px;border-top:1px solid var(--line);color:var(--ink)}.jigsaw-row:first-child{border-top:0;border-radius:17px 17px 0 0}.jigsaw-row:last-child{border-radius:0 0 17px 17px}.jigsaw-row:only-child{border-radius:17px}
 .jigsaw-row:hover{background:var(--soft)}.jigsaw-row svg{flex:none;stroke-width:1.9}.jigsaw-row strong{flex:1;min-width:0;font-size:15px;font-weight:700}
@@ -85,7 +85,7 @@
 .jigsaw-ticker span{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 18px;font-size:12.5px;font-weight:600}.jigsaw-ticker b{font-weight:800;font-variant-numeric:tabular-nums}
 .jigsaw-ticker i{border:5px solid transparent;border-top:0;border-bottom:8px solid var(--mint)}.jigsaw-ticker i.down{border-top:8px solid var(--red);border-bottom:0}
 @keyframes jigsaw-ticker{to{transform:translateX(-50%)}}
-.jigsaw-dials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:18px 0 14px}
+.jigsaw-dials{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));padding:18px 0 14px}
 .jigsaw-dial{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:14px;border-left:1px solid var(--line)}.jigsaw-dial:first-child{border-left:0}.jigsaw-dial strong{font-weight:700;text-align:center}
 .jigsaw-dial>span{position:relative;width:104px;height:104px;display:grid;place-items:center}.jigsaw-dial svg{position:absolute;inset:4px;transform:rotate(-90deg)}
 .jigsaw-dial circle{fill:none;stroke:var(--line);stroke-width:4}.jigsaw-dial circle+circle{stroke:var(--blue)}
@@ -129,3 +129,9 @@
 .jigsaw-phone p[role=alert]{padding:10px 14px;border-radius:14px;background:var(--red-tint);font-weight:600}
 .jigsaw-shell .jigsaw-field small{font-size:12px;font-weight:600}
 .jigsaw-connection-steps{list-style:decimal;padding-left:20px}
+/* Phone status while on another page: one slim line */
+.jigsaw-shell .jigsaw-phone-strip{position:sticky;top:0;z-index:20;margin:0;padding:6px 28px;align-items:center;border-radius:0;border-bottom:1px solid var(--line);background:var(--paper)}
+.jigsaw-shell .jigsaw-phone-strip .jigsaw-btn{min-height:32px;padding:4px 12px;font-size:13px}
+.jigsaw-shell .jigsaw-btn-danger-text,.jigsaw-shell .jigsaw-root [class*=text-red]{color:var(--ink)}
+.jigsaw-shell .recharts-legend-item-text{color:var(--ink)!important}
+.jigsaw-shell .uppercase{text-transform:capitalize;letter-spacing:0}

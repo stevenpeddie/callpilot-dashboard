@@ -68,7 +68,7 @@ const label = text => decode(text.replace(/<[^>]*>/g, '')).trim();
 const rows = html => [...html.matchAll(/<a\b([^>]*class="jigsaw-row"[^>]*)>([\s\S]*?)<\/a>/g)].map(match => ({
   name: label(match[2].match(/<strong>([\s\S]*?)<\/strong>/)[1]),
   href: decode(match[1].match(/href="([^"]+)"/)[1]),
-  action: decode(match[1].match(/aria-label="([^"]+)"/)[1]).split(' ')[0],
+  action: decode((match[1].match(/aria-label="([^"]+)"/) || ['', ''])[1]).split(' ')[0],
   status: (match[2].match(/jigsaw-pill[^>]*>(?:<i[^>]*><\/i>)?([^<]*)</) || [])[1],
 }));
 const dials = html => [...html.matchAll(/aria-label="([^":]+): (\d+)% connected"/g)].map(match => [match[1], Number(match[2])]);
@@ -146,4 +146,11 @@ test('Sales Lane and Tender Lane open as apps and are not counted as connections
   }
   assert.deepEqual(dials(html)[0], ['Connected', 0]);
   assert.doesNotMatch(html, /AI Sales Agent/);
+});
+
+test('a business with a plan sees only its own products and a way to add more', () => {
+  const html = render({ ...overview([connection('voip')]), products: ['voip', 'whatsapp'] });
+  assert.deepEqual(rows(html).map(row => [row.name, row.status || '']), [['VoIP Business Lines', 'Connected'], ['WhatsApp & SMS', 'Not Connected'], ['Add Products', '']]);
+  assert.deepEqual(dials(html), [['Connected', 50], ['Communication', 50]]);
+  assert.doesNotMatch(html, /Xero|Financials|Tender Lane|Automations/);
 });

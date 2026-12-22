@@ -52,7 +52,7 @@ export interface Alert { uid: string; title: string; body: string; kind: string;
 export interface Device { uid: string; name: string; platform: string; last_seen_at: string; revoked_at: string | null; }
 export interface Command { uid: string; name: string; phrases: string[]; action: string; status_name: string; enabled: boolean; confidence_threshold: number; }
 export interface Layer { number: number; key: string; name: string; status: string; enabled: boolean; }
-export interface Overview { organization: { uid: string; name: string }; mode: string; observation_started_at: string; layers: Layer[]; metrics: Record<string, number>; recent_events: JsonRecord[]; capabilities: JsonRecord; }
+export interface Overview { /** Connection keys in this business's plan. Absent means no plan filter. */ products?: string[]; organization: { uid: string; name: string }; mode: string; observation_started_at: string; layers: Layer[]; metrics: Record<string, number>; recent_events: JsonRecord[]; capabilities: JsonRecord; }
 export interface AgencySettings { mode: string; observation_started_at: string; settings: JsonRecord; }
 
 export function contactRoles(contact: Pick<Contact, "kind" | "roles">): string[] {

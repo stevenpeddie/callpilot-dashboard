@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { BarChart3, Bot, CalendarDays, Clock3, Database, FileText, Mail, MessageCircle, Mic, Phone, RefreshCw, Sparkles, TrendingUp, Zap, ChevronRight, type LucideIcon } from 'lucide-react';
+import { BarChart3, Bot, CalendarDays, Clock3, Database, FileText, Mail, MessageCircle, Mic, Phone, RefreshCw, Sparkles, TrendingUp, Zap, ChevronRight, Plus, type LucideIcon } from 'lucide-react';
 import type { Overview } from '@/services/jigsaw-service';
 import { JIGSAW_SECTIONS } from './jigsaw-presentation';
 import { MarketChart, MarketDial, MarketTicker, type MarketCall } from './jigsaw-market';
@@ -34,9 +34,13 @@ const GROUPS = [
   { name: 'AI And Sales', keys: ['agents', 'ai', 'sales-lane', 'tender-lane'] },
 ];
 export function JigsawOverview({ overview, onRefresh, calls = [] }: { overview: Overview; onRefresh?: () => void; calls?: MarketCall[] }) {
-  const layers = OVERVIEW_LAYERS.filter((item) => !item.lane);
+  // Clients see what is in their plan, connected or not. Access itself is enforced by the server.
+  const inPlan = (key: string) => !overview.products || overview.products.includes(key);
+  const layers = OVERVIEW_LAYERS.filter((item) => !item.lane && inPlan(item.key));
+  const groups = GROUPS.map((group) => ({ ...group, keys: group.keys.filter(inPlan) })).filter((group) => group.keys.length);
+  const dialGroups = groups.map((group) => ({ name: group.name, items: layers.filter((item) => group.keys.includes(item.key)) })).filter((group) => group.items.length);
   const on = (item: { key: string }) => isOverviewLayerConnected(overview, item.key);
-  const share = (items: typeof layers) => Math.round((items.filter(on).length / items.length) * 100);
+  const share = (items: typeof layers) => items.length ? Math.round((items.filter(on).length / items.length) * 100) : 0;
   const metrics = overview.metrics;
   return <div className="jigsaw-overview">
     <MarketTicker items={[{ name: 'Contacts', value: metrics?.contacts ?? 0 }, { name: 'Messages', value: metrics?.messages ?? 0 }, { name: 'Unread Alerts', value: metrics?.unread_alerts ?? 0 }, { name: 'Awaiting Review', value: metrics?.pending_actions ?? 0 }, ...layers.map((item) => ({ name: item.name, up: on(item) }))]} />
@@ -50,11 +54,11 @@ export function JigsawOverview({ overview, onRefresh, calls = [] }: { overview: 
     </header>
     <section className="jigsaw-card jigsaw-dials" aria-label="Connected by area">
       <MarketDial name="Connected" percent={share(layers)} />
-      {GROUPS.map((group) => <MarketDial key={group.name} name={group.name} percent={share(layers.filter((item) => group.keys.includes(item.key)))} />)}
+      {dialGroups.map((group) => <MarketDial key={group.name} name={group.name} percent={share(group.items)} />)}
     </section>
     <MarketChart calls={calls} />
     <div className="jigsaw-groups">
-      {GROUPS.map((group) => <section key={group.name} aria-label={group.name}>
+      {groups.map((group) => <section key={group.name} aria-label={group.name}>
         <h2>{group.name}</h2>
         <div className="jigsaw-rows">{group.keys.map((key) => {
           const item = OVERVIEW_LAYERS.find((layer) => layer.key === key)!;
@@ -69,7 +73,8 @@ export function JigsawOverview({ overview, onRefresh, calls = [] }: { overview: 
       </section>)}
     </div>
     <div className="jigsaw-rows">
-      <Link href={`${ROOT}/automations`} className="jigsaw-row" aria-label="Open Automations"><Zap size={20} aria-hidden="true" /><strong>Automations</strong><ChevronRight size={18} aria-hidden="true" /></Link>
+      {inPlan('automations') && <Link href={`${ROOT}/automations`} className="jigsaw-row" aria-label="Open Automations"><Zap size={20} aria-hidden="true" /><strong>Automations</strong><ChevronRight size={18} aria-hidden="true" /></Link>}
+      {overview.products && <Link href="/dashboard/billing" className="jigsaw-row"><Plus size={20} aria-hidden="true" /><strong>Add Products</strong><ChevronRight size={18} aria-hidden="true" /></Link>}
     </div>
   </div>;
 }

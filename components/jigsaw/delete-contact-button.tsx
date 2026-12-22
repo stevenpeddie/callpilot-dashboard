@@ -49,7 +49,7 @@ export function DeleteContactButton({ contact, onDeleted, disabled = false, icon
 
   return <AlertDialog open={open} onOpenChange={changeOpen}>
     <AlertDialogTrigger asChild>
-      <button type="button" className="jigsaw-btn" style={{ color: "#b42318" }} disabled={disabled || pending} aria-label={`Delete ${contact.name}`} title={`Delete ${contact.name}`}>
+      <button type="button" className="jigsaw-btn" disabled={disabled || pending} aria-label={`Delete ${contact.name}`} title={`Delete ${contact.name}`}>
         <Trash2 size={15} />{!iconOnly && 'Delete contact'}
       </button>
     </AlertDialogTrigger>
