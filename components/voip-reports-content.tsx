@@ -1,5 +1,8 @@
 "use client"
 
+import { useInfiniteList } from "@/hooks/use-infinite-list"
+import { InfiniteListFooter } from "@/components/infinite-list-footer"
+
 import React, { useState, useEffect, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { BASE_URL } from "@/lib/baseUrl"
@@ -53,7 +56,8 @@ export function VoipReportsContent({ flowUid }: VoipReportsContentProps) {
     const VOICE_BASE = BASE_URL
 
     const [currentTab, setCurrentTab] = useState<"recent" | "missed" | "voicemail">("recent")
-    const [callsList, setCallsList] = useState<CallItem[]>([])
+    const callHistory = useInfiniteList<CallItem>(`/voice/api/calls/?filter=${currentTab === "missed" ? "missed" : ""}`, 'calls')
+    const callsList = callHistory.items
     const [voicemailsList, setVoicemailsList] = useState<VoicemailItem[]>([])
     const [unreadVoicemails, setUnreadVoicemails] = useState<number>(0)
     const [isLoading, setIsLoading] = useState(true)
@@ -140,61 +144,14 @@ export function VoipReportsContent({ flowUid }: VoipReportsContentProps) {
                 const unread = vms.filter(v => !v.is_read).length
                 setUnreadVoicemails(unread)
             } else {
-                const url = `${VOICE_BASE}/voice/api/calls/` + (currentTab === "missed" ? "?filter=missed" : "")
-                const res = await api(url).catch(() => null)
-                const calls: CallItem[] = res && res.calls ? res.calls : [
-                    {
-                        uid: "call-1",
-                        id: 1,
-                        direction: "inbound",
-                        status: "completed",
-                        number: "+44 20 7946 0912",
-                        contact_name: "Sarah Jenkins",
-                        started_at: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
-                        duration: 142,
-                        handled_by: "Ext 101"
-                    },
-                    {
-                        uid: "call-2",
-                        id: 2,
-                        direction: "inbound",
-                        status: "missed",
-                        number: "+44 161 496 0184",
-                        contact_name: "Marcus Davies",
-                        started_at: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
-                        duration: 0,
-                        has_voicemail: true
-                    },
-                    {
-                        uid: "call-3",
-                        id: 3,
-                        direction: "outbound",
-                        status: "completed",
-                        number: "+44 113 496 0833",
-                        contact_name: "David Smith",
-                        started_at: new Date(Date.now() - 1000 * 60 * 120).toISOString(),
-                        duration: 265,
-                        handled_by: "Ext 101"
-                    },
-                    {
-                        uid: "call-4",
-                        id: 4,
-                        direction: "inbound",
-                        status: "missed",
-                        number: "+44 20 8946 0233",
-                        contact_name: "Emma Wilson",
-                        started_at: new Date(Date.now() - 1000 * 60 * 300).toISOString(),
-                        duration: 0
-                    }
-                ]
-                setCallsList(calls)
+                callHistory.refresh()
             }
         } catch (e: any) {
             setListErrorMessage(e.message || "Failed to load list")
         } finally {
             setIsLoading(false)
         }
-    }, [VOICE_BASE, currentTab])
+    }, [VOICE_BASE, currentTab, callHistory.refresh])
 
     useEffect(() => {
         fetchList()
@@ -421,6 +378,7 @@ export function VoipReportsContent({ flowUid }: VoipReportsContentProps) {
                                         )
                                     })
                                 )}
+                                {currentTab !== "voicemail" && <li><InfiniteListFooter hasMore={callHistory.hasMore} loading={callHistory.loadingMore} error={callHistory.error} loadMore={callsList.length ? callHistory.loadMore : callHistory.reload} count={callsList.length} /></li>}
                             </ul>
                         )}
                     </CardContent>
