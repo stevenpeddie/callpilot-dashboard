@@ -19,7 +19,7 @@ export function pageInPlan(products: string[] | undefined, page: string): boolea
   if (!products || ['overview', 'products'].includes(page)) return true;
   if (page === 'sales') return products.includes('sales') || products.includes('sales-lane');
   if (page === 'setup' || page === 'activity' || page === 'workspace' || page === 'mobile') return products.length > 0;
-  return products.includes(page === 'cleanup' ? 'ats' : page);
+  return products.includes(({ cleanup: 'ats', 'timesheet-lane': 'timesheets', 'availability-agent': 'sales-lane' } as Record<string, string>)[page] || page);
 }
 
 /** Clients see the name of the product they bought. */

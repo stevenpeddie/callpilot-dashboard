@@ -19,7 +19,7 @@ import { cookieUtils } from "@/services/auth-service"
 import { profileService } from "@/services/profile-service"
 import { useWhatsAppCalling } from "@/hooks/use-whatsapp-calling"
 import { callChannelLabel, isWhatsAppNumber, rtcCallChannel, whatsAppCalling, whatsAppPermissionAllowsCall } from "@/services/whatsapp-calling-service"
-import {
+import { MessageCircle,
     ArrowLeft,
     Phone,
     PhoneIncoming,
@@ -230,6 +230,17 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
     const [transferMode, setTransferMode] = useState<'blind' | 'consult'>('consult')
     const [transferSession, setTransferSession] = useState<TransferSession | null>(null)
     const [showMessages, setShowMessages] = useState(false)
+    const [messageTo, setMessageTo] = useState<{ number: string; name: string; contact: string | null; opened: number } | null>(null)
+    const messagesRef = useRef<HTMLDivElement | null>(null)
+    /** Opens the WhatsApp conversation for a number. The call, if there is one, carries on. */
+    const openMessage = (value: string, name = "", contact: string | null = null) => {
+        const number = normalizeBusinessPhoneNumber(value)
+        if (!number || number.replace(/\D/g, "").length < 7) { setCallError("Enter a full telephone number to message."); return }
+        setCallError(null)
+        setMessageTo({ number, name, contact, opened: Date.now() })
+        setShowMessages(true)
+        window.setTimeout(() => messagesRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60)
+    }
 
     const transferUid = transferSession?.uid, transferStatus = transferSession?.status
     useEffect(() => {
@@ -2324,6 +2335,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                                             </div>
                                             {c.contact_uid && <Link href={contactRecordHref(c.contact_uid)} className="phone-record">Record</Link>}
                                             <time dateTime={c.started_at} title={new Date(c.started_at).toLocaleString('en-GB')}>{phoneTime(c.started_at)}</time>
+                                            {c.number && <button type="button" className="phone-message" onClick={() => openMessage(c.number, c.contact_name || "", c.contact_uid || null)} aria-label={`Send WhatsApp to ${c.contact_name || c.number}`} title="Send WhatsApp"><MessageCircle /></button>}
                                             <button
                                                 type="button"
                                                 className="phone-call"
@@ -2379,6 +2391,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                             </button>
                             <button type="button" aria-label="Delete last digit" disabled={isDialing || !dialNumber} onClick={() => setDialNumber(dialNumber.slice(0, -1))}><Delete /></button>
                         </div>
+                        <Button type="button" variant="outline" className="phone-message-button" disabled={!dialNumber.trim()} onClick={() => openMessage(dialNumber)}><MessageCircle /> Send WhatsApp</Button>
                         {callType === "whatsapp" && <div className="text-xs space-y-2" aria-live="polite">
                             <p className="text-muted-foreground">WhatsApp calls use {whatsApp.setup?.business_number || "your configured WhatsApp business number"}. Your recipient must grant call permission.</p>
                             {whatsApp.loading ? <p role="status">Checking WhatsApp readiness and call permission…</p> : <>
@@ -2395,9 +2408,9 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                 </Card>
                 </div>
 
-                <Card className="phone-messages"><CardContent className="p-4 space-y-3">
-                    <Button variant="outline" onClick={() => setShowMessages(value => !value)} aria-expanded={showMessages}>WhatsApp &amp; SMS messages</Button>
-                    {showMessages && <PhoneMessages />}
+                <Card className="phone-messages" ref={messagesRef}><CardContent className="p-4 space-y-3">
+                    <Button variant="outline" onClick={() => { setMessageTo(null); setShowMessages(value => !value) }} aria-expanded={showMessages}>WhatsApp &amp; SMS messages</Button>
+                    {showMessages && <PhoneMessages key={messageTo?.opened || 0} open={messageTo} />}
                 </CardContent></Card>
 
                 <details className="phone-setup text-xs space-y-3">

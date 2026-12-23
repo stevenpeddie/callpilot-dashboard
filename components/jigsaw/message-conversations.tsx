@@ -57,8 +57,8 @@ export function MessageConversations() {
 }
 
 /** Local navigation keeps the phone and its active media mounted. */
-export function PhoneMessages() {
-  const [selected, setSelected] = useState<Conversation | null>(null);
+export function PhoneMessages({ open }: { open?: { number: string; name: string; contact: string | null } | null }) {
+  const [selected, setSelected] = useState<Conversation | null>(open ? { conversation_number: open.number, number: open.number, contact_uid: open.contact, contact_name: open.name, message_count: 0, channels: [] } : null);
   const [settings, setSettings] = useState<AgencySettings | null>(null), [error, setError] = useState('');
   useEffect(() => { let active = true; jigsaw<AgencySettings>('settings/').then(value => { if (active) setSettings(value); }).catch(failure => { if (active) setError(failure.message); }); return () => { active = false; }; }, []);
   return <div className="jigsaw-root jigsaw-stack jigsaw-conversations">{error && <Notice error>{error}</Notice>}{selected ? <ConversationThread key={selected.conversation_number} conversationKey={selected.conversation_number} initial={selected} settings={settings} onBack={() => setSelected(null)} /> : <ConversationList onOpen={setSelected} />}</div>;

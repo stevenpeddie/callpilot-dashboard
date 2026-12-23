@@ -19,7 +19,7 @@ const PAGES: [RegExp, string[]][] = [
   [/^\/dashboard\/ai-jigsaw\/workspace\/([^/]+)/, []],
 ];
 const OPEN_PAGES = /^\/dashboard\/?$|^\/dashboard\/(profile|organization|help|helps|sales-lane|tender-lane)(\/|$)|^\/dashboard\/ai-jigsaw\/?$/;
-const JIGSAW_PAGES: Record<string, string[]> = { cleanup: ['ats'], sales: ['sales-lane'], automations: ['automations'], mobile: ['voip'], workspace: ['voip'] };
+const JIGSAW_PAGES: Record<string, string[]> = { 'timesheet-lane': ['timesheets'], 'availability-agent': ['sales-lane'], cleanup: ['ats'], sales: ['sales-lane'], automations: ['automations'], mobile: ['voip'], workspace: ['voip'] };
 
 /** The areas that open a page. Null means everyone; an empty list means administrators only. */
 export function pageAreas(path: string): string[] | null {

@@ -29,6 +29,8 @@ import {
   Globe,
   Phone,
   ClipboardList,
+  Clock3,
+  UserCheck,
   TrendingUp,
   Shuffle,
   User,
@@ -100,6 +102,8 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
       { label: 'Lanes', isHeader: true },
       { icon: TrendingUp, label: 'Sales Lane', href: '/dashboard/ai-jigsaw/sales-lane', isBold: true },
       { icon: ClipboardList, label: 'Tender Lane', href: '/dashboard/ai-jigsaw/tender-lane', isBold: true },
+      { icon: Clock3, label: 'Timesheet Lane', href: '/dashboard/ai-jigsaw/timesheet-lane', isBold: true },
+      { icon: UserCheck, label: 'Availability Agent', href: '/dashboard/ai-jigsaw/availability-agent', isBold: true },
       { label: 'Integrations', isHeader: true },
       { icon: Globe, label: 'Connect ATS', href: '/dashboard/connect-ats', isBold: true },
       { icon: Phone, label: 'Business Phone Numbers', href: '/dashboard/phone-numbers', isBold: true },
@@ -122,7 +126,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
   ];
 
   // A client sees the menu items for their products only. Headings without items are dropped.
-  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'Sales Lane': ['sales-lane'], 'Tender Lane': ['tender-lane'], 'Connect ATS': ['ats'], 'Business Phone Numbers': ['voip'], 'AI Call Builder': ['ai-calls'], 'Testing Screening': ['ai-calls'], 'Call Activity': ['ai-calls', 'voip'] };
+  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'Sales Lane': ['sales-lane'], 'Tender Lane': ['tender-lane'], 'Timesheet Lane': ['timesheets'], 'Availability Agent': ['sales-lane'], 'Connect ATS': ['ats'], 'Business Phone Numbers': ['voip'], 'AI Call Builder': ['ai-calls'], 'Testing Screening': ['ai-calls'], 'Call Activity': ['ai-calls', 'voip'] };
   const planItems = limited ? menuItems.filter((item) => canOpenMenu(member, item)) : products ? menuItems.filter((item) => item.isHeader || (MENU_PLAN[item.label] || []).some((key) => key === '*' || products.includes(key))) : menuItems;
   const visibleItems = planItems.filter((item, index) => !item.isHeader || (planItems[index + 1] && !planItems[index + 1].isHeader));
   const currentMenuItems = isSettingsView ? settingsMenuItems : visibleItems;
@@ -186,7 +190,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
                   </div>
                 );
               }
-              const isActive = pathname === item.href || (item.href === '/dashboard/ai-jigsaw' && pathname.startsWith('/dashboard/ai-jigsaw/') && !/\/(sales|tender)-lane(\/|$)/.test(pathname));
+              const isActive = pathname === item.href || (item.href === '/dashboard/ai-jigsaw' && pathname.startsWith('/dashboard/ai-jigsaw/') && !/\/((sales|tender|timesheet)-lane|availability-agent)(\/|$)/.test(pathname));
               return (
                 <Link
                   key={index}

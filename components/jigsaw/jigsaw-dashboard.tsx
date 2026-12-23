@@ -27,6 +27,9 @@ import { TelnyxMessagingSettings, TelnyxTemplateSettings } from './telnyx-messag
 import { MessageConversations } from './message-conversations';
 import { RecordingSettings } from './recording-settings';
 import { TelnyxStatus } from './telnyx-status';
+import { TimesheetLane } from './timesheet-lane';
+import { AvailabilityAgent } from './availability-agent';
+import { BusinessNumbers } from './business-numbers';
 import { MobileForwardingSettings } from './mobile-forwarding-settings';
 import { EmergencyForwardingSettings } from './emergency-forwarding-settings';
 import { WhatsAppCallingSettings } from './whatsapp-calling-settings';
@@ -88,16 +91,16 @@ export function JigsawDashboard({ section }: { section: string[] }) {
   const current = section[0] || 'overview';
   const isWorkspace = current === 'workspace' || current === 'mobile';
   const activeLayer = LAYERS.find((layer) => layer.key === current);
-  const title = current === 'overview' ? 'AI Jigsaw' : isWorkspace ? 'Workspace' : current === 'cleanup' ? 'AI Candidate Clean-Up And Certificate Expiry' : current === 'automations' ? 'Automations' : current === 'setup' ? 'AI Jigsaw Setup' : JIGSAW_SECTIONS.find(item => item.key === current)?.name || activeLayer?.name || 'AI Jigsaw';
+  const title = current === 'overview' ? 'AI Jigsaw' : isWorkspace ? 'Workspace' : current === 'cleanup' ? 'AI Candidate Clean-Up And Certificate Expiry' : current === 'automations' ? 'Automations' : current === 'setup' ? 'AI Jigsaw Setup' : current === 'timesheet-lane' ? 'Timesheet Lane' : current === 'availability-agent' ? 'Availability Agent' : JIGSAW_SECTIONS.find(item => item.key === current)?.name || activeLayer?.name || 'AI Jigsaw';
   const products = useProducts(), member = useMemberAccess(), limited = !!member?.limited, workspace = useWorkspaceTabs();
   const lane = current === 'sales-lane' || current === 'tender-lane';
   const presentation = current === 'overview' || current === 'setup' || current === 'products' || current === 'activity' || lane;
   if (current === 'sales' && pageInPlan(products, current)) return <LaneLauncher lane={section[1] === 'tenders' ? 'tender' : 'sales'} />;
   return <div className={`jigsaw-page${isWorkspace ? ' jigsaw-is-workspace' : ''}${presentation ? ' jigsaw-presentation-page' : ''}`}>
-    {!(current === 'products' && section[1]) && <div className="jigsaw-breadcrumb"><Link href="/dashboard">CallPilot</Link><ChevronRight size={12} /><Link href={ROOT}>AI Jigsaw</Link>{current !== 'overview' && <><ChevronRight size={12} /><span>{isWorkspace ? 'Workspace' : activeLayer?.short || JIGSAW_SECTIONS.find((item) => item.key === current)?.name || titleCase(current)}</span></>}</div>}
+    {!(current === 'products' && section[1]) && <div className="jigsaw-breadcrumb"><Link href="/dashboard">CallPilot</Link><ChevronRight size={12} /><Link href={ROOT}>AI Jigsaw</Link>{current !== 'overview' && <><ChevronRight size={12} /><span>{isWorkspace ? 'Workspace' : activeLayer?.short || JIGSAW_SECTIONS.find((item) => item.key === current)?.name || titleCase(current.replace(/-/g, ' '))}</span></>}</div>}
     {!presentation && <header className="jigsaw-heading"><h1>{title}</h1><div className="jigsaw-header-actions">{!isWorkspace && <ConnectionMenu current={current} />}{current !== 'setup' && !limited && <Link href={`${ROOT}/setup`} className="jigsaw-btn"><HelpCircle size={15} /> Setup guide</Link>}{!isWorkspace && !!workspace.length && <Link href={`${ROOT}/workspace/${workspace[0].key}`} className="jigsaw-btn jigsaw-btn-primary"><MonitorSmartphone size={15} /> Open workspace</Link>}</div></header>}
     <div className="jigsaw-screen-enter" key={section.join('/')}>
-      {limited && current === 'overview' ? <StaffHome access={member!} /> : !pageInPlan(products, current) ? <NotInPlan /> : current === 'products' ? section[1] ? <ProductScreen slug={section[1]} connect={section[2] === 'connect'} /> : <JigsawProducts products={products} /> : lane ? <LaneScreen lane={current} /> : current === 'overview' ? <OverviewScreen home /> : current === 'activity' ? <OverviewScreen /> : current === 'cleanup' ? <CandidateCleanup /> : isWorkspace ? <WorkspaceScreen screen={section[1] || 'calls'} recordId={section[2]} /> : current === 'automations' ? <AutomationsScreen /> : current === 'setup' ? <JigsawSetup /> : ['agents', 'calendar'].includes(current) ? <JigsawConnectionGuide kind={current as 'agents' | 'calendar'} /> : activeLayer ? <LayerScreen layer={activeLayer} /> : <Empty title="This page could not be found"><Link href={ROOT} className="jigsaw-link">Return to the overview</Link></Empty>}
+      {limited && current === 'overview' ? <StaffHome access={member!} /> : !pageInPlan(products, current) ? <NotInPlan /> : current === 'products' ? section[1] ? <ProductScreen slug={section[1]} connect={section[2] === 'connect'} /> : <JigsawProducts products={products} /> : lane ? <LaneScreen lane={current} /> : current === 'timesheet-lane' ? <TimesheetLane /> : current === 'availability-agent' ? <AvailabilityAgent /> : current === 'overview' ? <OverviewScreen home /> : current === 'activity' ? <OverviewScreen /> : current === 'cleanup' ? <CandidateCleanup /> : isWorkspace ? <WorkspaceScreen screen={section[1] || 'calls'} recordId={section[2]} /> : current === 'automations' ? <AutomationsScreen /> : current === 'setup' ? <JigsawSetup /> : ['agents', 'calendar'].includes(current) ? <JigsawConnectionGuide kind={current as 'agents' | 'calendar'} /> : activeLayer ? <LayerScreen layer={activeLayer} /> : <Empty title="This page could not be found"><Link href={ROOT} className="jigsaw-link">Return to the overview</Link></Empty>}
     </div>
     {isWorkspace && pageInPlan(products, current) && <nav className="jigsaw-bottom-nav" aria-label="Consultant workspace">{workspace.map((item) => <Link key={item.key} href={`${ROOT}/workspace/${item.key}`} className={(section[1] || 'calls') === item.key || (section[1] === 'record' && item.key === 'contacts') ? 'active' : ''}><item.icon size={20} />{item.name}</Link>)}</nav>}
   </div>;
@@ -142,6 +145,7 @@ function LayerScreen({ layer }: { layer: typeof LAYERS[number] }) {
   }
   if (layer.key === 'voip') return <div className="jigsaw-stack"><JigsawSections label="Business line settings" items={[
     { name: 'Phone', content: <><Panel title="Your Business Line" action={<TelnyxStatus explain />}><div className="jigsaw-card-pad jigsaw-inline"><BusinessPhoneLink className="jigsaw-btn jigsaw-btn-primary">Open business phone <ArrowRight size={15} /></BusinessPhoneLink><Link href={`${ROOT}/workspace/calls`} className="jigsaw-btn">Recent calls & voicemail</Link><Link href="/dashboard/phone-numbers" className="jigsaw-btn">Manage phone numbers and extensions</Link></div></Panel><JigsawSectionMetrics section="voip" /></> },
+    ...(member?.can_manage !== false ? [{ name: 'Numbers', content: <BusinessNumbers /> }] : []),
     { name: 'Extensions', content: <StaffExtensions /> },
     { name: 'WhatsApp Calling', content: <WhatsAppCallingSettings /> },
     { name: 'Forwarding', content: <><MobileForwardingSettings />{member?.can_manage !== false && <EmergencyForwardingSettings />}</> },
