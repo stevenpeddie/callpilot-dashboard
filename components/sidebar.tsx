@@ -28,10 +28,8 @@ import {
   Code,
   Globe,
   Phone,
-  ClipboardList,
-  Clock3,
-  UserCheck,
   TrendingUp,
+  Mic,
   Shuffle,
   User,
   CreditCard,
@@ -44,6 +42,8 @@ import Link from 'next/link';
 import { UserProfilePanel } from './user-profile-panel';
 import { profileService } from '@/services/profile-service';
 import { canOpenMenu, useMemberAccess } from '@/services/member-access';
+
+interface MenuItem { icon?: typeof Layers; label: string; href?: string; isBold?: boolean; isHeader?: boolean; children?: { label: string; href?: string }[] }
 
 interface SidebarProps {
   isOpen: boolean;
@@ -61,6 +61,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
 
   const [showUserPanel, setShowUserPanel] = useState(false);
   const [isSettingsView, setIsSettingsView] = useState(isSettingsPage);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const [currentUserRole, setCurrentUserRole] = useState<string>('');
 
   useEffect(() => {
@@ -90,7 +91,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
   const limited = !!member?.limited;
   const isVoipUser = !member && currentUserRole === 'VOIP_USER';
 
-  const menuItems = isVoipUser
+  const menuItems: MenuItem[] = isVoipUser
     ? [
       { icon: Layers, label: 'AI Jigsaw', href: '/dashboard/ai-jigsaw', isBold: true },
       { label: 'AI Flows', isHeader: true },
@@ -99,22 +100,30 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
     : [
       { icon: LayoutGrid, label: 'AI Control Centre', href: '/dashboard/control-centre', isBold: true },
       { icon: Layers, label: 'AI Jigsaw', href: '/dashboard/ai-jigsaw', isBold: true },
-      { label: 'Lanes', isHeader: true },
-      { icon: TrendingUp, label: 'Sales Lane', href: '/dashboard/ai-jigsaw/sales-lane', isBold: true },
-      { icon: ClipboardList, label: 'Tender Lane', href: '/dashboard/ai-jigsaw/tender-lane', isBold: true },
-      { icon: Clock3, label: 'Timesheet Lane', href: '/dashboard/ai-jigsaw/timesheet-lane', isBold: true },
-      { icon: UserCheck, label: 'Availability Agent', href: '/dashboard/ai-jigsaw/availability-agent', isBold: true },
+      // Osman is building the conversational call. Give it an href when its page exists.
+      { icon: Mic, label: 'AI Call Agent', isBold: true, children: [
+        { label: 'Applicant Screening Call', href: '/dashboard/ai-jigsaw/products/screening' },
+        { label: 'Conversational Screening Call' },
+        { label: 'AI Call Builder', href: '/dashboard/phone-call-flows' },
+        { label: 'Testing Screening', href: '/dashboard/testing-screening' },
+      ] },
+      { icon: TrendingUp, label: 'Sales Agents', isBold: true, children: [
+        { label: 'Sales Lane', href: '/dashboard/ai-jigsaw/sales-lane' },
+        { label: 'Tender Lane', href: '/dashboard/ai-jigsaw/tender-lane' },
+        { label: 'Availability Agent', href: '/dashboard/ai-jigsaw/availability-agent' },
+      ] },
+      { icon: BarChart3, label: 'Financials', isBold: true, children: [
+        { label: 'Timesheet Lane', href: '/dashboard/ai-jigsaw/timesheet-lane' },
+        { label: 'Accounts Agent', href: '/dashboard/ai-jigsaw/xero' },
+      ] },
       { label: 'Integrations', isHeader: true },
       { icon: Globe, label: 'Connect ATS', href: '/dashboard/connect-ats', isBold: true },
       { icon: Phone, label: 'Business Phone Numbers', href: '/dashboard/phone-numbers', isBold: true },
-      { label: 'AI Flows', isHeader: true },
-      { icon: Shuffle, label: 'AI Call Builder', href: '/dashboard/phone-call-flows', isBold: true },
-      { icon: FlaskConical, label: 'Testing Screening', href: '/dashboard/testing-screening', isBold: true },
       { label: 'Report', isHeader: true },
       { icon: FileText, label: 'Call Activity', href: '/dashboard/call-logs', isBold: true },
     ];
 
-  const settingsMenuItems = [
+  const settingsMenuItems: MenuItem[] = [
     { label: 'Settings', isHeader: true },
     { icon: User, label: 'Profile', href: '/dashboard/profile', isBold: true },
     { label: 'Organization', isHeader: true },
@@ -126,8 +135,10 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
   ];
 
   // A client sees the menu items for their products only. Headings without items are dropped.
-  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'Sales Lane': ['sales-lane'], 'Tender Lane': ['tender-lane'], 'Timesheet Lane': ['timesheets'], 'Availability Agent': ['sales-lane'], 'Connect ATS': ['ats'], 'Business Phone Numbers': ['voip'], 'AI Call Builder': ['ai-calls'], 'Testing Screening': ['ai-calls'], 'Call Activity': ['ai-calls', 'voip'] };
-  const planItems = limited ? menuItems.filter((item) => canOpenMenu(member, item)) : products ? menuItems.filter((item) => item.isHeader || (MENU_PLAN[item.label] || []).some((key) => key === '*' || products.includes(key))) : menuItems;
+  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'Sales Lane': ['sales-lane'], 'Tender Lane': ['tender-lane'], 'Timesheet Lane': ['timesheets'], 'Availability Agent': ['sales-lane'], 'Accounts Agent': ['xero'], 'Applicant Screening Call': ['ai-calls'], 'Conversational Screening Call': ['ai-calls'], 'Connect ATS': ['ats'], 'Business Phone Numbers': ['voip'], 'AI Call Builder': ['ai-calls'], 'Testing Screening': ['ai-calls'], 'Call Activity': ['ai-calls', 'voip'] };
+  const allowed = (item: { label: string; href?: string; isHeader?: boolean }) => limited ? canOpenMenu(member, item) : !products || !!item.isHeader || (MENU_PLAN[item.label] || []).some((key) => key === '*' || products.includes(key));
+  // A dropdown keeps only the pages this person can open, and goes when none are left.
+  const planItems = menuItems.map((item) => item.children ? { ...item, children: item.children.filter((child) => child.href ? allowed(child) : (limited ? canOpenMenu(member, { href: '/dashboard/phone-call-flows' }) : allowed(child))) } : item).filter((item) => item.children ? item.children.length > 0 : allowed(item));
   const visibleItems = planItems.filter((item, index) => !item.isHeader || (planItems[index + 1] && !planItems[index + 1].isHeader));
   const currentMenuItems = isSettingsView ? settingsMenuItems : visibleItems;
 
@@ -190,7 +201,23 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
                   </div>
                 );
               }
-              const isActive = pathname === item.href || (item.href === '/dashboard/ai-jigsaw' && pathname.startsWith('/dashboard/ai-jigsaw/') && !/\/((sales|tender|timesheet)-lane|availability-agent)(\/|$)/.test(pathname));
+              if (item.children) {
+                const inside = item.children.some((child) => pathname === child.href);
+                const open = openGroups[item.label] ?? inside;
+                return (
+                  <section key={index} className="cp-menu-group">
+                    <button type="button" aria-expanded={open} onClick={() => setOpenGroups((current) => ({ ...current, [item.label]: !open }))} className="w-full flex items-center gap-3 px-3 py-2 text-[13px] rounded-lg transition-colors group hover:bg-gray-100 dark:hover:bg-gray-800">
+                      {item.icon && <item.icon size={20} strokeWidth={2.5} />}
+                      <span className="text-xs font-semibold flex-1 text-left">{item.label}</span>
+                      <ChevronDown aria-hidden="true" className={`!w-4 !h-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+                    </button>
+                    {open && item.children.map((child) => child.href
+                      ? <Link key={child.label} href={child.href} aria-current={pathname === child.href ? 'page' : undefined} className={`cp-menu-child rounded-lg transition-colors ${pathname === child.href ? 'bg-gray-200 dark:bg-gray-800' : 'hover:bg-gray-100 dark:hover:bg-gray-800'}`}>{child.label}</Link>
+                      : <span key={child.label} className="cp-menu-child">{child.label}<small>Coming soon</small></span>)}
+                  </section>
+                );
+              }
+              const isActive = pathname === item.href || (item.href === '/dashboard/ai-jigsaw' && pathname.startsWith('/dashboard/ai-jigsaw/') && !/\/((sales|tender|timesheet)-lane|availability-agent|xero|products\/screening)(\/|$)/.test(pathname));
               return (
                 <Link
                   key={index}

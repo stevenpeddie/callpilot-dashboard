@@ -312,3 +312,4 @@
 .jigsaw-lane-row strong{display:block;font-size:13px;line-height:19px;font-weight:600}.jigsaw-lane-row p{margin:0;font-size:13px;line-height:18px;white-space:pre-wrap;overflow-wrap:anywhere}.jigsaw-lane-row .jigsaw-btn{justify-content:center;width:100%}
 @media(max-width:820px){.jigsaw-lane-row{grid-template-columns:minmax(0,1fr);gap:8px}}
 .jigsaw-phone .phone-messages .jigsaw-conversation-history{min-height:150px;height:auto;max-height:320px}
+.jigsaw-lane{display:block;width:100%;height:calc(100vh - 68px);border:0}

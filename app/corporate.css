@@ -89,3 +89,5 @@ body:not(:has(.jigsaw-shell)){
   & :is([role=dialog],[role=alertdialog]){border-top-width:4px;border-radius:14px}
 }
 .cp-login-panel>span{width:150px;height:150px;margin-bottom:28px}.cp-login-panel img{width:92px}.cp-login-panel i{border-width:5px}.cp-login-panel i+i{inset:-14px;border-width:2px}
+
+.cp-menu-child{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;margin:1px 0;padding:7px 10px 7px 44px!important;font-size:12px!important;line-height:16px;font-weight:500;color:inherit}.cp-menu-child small{display:block;font-size:11px;line-height:14px;font-weight:400}

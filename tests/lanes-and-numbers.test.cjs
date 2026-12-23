@@ -22,6 +22,13 @@ test('every lane is in the left menu and opens only for people ticked for it', (
     assert.equal(canOpenPage({ limited: true, areas: ['voip'] }, `${J}/${page}`), false, page);
   }
 });
+test('the lanes sit inside their dropdowns', () => {
+  const menu = read('components/sidebar.tsx');
+  const group = (name) => { const start = menu.indexOf(`label: '${name}'`); return Array.from(menu.slice(start, menu.indexOf('] }', start)).matchAll(/\{ label: '([^']+)'/g), (match) => match[1]); };
+  assert.deepEqual(group('Sales Agents'), ['Sales Lane', 'Tender Lane', 'Availability Agent']);
+  assert.deepEqual(group('Financials'), ['Timesheet Lane', 'Accounts Agent']);
+  assert.deepEqual(group('AI Call Agent'), ['Applicant Screening Call', 'Conversational Screening Call', 'AI Call Builder', 'Testing Screening']);
+});
 test('Debbie and Deborah get Phone and Timesheet Lane but not the sales pages', () => {
   const { staffTiles } = load('components/jigsaw/staff-home.tsx');
   const names = Array.from(staffTiles(['voip', 'timesheets']), (tile) => tile.name);

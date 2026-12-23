@@ -27,6 +27,7 @@ import { TelnyxMessagingSettings, TelnyxTemplateSettings } from './telnyx-messag
 import { MessageConversations } from './message-conversations';
 import { RecordingSettings } from './recording-settings';
 import { TelnyxStatus } from './telnyx-status';
+import { LaneFrame } from './lane-frame';
 import { TimesheetLane } from './timesheet-lane';
 import { AvailabilityAgent } from './availability-agent';
 import { BusinessNumbers } from './business-numbers';
@@ -45,8 +46,6 @@ import { useMemberAccess, workspaceAreas } from '@/services/member-access';
 import { StaffHome } from './staff-home';
 
 const ROOT = '/dashboard/ai-jigsaw';
-const SALES_LANE_URL = process.env.NEXT_PUBLIC_SALES_LANE_URL || '/lanes/sales-lane/index.html';
-const TENDER_LANE_URL = process.env.NEXT_PUBLIC_TENDER_LANE_URL || '/lanes/tender/';
 const LAYERS = [
   { key: 'voip', name: 'VoIP Business Lines', short: 'VoIP Business Lines', icon: Phone, summary: 'Your business number inside CallPilot. Calls, recordings and voicemail in one place.', needs: 'Business number · Consultant extensions', features: ['Phone and WhatsApp calling', 'Call recordings & transcripts', 'Transfers and voicemail'], provider: '' },
   { key: 'ats', name: 'ATS / CRM', short: 'ATS / CRM', icon: Database, summary: 'Connect the right conversation to the right record. JobAdder is your first ATS connector.', needs: 'JobAdder administrator access', features: ['Phone and email matching', 'Notes, documents & statuses', 'Jobs and candidate skills'], provider: '' },
@@ -100,19 +99,10 @@ export function JigsawDashboard({ section }: { section: string[] }) {
     {!(current === 'products' && section[1]) && <div className="jigsaw-breadcrumb"><Link href="/dashboard">CallPilot</Link><ChevronRight size={12} /><Link href={ROOT}>AI Jigsaw</Link>{current !== 'overview' && <><ChevronRight size={12} /><span>{isWorkspace ? 'Workspace' : activeLayer?.short || JIGSAW_SECTIONS.find((item) => item.key === current)?.name || titleCase(current.replace(/-/g, ' '))}</span></>}</div>}
     {!presentation && <header className="jigsaw-heading"><h1>{title}</h1><div className="jigsaw-header-actions">{!isWorkspace && <ConnectionMenu current={current} />}{current !== 'setup' && !limited && <Link href={`${ROOT}/setup`} className="jigsaw-btn"><HelpCircle size={15} /> Setup guide</Link>}{!isWorkspace && !!workspace.length && <Link href={`${ROOT}/workspace/${workspace[0].key}`} className="jigsaw-btn jigsaw-btn-primary"><MonitorSmartphone size={15} /> Open workspace</Link>}</div></header>}
     <div className="jigsaw-screen-enter" key={section.join('/')}>
-      {limited && current === 'overview' ? <StaffHome access={member!} /> : !pageInPlan(products, current) ? <NotInPlan /> : current === 'products' ? section[1] ? <ProductScreen slug={section[1]} connect={section[2] === 'connect'} /> : <JigsawProducts products={products} /> : lane ? <LaneScreen lane={current} /> : current === 'timesheet-lane' ? <TimesheetLane /> : current === 'availability-agent' ? <AvailabilityAgent /> : current === 'overview' ? <OverviewScreen home /> : current === 'activity' ? <OverviewScreen /> : current === 'cleanup' ? <CandidateCleanup /> : isWorkspace ? <WorkspaceScreen screen={section[1] || 'calls'} recordId={section[2]} /> : current === 'automations' ? <AutomationsScreen /> : current === 'setup' ? <JigsawSetup /> : ['agents', 'calendar'].includes(current) ? <JigsawConnectionGuide kind={current as 'agents' | 'calendar'} /> : activeLayer ? <LayerScreen layer={activeLayer} /> : <Empty title="This page could not be found"><Link href={ROOT} className="jigsaw-link">Return to the overview</Link></Empty>}
+      {limited && current === 'overview' ? <StaffHome access={member!} /> : !pageInPlan(products, current) ? <NotInPlan /> : current === 'products' ? section[1] ? <ProductScreen slug={section[1]} connect={section[2] === 'connect'} /> : <JigsawProducts products={products} /> : lane ? <LaneFrame lane={current as 'sales-lane' | 'tender-lane'} /> : current === 'timesheet-lane' ? <TimesheetLane /> : current === 'availability-agent' ? <AvailabilityAgent /> : current === 'overview' ? <OverviewScreen home /> : current === 'activity' ? <OverviewScreen /> : current === 'cleanup' ? <CandidateCleanup /> : isWorkspace ? <WorkspaceScreen screen={section[1] || 'calls'} recordId={section[2]} /> : current === 'automations' ? <AutomationsScreen /> : current === 'setup' ? <JigsawSetup /> : ['agents', 'calendar'].includes(current) ? <JigsawConnectionGuide kind={current as 'agents' | 'calendar'} /> : activeLayer ? <LayerScreen layer={activeLayer} /> : <Empty title="This page could not be found"><Link href={ROOT} className="jigsaw-link">Return to the overview</Link></Empty>}
     </div>
     {isWorkspace && pageInPlan(products, current) && <nav className="jigsaw-bottom-nav" aria-label="Consultant workspace">{workspace.map((item) => <Link key={item.key} href={`${ROOT}/workspace/${item.key}`} className={(section[1] || 'calls') === item.key || (section[1] === 'record' && item.key === 'contacts') ? 'active' : ''}><item.icon size={20} />{item.name}</Link>)}</nav>}
   </div>;
-}
-
-// Sales Lane and Tender Lane are their own apps, shown full size inside AI Jigsaw.
-function LaneScreen({ lane }: { lane: string }) {
-  const sales = lane === 'sales-lane';
-  const name = sales ? 'Sales Lane' : 'Tender Lane';
-  const src = sales ? SALES_LANE_URL : TENDER_LANE_URL;
-  if (!src) return <Empty title={`${name} is not connected yet`}><Link href={ROOT} className="jigsaw-link">Return to the overview</Link></Empty>;
-  return <iframe className="jigsaw-lane-frame" src={src} title={name} allow="microphone; clipboard-write; autoplay" />;
 }
 
 function OverviewScreen({ home = false }: { home?: boolean }) {
