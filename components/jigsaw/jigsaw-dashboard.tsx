@@ -130,6 +130,14 @@ function ConnectionMenu({ current }: { current: string }) {
 }
 
 function LayerScreen({ layer }: { layer: typeof LAYERS[number] }) {
+  const member = useMemberAccess();
+  // Connections and settings belong to administrators. Staff see the part they work with.
+  if (member?.limited) {
+    if (layer.key === 'timesheets' || layer.key === 'xero') return <ReportPanel source={layer.key === 'xero' ? 'xero' : 'timesheet_portal'} />;
+    if (layer.key === 'voip') return <Panel title="Your Business Line"><div className="jigsaw-card-pad jigsaw-inline"><BusinessPhoneLink className="jigsaw-btn jigsaw-btn-primary">Open business phone <ArrowRight size={15} /></BusinessPhoneLink><Link href={`${ROOT}/workspace/calls`} className="jigsaw-btn">Recent calls & voicemail</Link></div></Panel>;
+    if (layer.key === 'ats') return <Panel title={member.area_names?.ats || 'CRM / ATS'}><div className="jigsaw-card-pad jigsaw-inline"><Link href={`${ROOT}/workspace/contacts`} className="jigsaw-btn jigsaw-btn-primary">Open contacts <Users size={14} /></Link></div></Panel>;
+    if (layer.key === 'whatsapp') return <Panel title="Business Messaging"><div className="jigsaw-card-pad jigsaw-inline"><Link href={`${ROOT}/workspace/messages`} className="jigsaw-btn jigsaw-btn-primary"><MessageCircle size={15} /> Open messaging inbox</Link></div></Panel>;
+  }
   if (layer.key === 'voip') return <div className="jigsaw-stack"><JigsawSections label="Business line settings" items={[
     { name: 'Phone', content: <><Panel title="Your Business Line"><div className="jigsaw-card-pad jigsaw-inline"><BusinessPhoneLink className="jigsaw-btn jigsaw-btn-primary">Open business phone <ArrowRight size={15} /></BusinessPhoneLink><Link href={`${ROOT}/workspace/calls`} className="jigsaw-btn">Recent calls & voicemail</Link><Link href="/dashboard/phone-numbers" className="jigsaw-btn">Manage phone numbers and extensions</Link></div></Panel><JigsawSectionMetrics section="voip" /></> },
     { name: 'Extensions', content: <StaffExtensions /> },

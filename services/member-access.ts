@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 
 /** What the signed-in person can open, from GET /me/access/. The server enforces the same list on every request. */
-export interface MemberAccess { email: string; name: string; business: { uid: string; name: string }; role: string; can_manage: boolean; limited: boolean; areas: string[] }
+export interface MemberAccess { email: string; name: string; business: { uid: string; name: string }; role: string; can_manage: boolean; limited: boolean; areas: string[]; area_names?: Record<string, string> }
 export interface AccessArea { key: string; name: string }
 
 /** Undefined while an older server has no access list: every page then behaves as it did before. */

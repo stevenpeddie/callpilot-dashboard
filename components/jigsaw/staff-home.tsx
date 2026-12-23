@@ -26,6 +26,9 @@ export function staffTiles(areas: string[]) {
   return STAFF_TILES.filter((tile) => shown.includes(tile.key));
 }
 
+/** JobAdder, Xero and Timesheet Portal show by name, whatever this business has connected. */
+const tileName = (tile: typeof STAFF_TILES[number], access: MemberAccess) => access.areas.includes(tile.key) && ['ats', 'timesheets', 'xero'].includes(tile.key) ? access.area_names?.[tile.key] || tile.name : tile.name;
+
 /** Home for a person with chosen access: only what they were given. VoIP only opens straight on the phone. */
 export function StaffHome({ access }: { access: MemberAccess }) {
   const router = useRouter(), phoneOnly = access.areas.length === 1 && access.areas[0] === 'voip';
@@ -33,7 +36,7 @@ export function StaffHome({ access }: { access: MemberAccess }) {
   if (phoneOnly) return <p className="jigsaw-small" role="status">Opening your phone…</p>;
   const tiles = staffTiles(access.areas);
   return <div className="jigsaw-overview"><header className="jigsaw-heading"><h1>Your Dashboard</h1></header>
-    {tiles.length ? <section className="jigsaw-connected-systems" aria-label="Your pages"><div>{tiles.map((tile) => <Link key={tile.key} className="jigsaw-card jigsaw-system-tile" href={tile.href}><span className={`jigsaw-product-icon ${tile.tint}`} aria-hidden="true"><tile.icon size={20} /></span><strong>{tile.name}</strong><ChevronRight className="jigsaw-add" size={18} aria-hidden="true" /></Link>)}</div></section>
+    {tiles.length ? <section className="jigsaw-connected-systems" aria-label="Your pages"><div>{tiles.map((tile) => <Link key={tile.key} className="jigsaw-card jigsaw-system-tile" href={tile.href}><span className={`jigsaw-product-icon ${tile.tint}`} aria-hidden="true"><tile.icon size={20} /></span><strong>{tileName(tile, access)}</strong><ChevronRight className="jigsaw-add" size={18} aria-hidden="true" /></Link>)}</div></section>
       : <div className="jigsaw-empty"><strong>No Access</strong><p>Ask your administrator to turn this on for you.</p></div>}
   </div>;
 }
