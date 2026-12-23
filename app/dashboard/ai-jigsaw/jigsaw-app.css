@@ -305,3 +305,4 @@
 @media(max-width:900px){.jigsaw-full-grid{gap:20px}}
 @media(max-width:700px){.jigsaw-products section,.jigsaw-products.compact section{min-height:168px}}
 @media(max-width:640px){.jigsaw-shell .jigsaw-page,.jigsaw-shell .jigsaw-presentation-page{padding:14px 14px 90px}.jigsaw-shell .jigsaw-btn,.jigsaw-shell .jigsaw-products .jigsaw-btn{min-height:40px}}
+.jigsaw-line-status{display:inline-flex;align-items:center;flex-wrap:wrap;gap:8px}

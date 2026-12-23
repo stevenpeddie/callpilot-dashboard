@@ -5,6 +5,7 @@ import { createContext, useContext, useEffect, useState, type CSSProperties, typ
 import { ArrowLeft, BarChart3, Check, ChevronRight, Clock3, Database, Mail, MessageCircle, MessagesSquare, MessageSquareText, Mic, Phone, Plug, Plus, Search, Share2, Sparkles, Zap } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { BrandIcon, hasBrandIcon } from './brand-icons';
+import { TelnyxStatus } from './telnyx-status';
 import { jigsaw, results, type Overview } from '@/services/jigsaw-service';
 
 const ROOT = '/dashboard/ai-jigsaw';
@@ -136,7 +137,7 @@ export function JigsawHome({ overview }: { overview: Overview }) {
     <div className={view === 'connected' ? 'jigsaw-boxes-view alternate' : 'jigsaw-boxes-view'}><div className="jigsaw-products compact">{PRODUCTS.map((item) => { const isLive = !item.soon && live(item.key);
       return <section key={item.key} className={`jigsaw-card ${item.tint}`} aria-label={item.name}>
         <Link className="jigsaw-product-open" href={isLive ? WORKING_PAGE[item.key] : productPath(item.slug)} aria-label={`Open ${item.name}`} />
-        <span className="jigsaw-product-top"><ProductIcon product={item} />{isLive ? <span className="jigsaw-pill live"><i aria-hidden="true" />Live</span> : <ProductStatus product={item} products={products || []} connections={connections} />}</span>
+        <span className="jigsaw-product-top"><ProductIcon product={item} />{isLive && item.key === 'voip' ? <TelnyxStatus /> : isLive ? <span className="jigsaw-pill live"><i aria-hidden="true" />Live</span> : <ProductStatus product={item} products={products || []} connections={connections} />}</span>
         <strong>{item.name}</strong><span>{item.line}</span>
         {item.soon ? <Link className="jigsaw-btn" href={productPath(item.slug)} aria-label={`View ${item.name}`}>View</Link> : <Link className="jigsaw-btn jigsaw-btn-primary" href={isLive ? WORKING_PAGE[item.key] : `${productPath(item.slug)}/connect`} aria-label={`${isLive ? 'Use' : 'Connect'} ${item.name}`}>{isLive ? 'Open' : 'Connect'}</Link>}
       </section>; })}</div>

@@ -26,6 +26,7 @@ import { DocumentExpiry } from './document-expiry';
 import { TelnyxMessagingSettings, TelnyxTemplateSettings } from './telnyx-messaging-settings';
 import { MessageConversations } from './message-conversations';
 import { RecordingSettings } from './recording-settings';
+import { TelnyxStatus } from './telnyx-status';
 import { MobileForwardingSettings } from './mobile-forwarding-settings';
 import { EmergencyForwardingSettings } from './emergency-forwarding-settings';
 import { WhatsAppCallingSettings } from './whatsapp-calling-settings';
@@ -140,7 +141,7 @@ function LayerScreen({ layer }: { layer: typeof LAYERS[number] }) {
     if (layer.key === 'whatsapp') return <Panel title="Business Messaging"><div className="jigsaw-card-pad jigsaw-inline"><Link href={`${ROOT}/workspace/messages`} className="jigsaw-btn jigsaw-btn-primary"><MessageCircle size={15} /> Open messaging inbox</Link></div></Panel>;
   }
   if (layer.key === 'voip') return <div className="jigsaw-stack"><JigsawSections label="Business line settings" items={[
-    { name: 'Phone', content: <><Panel title="Your Business Line"><div className="jigsaw-card-pad jigsaw-inline"><BusinessPhoneLink className="jigsaw-btn jigsaw-btn-primary">Open business phone <ArrowRight size={15} /></BusinessPhoneLink><Link href={`${ROOT}/workspace/calls`} className="jigsaw-btn">Recent calls & voicemail</Link><Link href="/dashboard/phone-numbers" className="jigsaw-btn">Manage phone numbers and extensions</Link></div></Panel><JigsawSectionMetrics section="voip" /></> },
+    { name: 'Phone', content: <><Panel title="Your Business Line" action={<TelnyxStatus explain />}><div className="jigsaw-card-pad jigsaw-inline"><BusinessPhoneLink className="jigsaw-btn jigsaw-btn-primary">Open business phone <ArrowRight size={15} /></BusinessPhoneLink><Link href={`${ROOT}/workspace/calls`} className="jigsaw-btn">Recent calls & voicemail</Link><Link href="/dashboard/phone-numbers" className="jigsaw-btn">Manage phone numbers and extensions</Link></div></Panel><JigsawSectionMetrics section="voip" /></> },
     { name: 'Extensions', content: <StaffExtensions /> },
     { name: 'WhatsApp Calling', content: <WhatsAppCallingSettings /> },
     { name: 'Forwarding', content: <><MobileForwardingSettings />{member?.can_manage !== false && <EmergencyForwardingSettings />}</> },

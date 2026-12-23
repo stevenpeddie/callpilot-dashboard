@@ -1,5 +1,6 @@
 "use client"
 
+import { TelnyxStatus } from "@/components/jigsaw/telnyx-status"
 import { useInfiniteList } from "@/hooks/use-infinite-list"
 import { InfiniteListFooter } from "@/components/infinite-list-footer"
 
@@ -1939,6 +1940,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                     </div>
 
                     <p className="phone-line">{userName} · Ext {extension} · {mainNumber}</p>
+                    <TelnyxStatus explain />
                     {status !== "online" && statusDetail && (
                         <div className="flex items-center justify-between gap-3" role="status" aria-live="polite">
                             <p className={`text-xs ${status === "offline" ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground"}`}>
