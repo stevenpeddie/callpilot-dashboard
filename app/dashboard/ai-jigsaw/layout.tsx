@@ -8,6 +8,7 @@ import { Topbar } from '@/components/topbar';
 import { apiRequest, type Overview } from '@/services/jigsaw-service';
 import { ProductsContext } from '@/components/jigsaw/jigsaw-products';
 import { cookieUtils } from '@/services/auth-service';
+import { useMemberAccess } from '@/services/member-access';
 import './jigsaw.css';
 import './jigsaw-overview.css';
 import './jigsaw-setup.css';
@@ -21,12 +22,15 @@ export default function JigsawLayout({ children }: { children: React.ReactNode }
   const [authenticated, setAuthenticated] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [authError, setAuthError] = useState('');
-  const [products, setProducts] = useState<string[] | undefined>();
+  const [plan, setPlan] = useState<string[] | undefined>();
+  // A person with chosen access sees their areas only, within what the business has.
+  const member = useMemberAccess();
+  const products = member?.limited ? member.areas.filter((area) => !plan || plan.includes(area)) : plan;
   useEffect(() => {
     let active = true;
     if (!cookieUtils.get('access') && !cookieUtils.get('refresh')) { router.replace('/login'); return; }
     // The plan is read first so a client never sees a flash of other products. If it cannot be read, the page shows its own error.
-    apiRequest('/me/').then(async () => { const plan = await apiRequest<Overview>('/jigsaw/overview/').catch(() => null); if (active) { setProducts(plan?.products); setAuthenticated(true); } }).catch((error) => {
+    apiRequest('/me/').then(async () => { const plan = await apiRequest<Overview>('/jigsaw/overview/').catch(() => null); if (active) { setPlan(plan?.products); setAuthenticated(true); } }).catch((error) => {
       if (!active) return;
       if (error.status === 401) router.replace('/login');
       else setAuthError('Unable to check your account. Check your connection and try again.');

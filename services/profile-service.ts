@@ -91,15 +91,20 @@ export const profileService = {
         return api.get("/organizations/users/");
     },
 
-    async updateOrganizationUser(uid: string, data: { role?: string; email?: string; password?: string; sent_email_notifications?: boolean; status?: string }) {
+    async updateOrganizationUser(uid: string, data: { role?: string; email?: string; password?: string; sent_email_notifications?: boolean; status?: string; access?: string[] | null }) {
         return api.patch(`/organizations/users/${uid}`, data);
+    },
+
+    /** The areas this business can hand out. */
+    async getAccessAreas() {
+        return api.get("/organizations/users/access-areas");
     },
 
     async deleteOrganizationUser(uid: string) {
         return api.delete(`/organizations/users/${uid}`);
     },
 
-    async inviteUser(data: { role: string; email: string; password?: string; sent_email_notifications?: boolean }) {
+    async inviteUser(data: { role: string; email: string; password?: string; sent_email_notifications?: boolean; access?: string[] | null; first_name?: string; last_name?: string }) {
         return api.post("/organizations/invite/", data);
     },
 

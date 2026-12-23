@@ -14,6 +14,8 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Edit2, Trash2, Mail, Phone, Shield, Calendar, UserPlus, X, Loader2, Send } from "lucide-react"
 import { profileService } from "@/services/profile-service"
+import { AccessPicker, accessMode, accessText, type AccessChoice, type AccessMode } from "@/components/access-picker"
+import { type AccessArea } from "@/services/member-access"
 import { LoaderOverlay } from "@/components/auth/loader-overlay"
 import { ToastNotification } from "@/components/auth/toast-notification"
 import { cn , tidyLabel } from "@/lib/utils"
@@ -52,6 +54,8 @@ interface OrgUser {
     joined_at: string
     last_active: string | null
     sent_email_notifications?: boolean
+    areas?: string[]
+    limited?: boolean
 }
 
 interface OrgInvite {
@@ -98,7 +102,18 @@ export function OrganizationUsersContent() {
     const [inviteRole, setInviteRole] = useState("")
     const [inviteEmail, setInviteEmail] = useState("")
     const [invitePassword, setInvitePassword] = useState("")
+    const [inviteFirstName, setInviteFirstName] = useState("")
+    const [inviteLastName, setInviteLastName] = useState("")
     const [isInviting, setIsInviting] = useState(false)
+
+    // Access: VoIP only unless the administrator picks more
+    const [areas, setAreas] = useState<AccessArea[]>([])
+    const [access, setAccess] = useState<AccessChoice>(["voip"])
+    const [accessModeChoice, setAccessModeChoice] = useState<AccessMode>("voip")
+    const pickAccess = (mode: AccessMode, value: AccessChoice) => { setAccessModeChoice(mode); setAccess(value) }
+    // Without the list from the server nothing is sent, so nobody is given more than was ticked.
+    const accessReady = (role: string) => !!areas.length && (role !== "STAFF" || access === null || access.length > 0)
+    useEffect(() => { profileService.getAccessAreas().then((response) => setAreas(response.data.results || [])).catch(() => setToast({ title: "Error", description: "Access choices could not be loaded. Refresh the page before adding or changing a user.", variant: "destructive" })) }, [])
     const [inviteStep, setInviteStep] = useState<1 | 2>(1)
     const [isCheckingEmail, setIsCheckingEmail] = useState(false)
     const [emailExists, setEmailExists] = useState<boolean | null>(null)
@@ -127,7 +142,9 @@ export function OrganizationUsersContent() {
     const handleOpenEditModal = (user: OrgUser) => {
         setSelectedUser(user)
         setEditEmail(user.user.email || "")
-        setEditRole(user.role || "")
+        // A VoIP User is shown as Staff with VoIP only, the same access in one place.
+        setEditRole(user.role === "VOIP_USER" ? "STAFF" : user.role || "")
+        pickAccess(accessMode(!!user.limited, user.areas || []), user.limited ? user.areas || [] : null)
         setEditPassword("")
         setEditSentEmailNotifications(user.sent_email_notifications ?? true)
         setEditStatus(user.status || "")
@@ -148,7 +165,8 @@ export function OrganizationUsersContent() {
 
         try {
             setIsUpdating(true)
-            const payload: { role?: string; email?: string; password?: string; sent_email_notifications: boolean; status?: string } = {
+            const payload: { role?: string; email?: string; password?: string; sent_email_notifications: boolean; status?: string; access?: AccessChoice } = {
+                access: editRole === "STAFF" ? access : null,
                 role: editRole,
                 email: editEmail,
                 sent_email_notifications: editSentEmailNotifications,
@@ -350,13 +368,16 @@ export function OrganizationUsersContent() {
 
         try {
             setIsInviting(true)
-            const payload: { role: string; email: string; password?: string; sent_email_notifications: boolean } = {
+            const payload: { role: string; email: string; password?: string; sent_email_notifications: boolean; access?: AccessChoice; first_name?: string; last_name?: string } = {
+                access: inviteRole === "STAFF" ? access : null,
                 role: inviteRole,
                 email: inviteEmail,
                 sent_email_notifications: inviteSentEmailNotifications,
             }
             if (emailExists === false && invitePassword) {
                 payload.password = invitePassword
+                payload.first_name = inviteFirstName.trim()
+                payload.last_name = inviteLastName.trim()
             }
 
             await profileService.inviteUser(payload)
@@ -486,7 +507,10 @@ export function OrganizationUsersContent() {
                             setInviteStep(1)
                             setInviteEmail("")
                             setInvitePassword("")
-                            setInviteRole("")
+                            setInviteRole("STAFF")
+                            setInviteFirstName("")
+                            setInviteLastName("")
+                            pickAccess("voip", ["voip"])
                             setEmailExists(null)
                             setIsInviteModalOpen(true)
                         }}
@@ -509,6 +533,7 @@ export function OrganizationUsersContent() {
                                                 <TableHead className="font-semibold text-gray-900 dark:text-gray-100 py-4 px-6">Contact</TableHead>
                                                 <TableHead className="font-semibold text-gray-900 dark:text-gray-100 py-4 px-6">Role</TableHead>
                                                 <TableHead className="font-semibold text-gray-900 dark:text-gray-100 py-4 px-6">Status</TableHead>
+                                                <TableHead className="font-semibold text-gray-900 dark:text-gray-100 py-4 px-6">Access</TableHead>
                                                 <TableHead className="font-semibold text-gray-900 dark:text-gray-100 py-4 px-6">Joined Date</TableHead>
                                             </>
                                         ) : (
@@ -525,7 +550,7 @@ export function OrganizationUsersContent() {
                                     {activeTab === "users" ? (
                                         users.length === 0 && !isLoading ? (
                                             <TableRow>
-                                                <TableCell colSpan={6} className="h-48 text-center text-gray-500 italic">
+                                                <TableCell colSpan={7} className="h-48 text-center text-gray-500 italic">
                                                     No users found.
                                                 </TableCell>
                                             </TableRow>
@@ -562,7 +587,7 @@ export function OrganizationUsersContent() {
                                                     <TableCell className="py-4 px-6">
                                                         <div className="flex items-center gap-2">
                                                             <Shield className="h-4 w-4 text-blue-500" />
-                                                            <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">{tidyLabel(item.role)}</span>
+                                                            <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">{item.role === "VOIP_USER" ? "Staff" : tidyLabel(item.role)}</span>
                                                         </div>
                                                     </TableCell>
                                                     <TableCell className="py-4 px-6">
@@ -572,6 +597,9 @@ export function OrganizationUsersContent() {
                                                         >
                                                             {tidyLabel(item.status)}
                                                         </Badge>
+                                                    </TableCell>
+                                                    <TableCell className="max-w-[260px] py-4 px-6 text-sm text-gray-900 dark:text-gray-100">
+                                                        {accessText(item.role, item.limited, item.areas || [], areas)}
                                                     </TableCell>
                                                     <TableCell className="py-4 px-6 text-sm text-gray-600 dark:text-gray-400">
                                                         <div className="flex items-center gap-2">
@@ -678,7 +706,7 @@ export function OrganizationUsersContent() {
                     }
                 }}
             >
-                <DialogContent className="sm:max-w-md bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 rounded-2xl p-0 overflow-hidden">
+                <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-md bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 rounded-2xl p-0">
                     <DialogHeader className="p-6 pb-0">
                         <div className="flex items-center justify-between">
                             <DialogTitle className="text-xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
@@ -711,7 +739,7 @@ export function OrganizationUsersContent() {
                                 </div>
                             </div>
 
-                            <DialogFooter className="p-6 pt-2 bg-gray-50/50 dark:bg-gray-800/50 flex flex-col sm:flex-row gap-3">
+                            <DialogFooter className="sticky bottom-0 z-10 border-t border-gray-200 px-6 py-3 bg-white dark:border-gray-800 dark:bg-black flex flex-col sm:flex-row gap-3">
                                 <Button
                                     variant="outline"
                                     onClick={() => setIsInviteModalOpen(false)}
@@ -739,6 +767,16 @@ export function OrganizationUsersContent() {
                         <>
                             <div className="p-6 space-y-6">
                                 <div className="space-y-4">
+                                    {emailExists === false && (
+                                        <div className="grid grid-cols-2 gap-3">
+                                            {([["first-name", "First Name", inviteFirstName, setInviteFirstName], ["last-name", "Last Name", inviteLastName, setInviteLastName]] as const).map(([id, label, value, change]) => (
+                                                <div key={id} className="space-y-2">
+                                                    <Label htmlFor={id} className="text-sm font-semibold text-gray-700 dark:text-gray-300">{label}</Label>
+                                                    <Input id={id} value={value} maxLength={150} onChange={(e) => change(e.target.value)} className="h-11 rounded-xl bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 focus:ring-blue-500" />
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
                                     {emailExists === false && (
                                         <div className="space-y-2">
                                             <Label htmlFor="password" className="text-sm font-semibold text-gray-700 dark:text-gray-300">
@@ -768,10 +806,11 @@ export function OrganizationUsersContent() {
                                                 {/* <SelectItem value="OWNER" className="rounded-lg">Owner</SelectItem> */}
                                                 <SelectItem value="ADMINISTRATOR" className="rounded-lg">Administrator</SelectItem>
                                                 <SelectItem value="STAFF" className="rounded-lg">Staff</SelectItem>
-                                                <SelectItem value="VOIP_USER" className="rounded-lg">VoIP User</SelectItem>
                                             </SelectContent>
                                         </Select>
                                     </div>
+
+                                    {inviteRole === "STAFF" && <AccessPicker areas={areas} value={access} mode={accessModeChoice} onChange={pickAccess} />}
 
                                     <div className="flex items-center space-x-2 pt-2">
                                         <Checkbox
@@ -799,7 +838,7 @@ export function OrganizationUsersContent() {
                                 </Button>
                                 <Button
                                     onClick={handleInviteUser}
-                                    disabled={isInviting || !inviteEmail || !inviteRole || (emailExists === false && !invitePassword)}
+                                    disabled={isInviting || !accessReady(inviteRole) || !inviteEmail || !inviteRole || (emailExists === false && !invitePassword)}
                                     className="h-11 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-500/20 flex-1 gap-2"
                                 >
                                     {isInviting ? (
@@ -819,7 +858,7 @@ export function OrganizationUsersContent() {
 
             {/* Update User Modal */}
             <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
-                <DialogContent className="sm:max-w-md bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 rounded-2xl p-0 overflow-hidden">
+                <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-md bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 rounded-2xl p-0">
                     <DialogHeader className="p-6 pb-0">
                         <div className="flex items-center justify-between">
                             <DialogTitle className="text-xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
@@ -874,10 +913,11 @@ export function OrganizationUsersContent() {
                                         {/* <SelectItem value="OWNER" className="rounded-lg">Owner</SelectItem> */}
                                         <SelectItem value="ADMINISTRATOR" className="rounded-lg">Administrator</SelectItem>
                                         <SelectItem value="STAFF" className="rounded-lg">Staff</SelectItem>
-                                        <SelectItem value="VOIP_USER" className="rounded-lg">VoIP User</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
+
+                                    {editRole === "STAFF" && <AccessPicker areas={areas} value={access} mode={accessModeChoice} onChange={pickAccess} />}
 
                             <div className="space-y-2">
                                 <Label htmlFor="edit-status" className="text-sm font-semibold text-gray-700 dark:text-gray-300">
@@ -888,12 +928,12 @@ export function OrganizationUsersContent() {
                                         <SelectValue placeholder="Select status" />
                                     </SelectTrigger>
                                     <SelectContent className="rounded-xl border-gray-200 dark:border-gray-800">
-                                        <SelectItem value="DRAFT" className="rounded-lg">DRAFT</SelectItem>
-                                        <SelectItem value="PLACEHOLDER" className="rounded-lg">PLACEHOLDER</SelectItem>
-                                        <SelectItem value="ACTIVE" className="rounded-lg">ACTIVE</SelectItem>
-                                        <SelectItem value="HIDDEN" className="rounded-lg">HIDDEN</SelectItem>
-                                        <SelectItem value="PAUSED" className="rounded-lg">PAUSED</SelectItem>
-                                        <SelectItem value="REMOVED" className="rounded-lg">REMOVED</SelectItem>
+                                        <SelectItem value="DRAFT" className="rounded-lg">Draft</SelectItem>
+                                        <SelectItem value="PLACEHOLDER" className="rounded-lg">Placeholder</SelectItem>
+                                        <SelectItem value="ACTIVE" className="rounded-lg">Active</SelectItem>
+                                        <SelectItem value="HIDDEN" className="rounded-lg">Hidden</SelectItem>
+                                        <SelectItem value="PAUSED" className="rounded-lg">Paused</SelectItem>
+                                        <SelectItem value="REMOVED" className="rounded-lg">Removed</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -914,7 +954,7 @@ export function OrganizationUsersContent() {
                         </div>
                     </div>
 
-                    <DialogFooter className="p-6 pt-2 bg-gray-50/50 dark:bg-gray-800/50 flex flex-col sm:flex-row gap-3">
+                    <DialogFooter className="sticky bottom-0 z-10 border-t border-gray-200 px-6 py-3 bg-white dark:border-gray-800 dark:bg-black flex flex-col sm:flex-row gap-3">
                         <Button
                             variant="outline"
                             onClick={() => setIsEditModalOpen(false)}
@@ -924,7 +964,7 @@ export function OrganizationUsersContent() {
                         </Button>
                         <Button
                             onClick={handleUpdateUser}
-                            disabled={isUpdating || !editEmail || !editRole || !editStatus}
+                            disabled={isUpdating || !accessReady(editRole) || !editEmail || !editRole || !editStatus}
                             className="h-11 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-500/20 flex-1 gap-2"
                         >
                             {isUpdating ? (

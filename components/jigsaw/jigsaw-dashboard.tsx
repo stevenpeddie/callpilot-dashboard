@@ -36,6 +36,9 @@ import { Activity, ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, BarChart3
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { contactRoles, JigsawApiError, apiRequest, jigsaw, results, type AgencySettings, type Alert, type Command, type Contact, type Device, type JsonRecord, type Message, type Overview } from '@/services/jigsaw-service';
 
+import { useMemberAccess, workspaceAreas } from '@/services/member-access';
+import { StaffHome } from './staff-home';
+
 const ROOT = '/dashboard/ai-jigsaw';
 const SALES_LANE_URL = process.env.NEXT_PUBLIC_SALES_LANE_URL || '/lanes/sales-lane/index.html';
 const TENDER_LANE_URL = process.env.NEXT_PUBLIC_TENDER_LANE_URL || '/lanes/tender/';
@@ -73,22 +76,28 @@ function Panel({ title, subtitle, children, action }: { title: string; subtitle?
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) { return <label className="jigsaw-field">{label}{children}{hint && <JigsawInfo>{hint}</JigsawInfo>}</label>; }
 function Toggle({ checked, onChange, label, disabled }: { checked: boolean; onChange: (checked: boolean) => void; label: string; disabled?: boolean }) { return <input type="checkbox" role="switch" className="jigsaw-switch" checked={checked} onChange={(event) => onChange(event.target.checked)} aria-label={label} disabled={disabled} />; }
 
+/** Workspace tabs the person can use. */
+function useWorkspaceTabs() {
+  const member = useMemberAccess();
+  return member?.limited ? WORKSPACE.filter((item) => workspaceAreas(item.key).some((area) => member.areas.includes(area))) : WORKSPACE;
+}
+
 export function JigsawDashboard({ section }: { section: string[] }) {
   const current = section[0] || 'overview';
   const isWorkspace = current === 'workspace' || current === 'mobile';
   const activeLayer = LAYERS.find((layer) => layer.key === current);
   const title = current === 'overview' ? 'AI Jigsaw' : isWorkspace ? 'Workspace' : current === 'cleanup' ? 'AI Candidate Clean-Up And Certificate Expiry' : current === 'automations' ? 'Automations' : current === 'setup' ? 'AI Jigsaw Setup' : JIGSAW_SECTIONS.find(item => item.key === current)?.name || activeLayer?.name || 'AI Jigsaw';
-  const products = useProducts();
+  const products = useProducts(), member = useMemberAccess(), limited = !!member?.limited, workspace = useWorkspaceTabs();
   const lane = current === 'sales-lane' || current === 'tender-lane';
   const presentation = current === 'overview' || current === 'setup' || current === 'products' || current === 'activity' || lane;
   if (current === 'sales' && pageInPlan(products, current)) return <LaneLauncher lane={section[1] === 'tenders' ? 'tender' : 'sales'} />;
   return <div className={`jigsaw-page${isWorkspace ? ' jigsaw-is-workspace' : ''}${presentation ? ' jigsaw-presentation-page' : ''}`}>
     {!(current === 'products' && section[1]) && <div className="jigsaw-breadcrumb"><Link href="/dashboard">CallPilot</Link><ChevronRight size={12} /><Link href={ROOT}>AI Jigsaw</Link>{current !== 'overview' && <><ChevronRight size={12} /><span>{isWorkspace ? 'Workspace' : activeLayer?.short || JIGSAW_SECTIONS.find((item) => item.key === current)?.name || titleCase(current)}</span></>}</div>}
-    {!presentation && <header className="jigsaw-heading"><h1>{title}</h1><div className="jigsaw-header-actions">{!isWorkspace && <ConnectionMenu current={current} />}{current !== 'setup' && <Link href={`${ROOT}/setup`} className="jigsaw-btn"><HelpCircle size={15} /> Setup guide</Link>}{!isWorkspace && <Link href={`${ROOT}/workspace/calls`} className="jigsaw-btn jigsaw-btn-primary"><MonitorSmartphone size={15} /> Open workspace</Link>}</div></header>}
+    {!presentation && <header className="jigsaw-heading"><h1>{title}</h1><div className="jigsaw-header-actions">{!isWorkspace && <ConnectionMenu current={current} />}{current !== 'setup' && !limited && <Link href={`${ROOT}/setup`} className="jigsaw-btn"><HelpCircle size={15} /> Setup guide</Link>}{!isWorkspace && !!workspace.length && <Link href={`${ROOT}/workspace/${workspace[0].key}`} className="jigsaw-btn jigsaw-btn-primary"><MonitorSmartphone size={15} /> Open workspace</Link>}</div></header>}
     <div className="jigsaw-screen-enter" key={section.join('/')}>
-      {!pageInPlan(products, current) ? <NotInPlan /> : current === 'products' ? section[1] ? <ProductScreen slug={section[1]} connect={section[2] === 'connect'} /> : <JigsawProducts products={products} /> : lane ? <LaneScreen lane={current} /> : current === 'overview' ? <OverviewScreen home /> : current === 'activity' ? <OverviewScreen /> : current === 'cleanup' ? <CandidateCleanup /> : isWorkspace ? <WorkspaceScreen screen={section[1] || 'calls'} recordId={section[2]} /> : current === 'automations' ? <AutomationsScreen /> : current === 'setup' ? <JigsawSetup /> : ['agents', 'calendar'].includes(current) ? <JigsawConnectionGuide kind={current as 'agents' | 'calendar'} /> : activeLayer ? <LayerScreen layer={activeLayer} /> : <Empty title="This page could not be found"><Link href={ROOT} className="jigsaw-link">Return to the overview</Link></Empty>}
+      {limited && current === 'overview' ? <StaffHome access={member!} /> : !pageInPlan(products, current) ? <NotInPlan /> : current === 'products' ? section[1] ? <ProductScreen slug={section[1]} connect={section[2] === 'connect'} /> : <JigsawProducts products={products} /> : lane ? <LaneScreen lane={current} /> : current === 'overview' ? <OverviewScreen home /> : current === 'activity' ? <OverviewScreen /> : current === 'cleanup' ? <CandidateCleanup /> : isWorkspace ? <WorkspaceScreen screen={section[1] || 'calls'} recordId={section[2]} /> : current === 'automations' ? <AutomationsScreen /> : current === 'setup' ? <JigsawSetup /> : ['agents', 'calendar'].includes(current) ? <JigsawConnectionGuide kind={current as 'agents' | 'calendar'} /> : activeLayer ? <LayerScreen layer={activeLayer} /> : <Empty title="This page could not be found"><Link href={ROOT} className="jigsaw-link">Return to the overview</Link></Empty>}
     </div>
-    {isWorkspace && pageInPlan(products, current) && <nav className="jigsaw-bottom-nav" aria-label="Consultant workspace">{WORKSPACE.map((item) => <Link key={item.key} href={`${ROOT}/workspace/${item.key}`} className={(section[1] || 'calls') === item.key || (section[1] === 'record' && item.key === 'contacts') ? 'active' : ''}><item.icon size={20} />{item.name}</Link>)}</nav>}
+    {isWorkspace && pageInPlan(products, current) && <nav className="jigsaw-bottom-nav" aria-label="Consultant workspace">{workspace.map((item) => <Link key={item.key} href={`${ROOT}/workspace/${item.key}`} className={(section[1] || 'calls') === item.key || (section[1] === 'record' && item.key === 'contacts') ? 'active' : ''}><item.icon size={20} />{item.name}</Link>)}</nav>}
   </div>;
 }
 
@@ -221,7 +230,8 @@ function ReportPanel({ source }: { source: string }) {
 
 function WorkspaceScreen({ screen, recordId }: { screen: string; recordId?: string }) {
   const active = ['keypad', 'voicemail', 'in-call'].includes(screen) ? 'calls' : screen === 'record' ? 'contacts' : screen;
-  return <div className="jigsaw-stack"><nav className="jigsaw-workspace-tabs" aria-label="Workspace sections">{WORKSPACE.map((item) => <Link key={item.key} href={`${ROOT}/workspace/${item.key}`} className={active === item.key ? 'active' : ''}><item.icon size={15} />{item.name}</Link>)}</nav>{screen === 'contacts' ? <ContactsScreen /> : screen === 'record' && recordId ? <RecordScreen uid={recordId} /> : screen === 'messages' || screen === 'chat' ? <MessagesScreen /> : screen === 'alerts' ? <AlertsScreen /> : screen === 'settings' ? <WorkspaceSettings /> : screen === 'keypad' ? <KeypadScreen /> : screen === 'voicemail' ? <VoicemailScreen /> : screen === 'in-call' ? <Panel title="Your active business call"><div className="jigsaw-card-pad"><BusinessPhoneLink className="jigsaw-btn jigsaw-btn-primary">Open business phone <Phone size={15} /></BusinessPhoneLink><JigsawInfo label="Guide">Manage mute, hold and transfers in your existing CallPilot phone.</JigsawInfo></div></Panel> : <CallsScreen />}</div>;
+  const workspace = useWorkspaceTabs();
+  return <div className="jigsaw-stack"><nav className="jigsaw-workspace-tabs" aria-label="Workspace sections">{workspace.map((item) => <Link key={item.key} href={`${ROOT}/workspace/${item.key}`} className={active === item.key ? 'active' : ''}><item.icon size={15} />{item.name}</Link>)}</nav>{screen === 'contacts' ? <ContactsScreen /> : screen === 'record' && recordId ? <RecordScreen uid={recordId} /> : screen === 'messages' || screen === 'chat' ? <MessagesScreen /> : screen === 'alerts' ? <AlertsScreen /> : screen === 'settings' ? <WorkspaceSettings /> : screen === 'keypad' ? <KeypadScreen /> : screen === 'voicemail' ? <VoicemailScreen /> : screen === 'in-call' ? <Panel title="Your active business call"><div className="jigsaw-card-pad"><BusinessPhoneLink className="jigsaw-btn jigsaw-btn-primary">Open business phone <Phone size={15} /></BusinessPhoneLink><JigsawInfo label="Guide">Manage mute, hold and transfers in your existing CallPilot phone.</JigsawInfo></div></Panel> : <CallsScreen />}</div>;
 }
 function CallsScreen() {
   const [filter, setFilter] = useState('all');

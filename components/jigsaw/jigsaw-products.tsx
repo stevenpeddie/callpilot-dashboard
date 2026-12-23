@@ -16,6 +16,7 @@ export const useProducts = () => useContext(ProductsContext);
 /** Which plan key opens a page. This only tidies the screen; the server enforces access. */
 export function pageInPlan(products: string[] | undefined, page: string): boolean {
   if (!products || ['overview', 'products'].includes(page)) return true;
+  if (page === 'sales') return products.includes('sales') || products.includes('sales-lane');
   if (page === 'setup' || page === 'activity' || page === 'workspace' || page === 'mobile') return products.length > 0;
   return products.includes(page === 'cleanup' ? 'ats' : page);
 }

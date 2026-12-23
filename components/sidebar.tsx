@@ -39,6 +39,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { UserProfilePanel } from './user-profile-panel';
 import { profileService } from '@/services/profile-service';
+import { canOpenMenu, useMemberAccess } from '@/services/member-access';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -49,6 +50,7 @@ interface SidebarProps {
 
 export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
   const pathname = usePathname();
+  const member = useMemberAccess();
   const router = useRouter();
   // Check if current route is a settings page to initialize the view
   const isSettingsPage = pathname === '/dashboard/profile' || pathname === '/dashboard/organization' || pathname === '/dashboard/billing' || pathname === '/dashboard/help/support-tickets' || pathname === '/dashboard/users';
@@ -80,7 +82,9 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
     }
   }, [pathname, isSettingsPage]);
 
-  const isVoipUser = currentUserRole === 'VOIP_USER';
+  // Chosen access decides the menu. The role alone is only used with an older server.
+  const limited = !!member?.limited;
+  const isVoipUser = !member && currentUserRole === 'VOIP_USER';
 
   const menuItems = isVoipUser
     ? [
@@ -114,7 +118,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
 
   // A client sees the menu items for their products only. Headings without items are dropped.
   const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'Connect ATS': ['ats'], 'Business Phone Numbers': ['voip'], 'AI Call Builder': ['ai-calls'], 'Testing Screening': ['ai-calls'], 'Call Activity': ['ai-calls', 'voip'] };
-  const planItems = products ? menuItems.filter((item) => item.isHeader || (MENU_PLAN[item.label] || []).some((key) => key === '*' || products.includes(key))) : menuItems;
+  const planItems = limited ? menuItems.filter((item) => canOpenMenu(member, item)) : products ? menuItems.filter((item) => item.isHeader || (MENU_PLAN[item.label] || []).some((key) => key === '*' || products.includes(key))) : menuItems;
   const visibleItems = planItems.filter((item, index) => !item.isHeader || (planItems[index + 1] && !planItems[index + 1].isHeader));
   const currentMenuItems = isSettingsView ? settingsMenuItems : visibleItems;
 
