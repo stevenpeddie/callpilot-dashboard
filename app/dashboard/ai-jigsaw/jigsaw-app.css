@@ -313,3 +313,12 @@
 @media(max-width:820px){.jigsaw-lane-row{grid-template-columns:minmax(0,1fr);gap:8px}}
 .jigsaw-phone .phone-messages .jigsaw-conversation-history{min-height:150px;height:auto;max-height:320px}
 .jigsaw-lane{display:block;width:100%;height:calc(100vh - 68px);border:0}
+/* Setup buttons and the buttons beside a page title are all one size */
+.jigsaw-shell .jigsaw-setup-action{display:flex;flex:none;align-items:center;justify-content:center;width:160px;height:36px;padding:0 8px;text-align:center}
+.jigsaw-shell .jigsaw-header-actions{align-items:center}.jigsaw-shell .jigsaw-header-actions .jigsaw-btn{justify-content:center;width:152px;height:36px;padding:0 8px;white-space:nowrap}
+.jigsaw-shell .jigsaw-view{height:36px}.jigsaw-shell .jigsaw-view button{width:84px;min-height:0;padding:0}
+.jigsaw-shell nav[aria-label="Phone workspace"] .jigsaw-btn{justify-content:center;width:104px;padding:0 8px}
+@media(max-width:640px){.jigsaw-shell .jigsaw-setup-action{width:132px;font-size:12px}.jigsaw-shell .jigsaw-header-actions .jigsaw-btn{width:148px}}
+.jigsaw-shell .jigsaw-phone .phone-messages{border:0!important;background:none}.jigsaw-phone .phone-list[hidden]{display:none}.jigsaw-phone .phone-messages .jigsaw-root{padding:0;background:none;overflow:visible}
+.jigsaw-conversation-top .jigsaw-new-count{flex:none;padding:2px 9px;border-radius:99px;background:var(--red);color:#fff;font-size:11px;font-weight:600;white-space:nowrap}
+.jigsaw-conversation-top:has(.jigsaw-new-count) time{margin-left:auto}.jigsaw-conversation-top:has(.jigsaw-new-count){gap:10px}

@@ -52,6 +52,7 @@ body:not(:has(.jigsaw-shell)){
   & label{font-weight:600;color:var(--ink)}
   & [role=switch][data-state=checked],& [role=checkbox][data-state=checked]{background:var(--blue);border-color:var(--blue)}
 
+  & table button.p-0.h-auto{min-height:30px;padding:4px 14px;border-radius:9px;text-decoration:none}
   & table button:is(.text-sm,.text-xs,[class*=h-8],[class*=h-9]):not([class*=w-8]):not([class*=w-9]){border:1px solid var(--ink);background:var(--paper);color:var(--ink)}
   & [data-tone=mint]{border:0;background:var(--mint-tint);color:var(--ink)}& [data-tone=amber]{border:0;background:var(--amber-tint);color:var(--ink)}
   & :is(button):is(.bg-\[\#e2e8f0\],.bg-red-500\/10,.bg-red-50){border:1px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:600}

@@ -28,6 +28,7 @@ test('the lanes sit inside their dropdowns', () => {
   assert.deepEqual(group('Sales Agents'), ['Sales Lane', 'Tender Lane', 'Availability Agent']);
   assert.deepEqual(group('Financials'), ['Timesheet Lane', 'Accounts Agent']);
   assert.deepEqual(group('AI Call Agent'), ['Applicant Screening Call', 'Conversational Screening Call', 'AI Call Builder', 'Testing Screening']);
+  assert.deepEqual(group('Chatbot Agent'), ['Recruiter Chatbot']);
 });
 test('Debbie and Deborah get Phone and Timesheet Lane but not the sales pages', () => {
   const { staffTiles } = load('components/jigsaw/staff-home.tsx');
@@ -41,4 +42,18 @@ test('deleting the main number names its replacement', () => {
   assert.equal(nextMain(rows, rows[0]).uid, 'c');
   assert.equal(nextMain(rows, rows[1]), undefined);
   assert.equal(nextMain([rows[0]], rows[0]), undefined);
+});
+
+test('Sales Lane holds no business details, so one client cannot see another\'s', () => {
+  const page = read('public/lanes/sales-lane/index.html');
+  for (const value of ['Recruitment Direct', 'rd1.co.uk', '01324', 'Herkimer', '12.71', 'Scottish Water']) assert.ok(!page.includes(value), value);
+  assert.match(page, /\/lanes\/sales\/company\//);
+});
+test('no screen names one owner or uses block capitals for the Help steps', () => {
+  assert.doesNotMatch(read('components/jigsaw/jigsaw-dashboard.tsx'), /Steven/);
+  assert.doesNotMatch(read('components/helps-content.tsx'), /STEP \d/);
+});
+test('the phone page has a Messages tab with a count of new messages', () => {
+  const page = read('components/voip-dashboard-content.tsx');
+  assert.match(page, /data-tab="messages"/); assert.match(page, /useNewMessages\(\)/);
 });

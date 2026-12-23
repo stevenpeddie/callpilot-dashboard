@@ -107,6 +107,9 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
         { label: 'AI Call Builder', href: '/dashboard/phone-call-flows' },
         { label: 'Testing Screening', href: '/dashboard/testing-screening' },
       ] },
+      { icon: MessageCircle, label: 'Chatbot Agent', isBold: true, children: [
+        { label: 'Recruiter Chatbot', href: '/dashboard/ai-jigsaw/products/chatbot' },
+      ] },
       { icon: TrendingUp, label: 'Sales Agents', isBold: true, children: [
         { label: 'Sales Lane', href: '/dashboard/ai-jigsaw/sales-lane' },
         { label: 'Tender Lane', href: '/dashboard/ai-jigsaw/tender-lane' },
@@ -135,7 +138,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
   ];
 
   // A client sees the menu items for their products only. Headings without items are dropped.
-  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'Sales Lane': ['sales-lane'], 'Tender Lane': ['tender-lane'], 'Timesheet Lane': ['timesheets'], 'Availability Agent': ['sales-lane'], 'Accounts Agent': ['xero'], 'Applicant Screening Call': ['ai-calls'], 'Conversational Screening Call': ['ai-calls'], 'Connect ATS': ['ats'], 'Business Phone Numbers': ['voip'], 'AI Call Builder': ['ai-calls'], 'Testing Screening': ['ai-calls'], 'Call Activity': ['ai-calls', 'voip'] };
+  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'Sales Lane': ['sales-lane'], 'Tender Lane': ['tender-lane'], 'Timesheet Lane': ['timesheets'], 'Availability Agent': ['sales-lane'], 'Accounts Agent': ['xero'], 'Applicant Screening Call': ['ai-calls'], 'Conversational Screening Call': ['ai-calls'], 'Recruiter Chatbot': ['chatbot'], 'Connect ATS': ['ats'], 'Business Phone Numbers': ['voip'], 'AI Call Builder': ['ai-calls'], 'Testing Screening': ['ai-calls'], 'Call Activity': ['ai-calls', 'voip'] };
   const allowed = (item: { label: string; href?: string; isHeader?: boolean }) => limited ? canOpenMenu(member, item) : !products || !!item.isHeader || (MENU_PLAN[item.label] || []).some((key) => key === '*' || products.includes(key));
   // A dropdown keeps only the pages this person can open, and goes when none are left.
   const planItems = menuItems.map((item) => item.children ? { ...item, children: item.children.filter((child) => child.href ? allowed(child) : (limited ? canOpenMenu(member, { href: '/dashboard/phone-call-flows' }) : allowed(child))) } : item).filter((item) => item.children ? item.children.length > 0 : allowed(item));
@@ -208,7 +211,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
                   <section key={index} className="cp-menu-group">
                     <button type="button" aria-expanded={open} onClick={() => setOpenGroups((current) => ({ ...current, [item.label]: !open }))} className="w-full flex items-center gap-3 px-3 py-2 text-[13px] rounded-lg transition-colors group hover:bg-gray-100 dark:hover:bg-gray-800">
                       {item.icon && <item.icon size={20} strokeWidth={2.5} />}
-                      <span className="text-xs font-semibold flex-1 text-left">{item.label}</span>
+                      <span className="text-xs font-semibold flex-1 text-left whitespace-nowrap">{item.label}</span>
                       <ChevronDown aria-hidden="true" className={`!w-4 !h-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
                     </button>
                     {open && item.children.map((child) => child.href
@@ -217,7 +220,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
                   </section>
                 );
               }
-              const isActive = pathname === item.href || (item.href === '/dashboard/ai-jigsaw' && pathname.startsWith('/dashboard/ai-jigsaw/') && !/\/((sales|tender|timesheet)-lane|availability-agent|xero|products\/screening)(\/|$)/.test(pathname));
+              const isActive = pathname === item.href || (item.href === '/dashboard/ai-jigsaw' && pathname.startsWith('/dashboard/ai-jigsaw/') && !/\/((sales|tender|timesheet)-lane|availability-agent|xero|products\/(screening|chatbot))(\/|$)/.test(pathname));
               return (
                 <Link
                   key={index}

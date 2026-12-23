@@ -45,7 +45,7 @@ interface Section {
 const docSections: Section[] = [
   {
     id: "step-1",
-    title: "STEP 1 · Account Created",
+    title: "Step 1 · Account Created",
     group: "setup",
     icon: Users,
     blocks: [
@@ -62,7 +62,7 @@ const docSections: Section[] = [
   },
   {
     id: "step-2",
-    title: "STEP 2 · Add Business Details",
+    title: "Step 2 · Add Business Details",
     group: "setup",
     icon: FileText,
     blocks: [
@@ -87,7 +87,7 @@ const docSections: Section[] = [
   },
   {
     id: "step-3",
-    title: "STEP 3 · Buy AI Number",
+    title: "Step 3 · Buy AI Number",
     group: "setup",
     icon: Phone,
     blocks: [
@@ -95,7 +95,7 @@ const docSections: Section[] = [
         title: "Managing Active Phone Numbers",
         purpose: "This dashboard displays all provisioned phone numbers in your organization. You can see their active status, and release or provision numbers from here.",
         steps: [
-          "Navigate to 'AI Phone Numbers' in the sidebar menu.",
+          "Navigate to 'Business Phone Numbers' in the sidebar menu.",
           "Check the list to see the status of each active number.",
           "Click the '+ Buy AI Number' button at the top-right to provision a new business line.",
           "To disconnect a number permanently, click the 'Release' button on its row."
@@ -141,12 +141,12 @@ const docSections: Section[] = [
   },
   {
     id: "step-4",
-    title: "STEP 4 · Choose Plan",
+    title: "Step 4 · Choose Plan",
     group: "setup",
     icon: CreditCard,
     blocks: [
       {
-        title: "STEP 4 · Choose Plan Pricing Table",
+        title: "Step 4 · Choose Plan Pricing Table",
         purpose: "This screen shows CallPilot's subscription tiers, each built around a monthly quota of applicant screenings. Calls that go unanswered do not consume credits — No Answer. No Charge.",
         steps: [
           "Select the tier matching your screening volume.",
@@ -167,7 +167,7 @@ const docSections: Section[] = [
   },
   {
     id: "step-5",
-    title: "STEP 5 · Connect Your ATS",
+    title: "Step 5 · Connect Your ATS",
     group: "setup",
     icon: Link2,
     blocks: [
@@ -189,7 +189,7 @@ const docSections: Section[] = [
   },
   {
     id: "step-6",
-    title: "STEP 6 · AI Call Builder",
+    title: "Step 6 · AI Call Builder",
     group: "setup",
     icon: Sparkles,
     blocks: [
@@ -345,7 +345,7 @@ const StaticScreenshots = ({ images }: { images: string[] }) => {
 const HelpBlockComponent = ({ block, searchQuery }: { block: Block; searchQuery: string }) => {
   return (
     <div className="space-y-6 pt-6 first:pt-0 border-t border-gray-100 dark:border-gray-800/60 first:border-none">
-      {block.title && block.title !== "STEP 4 · Choose Plan Pricing Table" && (
+      {block.title && block.title !== "Step 4 · Choose Plan Pricing Table" && (
         <h4 className="text-[13px] font-bold text-gray-800 dark:text-gray-200 border-l-2 border-blue-500 pl-3">
           <Highlight text={block.title} query={searchQuery} />
         </h4>
@@ -358,7 +358,7 @@ const HelpBlockComponent = ({ block, searchQuery }: { block: Block; searchQuery:
       <StaticScreenshots images={block.screenshots} />
 
       {/* Pricing table block specifically rendered in Step 4 */}
-      {block.title === "STEP 4 · Choose Plan Pricing Table" && (
+      {block.title === "Step 4 · Choose Plan Pricing Table" && (
         <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800 my-4 bg-white dark:bg-gray-900 shadow-sm">
           <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-800 text-[13px]">
             <thead className="bg-gray-50 dark:bg-gray-800/40">

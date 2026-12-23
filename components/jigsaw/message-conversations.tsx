@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Info, Loader2, MessageCircle, Paperclip, Plus, RefreshCw, Search, Send, Users } from 'lucide-react';
 import { jigsaw, results, type AgencySettings, type Contact, type JsonRecord, type Message } from '@/services/jigsaw-service';
 import { useConversationHistory } from '@/hooks/use-conversation-history';
+import { markConversationRead } from '@/hooks/use-new-messages';
 import { conversationPath, conversationPreview, conversationTitle, type Conversation } from '@/lib/conversation-history';
 import { messageDeliveryHint } from '@/lib/message-delivery';
 import { approvedManualTemplateOptions } from './whatsapp-template-workflows';
@@ -22,7 +23,7 @@ export function ConversationRow({ conversation, onOpen }: { conversation: Conver
   const name = conversationTitle(conversation), last = conversation.last_message;
   return <button type="button" className="jigsaw-conversation-row" onClick={onOpen} aria-label={`Open conversation with ${name}`}>
     <span className="jigsaw-avatar">{conversation.contact_name ? conversation.contact_name.split(' ').slice(0, 2).map(word => word[0]).join('').toUpperCase() : <MessageCircle size={19} />}</span>
-    <span className="jigsaw-conversation-content"><span className="jigsaw-conversation-top"><strong>{name}</strong><time>{dateText(last?.created_at)}</time></span>
+    <span className="jigsaw-conversation-content"><span className="jigsaw-conversation-top"><strong>{name}</strong><time>{dateText(last?.created_at)}</time>{!!conversation.unread_count && <span className="jigsaw-new-count">{conversation.unread_count} new</span>}</span>
       {conversation.contact_name && conversation.number && <span className="jigsaw-small">{conversation.number}</span>}
       <span className="jigsaw-conversation-preview">{last?.direction === 'outbound' ? 'You: ' : ''}{conversationPreview(conversation)}</span>
       <span className="jigsaw-inline"><span className="jigsaw-small">{conversation.message_count} message{conversation.message_count === 1 ? '' : 's'}</span>{conversation.channels.map(channel => <span className="jigsaw-badge" key={channel}>{channel === 'whatsapp' ? 'WhatsApp' : channel.toUpperCase()}</span>)}</span>
@@ -112,6 +113,13 @@ function ConversationThread({ conversationKey, initial, settings, onBack }: { co
     }
     previousLast.current = last;
   }, [last]);
+  useEffect(() => {
+    if (!last) return;
+    const seen = () => { if (document.visibilityState !== 'visible') return; document.removeEventListener('visibilitychange', seen); void markConversationRead(conversationKey, last); };
+    document.addEventListener('visibilitychange', seen);
+    seen();
+    return () => document.removeEventListener('visibilitychange', seen);
+  }, [conversationKey, last]);
   const older = () => { const node = list.current, height = node?.scrollHeight || 0, top = node?.scrollTop || 0; messages.loadOlder();
     // The button remains visible while older messages arrive; preserve the
     // reader's position when the DOM grows above their current view.

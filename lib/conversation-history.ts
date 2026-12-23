@@ -6,6 +6,8 @@ export interface Conversation {
   contact_uid: string | null;
   contact_name: string;
   message_count: number;
+  /** New messages for this person. Absent with an older server. */
+  unread_count?: number;
   channels: string[];
   last_message?: Message | null;
 }

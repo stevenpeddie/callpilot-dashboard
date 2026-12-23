@@ -175,7 +175,7 @@ export function AddressModal({ open, onOpenChange, onBack, onNext, selectedCount
                         <div>
                             <label className="block text-sm font-semibold text-foreground mb-2">Customer Name *</label>
                             <Input
-                                placeholder="e.g., Steven Peddie"
+                                placeholder="e.g., Sam Carter"
                                 name="customer_name"
                                 value={formData.customer_name}
                                 onChange={handleChange}

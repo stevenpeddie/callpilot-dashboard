@@ -698,7 +698,7 @@ export function PhoneNumbersContent() {
             <div className="p-4 md:p-8 space-y-8">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-lg font-semibold text-foreground tracking-tight">AI Voice Numbers</h1>
+                        <h1 className="text-lg font-semibold text-foreground tracking-tight">Business Phone Numbers</h1>
                         <p className="text-muted-foreground mt-2">Manage your purchased AI automated phone numbers</p>
                     </div>
                 </div>

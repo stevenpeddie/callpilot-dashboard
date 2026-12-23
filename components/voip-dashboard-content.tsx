@@ -5,6 +5,7 @@ import { useInfiniteList } from "@/hooks/use-infinite-list"
 import { InfiniteListFooter } from "@/components/infinite-list-footer"
 
 import { PhoneMessages } from "@/components/jigsaw/message-conversations"
+import { useNewMessages } from "@/hooks/use-new-messages"
 import "@/app/dashboard/ai-jigsaw/jigsaw.css"
 import React, { useState, useEffect, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
@@ -197,7 +198,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
     const [callType, setCallType] = useState<"phone" | "whatsapp">("phone")
     const whatsAppTarget = normalizeBusinessPhoneNumber(dialNumber) || ""
     const whatsApp = useWhatsAppCalling(whatsAppTarget, callType === "whatsapp")
-    const [currentTab, setCurrentTab] = useState<"recent" | "missed" | "voicemail">("recent")
+    const [currentTab, setCurrentTab] = useState<"recent" | "missed" | "voicemail" | "messages">("recent")
 
     // Active & Incoming Call States
     const [incomingCall, setIncomingCall] = useState<any | null>(null)
@@ -229,7 +230,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
 
     const [transferMode, setTransferMode] = useState<'blind' | 'consult'>('consult')
     const [transferSession, setTransferSession] = useState<TransferSession | null>(null)
-    const [showMessages, setShowMessages] = useState(false)
+    const newMessages = useNewMessages()
     const [messageTo, setMessageTo] = useState<{ number: string; name: string; contact: string | null; opened: number } | null>(null)
     const messagesRef = useRef<HTMLDivElement | null>(null)
     /** Opens the WhatsApp conversation for a number. The call, if there is one, carries on. */
@@ -238,7 +239,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
         if (!number || number.replace(/\D/g, "").length < 7) { setCallError("Enter a full telephone number to message."); return }
         setCallError(null)
         setMessageTo({ number, name, contact, opened: Date.now() })
-        setShowMessages(true)
+        setCurrentTab("messages")
         window.setTimeout(() => {
             // Scroll the page area only. scrollIntoView would also push the fixed top bar off the screen.
             const panel = messagesRef.current
@@ -311,7 +312,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
     const ringRequestedRef = useRef<boolean>(false)
     const ringingCallIdRef = useRef<string>("")
     const suppressRingForCallIdsRef = useRef<Set<string>>(new Set())
-    const currentTabRef = useRef<"recent" | "missed" | "voicemail">("recent")
+    const currentTabRef = useRef<"recent" | "missed" | "voicemail" | "messages">("recent")
     const isConnectingRef = useRef<boolean>(false)
     const clientReadyRef = useRef<boolean>(false)
     const connectionLifecycleRef = useRef<AbortController | null>(null)
@@ -2243,10 +2244,24 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                             </span>
                         )}
                     </button>
+                    <button
+                        data-tab="messages"
+                        aria-pressed={currentTab === "messages"}
+                        onClick={() => { setMessageTo(null); setCurrentTab("messages") }}
+                    >
+                        Messages
+                        {newMessages > 0 && (
+                            <span className="phone-count" aria-label={`${newMessages} new`}>
+                                {newMessages > 99 ? "99+" : newMessages}
+                            </span>
+                        )}
+                    </button>
                 </div>
 
+                {currentTab === "messages" && <div className="phone-messages" ref={messagesRef}><PhoneMessages key={messageTo?.opened || 0} open={messageTo} /></div>}
+
                 {/* List Container */}
-                <Card className="phone-list">
+                <Card className="phone-list" hidden={currentTab === "messages"}>
                     <CardContent className="p-0">
                         <ul id="list">
                             {listErrorMessage ? (
@@ -2413,11 +2428,6 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                     </CardContent>
                 </Card>
                 </div>
-
-                <Card className="phone-messages" ref={messagesRef}><CardContent className="p-4 space-y-3">
-                    <Button variant="outline" onClick={() => { setMessageTo(null); setShowMessages(value => !value) }} aria-expanded={showMessages}>WhatsApp &amp; SMS messages</Button>
-                    {showMessages && <PhoneMessages key={messageTo?.opened || 0} open={messageTo} />}
-                </CardContent></Card>
 
                 <details className="phone-setup text-xs space-y-3">
                     <summary className="cursor-pointer font-semibold">Phone setup{phoneSetup && !phoneSetup.local_checks_ok ? " · Action needed" : ""}</summary>
