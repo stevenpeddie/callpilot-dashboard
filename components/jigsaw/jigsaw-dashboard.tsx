@@ -27,6 +27,7 @@ import { TelnyxMessagingSettings, TelnyxTemplateSettings } from './telnyx-messag
 import { MessageConversations } from './message-conversations';
 import { RecordingSettings } from './recording-settings';
 import { MobileForwardingSettings } from './mobile-forwarding-settings';
+import { EmergencyForwardingSettings } from './emergency-forwarding-settings';
 import { WhatsAppCallingSettings } from './whatsapp-calling-settings';
 import { callChannelLabel } from '@/services/whatsapp-calling-service';
 import { JobAdderMappingSettings } from './jobadder-mapping-settings';
@@ -142,7 +143,7 @@ function LayerScreen({ layer }: { layer: typeof LAYERS[number] }) {
     { name: 'Phone', content: <><Panel title="Your Business Line"><div className="jigsaw-card-pad jigsaw-inline"><BusinessPhoneLink className="jigsaw-btn jigsaw-btn-primary">Open business phone <ArrowRight size={15} /></BusinessPhoneLink><Link href={`${ROOT}/workspace/calls`} className="jigsaw-btn">Recent calls & voicemail</Link><Link href="/dashboard/phone-numbers" className="jigsaw-btn">Manage phone numbers and extensions</Link></div></Panel><JigsawSectionMetrics section="voip" /></> },
     { name: 'Extensions', content: <StaffExtensions /> },
     { name: 'WhatsApp Calling', content: <WhatsAppCallingSettings /> },
-    { name: 'Forwarding', content: <MobileForwardingSettings /> },
+    { name: 'Forwarding', content: <><MobileForwardingSettings />{member?.can_manage !== false && <EmergencyForwardingSettings />}</> },
     { name: 'Recording', content: <><RecordingSettings /><RetentionSettings /></> },
   ]} /></div>;
   if (layer.key === 'ats') return <div className="jigsaw-stack"><JigsawSections label="CRM / ATS settings" items={[
