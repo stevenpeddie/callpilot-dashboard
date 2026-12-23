@@ -23,12 +23,12 @@ export function pageInPlan(products: string[] | undefined, page: string): boolea
 }
 
 /** Clients see the name of the product they bought. */
-export const clientName = (products: string[] | undefined, key: string, name: string) => products && key === 'ai-calls' ? 'Applicant Screening Call' : name;
+export const clientName = (products: string[] | undefined, key: string, name: string) => products && key === 'ai-calls' ? 'AI Applicant Screening Call' : name;
 
 /** The six boxes every client sees, in two rows of three. No prices are shown here. */
 export const PRODUCTS: { key: string; slug: string; name: string; inside?: string; marks?: string[]; icon: typeof Phone; tint: string; soon?: boolean; line: string; points: string[] }[] = [
   { key: 'voip', slug: 'voip', name: 'VoIP', icon: Phone, tint: 'mint', line: 'Voice recognition automation', points: ['Say it and documents are sent', 'Call from your CRM / ATS', 'Every call saved to the record'] },
-  { key: 'ai-calls', slug: 'screening', name: 'AI Call Agent', inside: 'Applicant Screening Call', icon: Mic, tint: 'blue', line: 'Pre-qualifies applicants 24/7', points: ['Asks your job questions', 'Collects their documents', 'Updates your CRM / ATS'] },
+  { key: 'ai-calls', slug: 'screening', name: 'AI Call Agent', inside: 'AI Applicant Screening Call', icon: Mic, tint: 'blue', line: 'Pre-qualifies applicants 24/7', points: ['Asks your job questions', 'Collects their documents', 'Updates your CRM / ATS'] },
   { key: 'chatbot', slug: 'chatbot', name: 'Chatbot Agent', inside: 'Recruiter Chatbot', icon: MessageCircle, tint: 'red', soon: true, line: 'Screens applicants by WhatsApp', points: ['Asks your job questions', 'Collects their documents', 'Updates your CRM / ATS'] },
   { key: 'automations', slug: 'automation', name: 'Automation', icon: Zap, tint: 'amber', line: 'WhatsApp, SMS, Email to ATS / CRM', points: ['Messages saved to the record', 'Attachments filed for you', 'Missed calls followed up'] },
   { key: 'whatsapp', slug: 'messages', name: 'Messages', marks: ['WhatsApp', 'SMS'], icon: MessageSquareText, tint: 'mint', line: 'WhatsApp and SMS in one inbox', points: ['One chat for each contact', 'SMS if WhatsApp fails', 'Saved to your CRM / ATS'] },
