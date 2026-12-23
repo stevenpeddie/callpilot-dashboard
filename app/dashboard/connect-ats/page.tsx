@@ -127,7 +127,7 @@ export default function CRMIntegrationPage() {
                             </div>
                             <div className="space-y-2">
                                 <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">Verification Pending</h2>
-                                <p className="text-[15px] font-medium text-gray-500 dark:text-gray-400 leading-relaxed">
+                                <p className="text-[13px] font-medium text-gray-500 dark:text-gray-400 leading-relaxed">
                                     Your Business data is still waiting for verification. Please come back later.
                                 </p>
                             </div>
@@ -141,7 +141,7 @@ export default function CRMIntegrationPage() {
                             </div>
                             <div className="space-y-2">
                                 <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">Platform Activation Required</h2>
-                                <p className="text-[15px] font-medium text-gray-500 dark:text-gray-400 leading-relaxed">
+                                <p className="text-[13px] font-medium text-gray-500 dark:text-gray-400 leading-relaxed">
                                     To access AI Phone Numbers, please complete the Platform Activation setup fee payment first.
                                 </p>
                             </div>
@@ -155,7 +155,7 @@ export default function CRMIntegrationPage() {
                             </div>
                             <div className="space-y-2">
                                 <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">Phone Number Required</h2>
-                                <p className="text-[15px] font-medium text-gray-500 dark:text-gray-400 leading-relaxed">
+                                <p className="text-[13px] font-medium text-gray-500 dark:text-gray-400 leading-relaxed">
                                     To connect your CRM/ATS integration, please purchase an Phone Number first.
                                 </p>
                             </div>
@@ -169,7 +169,7 @@ export default function CRMIntegrationPage() {
                             </div>
                             <div className="space-y-2">
                                 <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">Subscription Plan Required</h2>
-                                <p className="text-[15px] font-medium text-gray-500 dark:text-gray-400 leading-relaxed">
+                                <p className="text-[13px] font-medium text-gray-500 dark:text-gray-400 leading-relaxed">
                                     To connect your ATS integrations, please select a subscription plan first.
                                 </p>
                             </div>

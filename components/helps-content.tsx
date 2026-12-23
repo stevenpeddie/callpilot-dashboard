@@ -326,7 +326,7 @@ const StaticScreenshots = ({ images }: { images: string[] }) => {
           className="relative overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-md w-full"
         >
           {images.length > 1 && (
-            <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-black/70 text-white text-[10px] font-bold tracking-wider backdrop-blur-sm z-10">
+            <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-black/70 text-white text-[11px] font-bold tracking-wider backdrop-blur-sm z-10">
               Screen {idx + 1}
             </div>
           )}
@@ -346,7 +346,7 @@ const HelpBlockComponent = ({ block, searchQuery }: { block: Block; searchQuery:
   return (
     <div className="space-y-6 pt-6 first:pt-0 border-t border-gray-100 dark:border-gray-800/60 first:border-none">
       {block.title && block.title !== "STEP 4 · Choose Plan Pricing Table" && (
-        <h4 className="text-[15px] font-bold text-gray-800 dark:text-gray-200 border-l-2 border-blue-500 pl-3">
+        <h4 className="text-[13px] font-bold text-gray-800 dark:text-gray-200 border-l-2 border-blue-500 pl-3">
           <Highlight text={block.title} query={searchQuery} />
         </h4>
       )}
@@ -381,7 +381,7 @@ const HelpBlockComponent = ({ block, searchQuery }: { block: Block; searchQuery:
                 <td className="px-4 py-2.5 font-semibold text-gray-950 dark:text-white">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     GROWTH
-                    <span className="bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider">
+                    <span className="bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-[11px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider">
                       Most Popular
                     </span>
                   </div>
@@ -421,8 +421,8 @@ const HelpBlockComponent = ({ block, searchQuery }: { block: Block; searchQuery:
         </h5>
         <ol className="space-y-2.5">
           {block.steps.map((step, idx) => (
-            <li key={idx} className="flex gap-3 items-start text-[13.5px] sm:text-[14px] text-gray-600 dark:text-gray-400 leading-relaxed">
-              <span className="flex items-center justify-center w-5 h-5 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 text-[10px] font-bold border border-blue-100/50 dark:border-blue-800/10 flex-shrink-0 mt-0.5">
+            <li key={idx} className="flex gap-3 items-start text-[13px] sm:text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed">
+              <span className="flex items-center justify-center w-5 h-5 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 text-[11px] font-bold border border-blue-100/50 dark:border-blue-800/10 flex-shrink-0 mt-0.5">
                 {idx + 1}
               </span>
               <span className="flex-1">
@@ -597,7 +597,7 @@ export function HelpsContent() {
             placeholder="Search help topics..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 pr-10 py-5 w-full rounded-xl border border-gray-200 dark:border-gray-900 shadow-sm focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent text-[13.5px]"
+            className="pl-10 pr-10 py-5 w-full rounded-xl border border-gray-200 dark:border-gray-900 shadow-sm focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent text-[13px]"
           />
           {searchQuery && (
             <button
@@ -618,7 +618,7 @@ export function HelpsContent() {
           /* Empty State */
           <Card className="p-12 text-center border-dashed border-2 border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 rounded-2xl shadow-sm">
             <HelpCircle size={40} className="mx-auto text-gray-300 dark:text-gray-700 mb-3 animate-pulse" />
-            <h3 className="text-[16px] font-bold text-gray-950 dark:text-white mb-1">No results for &ldquo;{searchQuery}&rdquo;</h3>
+            <h3 className="text-[14px] font-bold text-gray-950 dark:text-white mb-1">No results for &ldquo;{searchQuery}&rdquo;</h3>
             <p className="text-[13px] text-gray-500 dark:text-gray-400 max-w-sm mx-auto mb-6">
               Try checking details, actions, or search recommendations below.
             </p>
@@ -672,7 +672,7 @@ export function HelpsContent() {
                             }`}>
                               <Icon size={16} />
                             </div>
-                            <span className={`text-[14px] font-bold transition-colors ${
+                            <span className={`text-[13px] font-bold transition-colors ${
                               isOpen ? "text-gray-950 dark:text-white" : "text-gray-700 dark:text-gray-300"
                             }`}>
                               <Highlight text={section.title} query={searchQuery} />
@@ -694,7 +694,7 @@ export function HelpsContent() {
                             {section.needsConfirmation && (
                               <div className="flex items-start gap-3 p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200/50 dark:border-amber-900/30 rounded-xl text-amber-800 dark:text-amber-300">
                                 <AlertTriangle size={18} className="flex-shrink-0 mt-0.5" />
-                                <div className="text-[12.5px] leading-relaxed">
+                                <div className="text-[12px] leading-relaxed">
                                   <strong className="font-bold">Pending Confirmation:</strong> Please confirm exactly what this screen shows and does before publishing.
                                 </div>
                               </div>
@@ -752,7 +752,7 @@ export function HelpsContent() {
                             }`}>
                               <Icon size={16} />
                             </div>
-                            <span className={`text-[14px] font-bold transition-colors ${
+                            <span className={`text-[13px] font-bold transition-colors ${
                               isOpen ? "text-gray-950 dark:text-white" : "text-gray-700 dark:text-gray-300"
                             }`}>
                               <Highlight text={section.title} query={searchQuery} />

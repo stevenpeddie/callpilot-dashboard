@@ -127,7 +127,7 @@ export function AICallFlowDetailsContent({ flow }: AICallFlowDetailsContentProps
                             <ul className="space-y-3">
                                 {flow.how_works.map((step, index) => (
                                     <li key={index} className="flex gap-3 text-sm text-gray-600 dark:text-gray-400 group">
-                                        <span className="flex-shrink-0 w-5 h-5 rounded-full bg-blue-600/10 dark:bg-blue-600/20 text-blue-600 dark:text-blue-400 flex items-center justify-center text-[10px] font-semibold mt-0.5 border border-blue-600/20 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                                        <span className="flex-shrink-0 w-5 h-5 rounded-full bg-blue-600/10 dark:bg-blue-600/20 text-blue-600 dark:text-blue-400 flex items-center justify-center text-[11px] font-semibold mt-0.5 border border-blue-600/20 group-hover:bg-blue-600 group-hover:text-white transition-colors">
                                             {index + 1}
                                         </span>
                                         <span className="group-hover:text-gray-900 dark:group-hover:text-gray-200 transition-colors leading-normal">{step}</span>

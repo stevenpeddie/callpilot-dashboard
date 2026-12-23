@@ -325,7 +325,7 @@ export function CreateSupportTicketContent() {
                                                 <div className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-blue-600 dark:text-blue-400 mb-2">
                                                     <FileText size={20} />
                                                 </div>
-                                                <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 truncate w-full px-2">
+                                                <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400 truncate w-full px-2">
                                                     {att.name}
                                                 </p>
                                             </div>

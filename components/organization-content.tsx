@@ -421,25 +421,25 @@ export function OrganizationContent() {
                                             </div>
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50/50 dark:bg-gray-800/20 p-6 rounded-2xl border border-gray-100 dark:border-gray-800/80">
                                                 <div className="space-y-1">
-                                                    <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Registered Business Name</p>
+                                                    <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Registered Business Name</p>
                                                     <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.business_name || "N/A"}</p>
                                                 </div>
                                                 
                                                 {(isUK || isIE || isDefault) && (
                                                     <>
                                                         <div className="space-y-1">
-                                                            <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Business Registration Number</p>
+                                                            <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Business Registration Number</p>
                                                             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.reg_number || "N/A"}</p>
                                                         </div>
                                                         <div className="space-y-1">
-                                                            <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Business Website</p>
+                                                            <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Business Website</p>
                                                             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.business_website || "N/A"}</p>
                                                         </div>
                                                     </>
                                                 )}
                                                 {(isUK || isDefault) && (
                                                     <div className="space-y-1">
-                                                        <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Business Registration Authority</p>
+                                                        <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Business Registration Authority</p>
                                                         <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.business_registration_authority || "N/A"}</p>
                                                     </div>
                                                 )}
@@ -455,20 +455,20 @@ export function OrganizationContent() {
                                             </div>
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50/50 dark:bg-gray-800/20 p-6 rounded-2xl border border-gray-100 dark:border-gray-800/80">
                                                 <div className="space-y-1">
-                                                    <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">First Name</p>
+                                                    <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">First Name</p>
                                                     <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.authorize_representative_first_name || "N/A"}</p>
                                                 </div>
                                                 <div className="space-y-1">
-                                                    <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Last Name</p>
+                                                    <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Last Name</p>
                                                     <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.authorize_representative_last_name || "N/A"}</p>
                                                 </div>
                                                 <div className="space-y-1">
-                                                    <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Email Address</p>
+                                                    <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Email Address</p>
                                                     <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.authorize_representative_email || "N/A"}</p>
                                                 </div>
                                                 {(isUK || isDefault) && (
                                                     <div className="space-y-1">
-                                                        <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Phone Number</p>
+                                                        <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Phone Number</p>
                                                         <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{selectedPhoneCode} {editOrg.authorize_representative_phone || "N/A"}</p>
                                                     </div>
                                                 )}
@@ -486,7 +486,7 @@ export function OrganizationContent() {
                                                 {!isDefault ? (
                                                     <>
                                                         <div className="space-y-1">
-                                                            <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Customer Name</p>
+                                                            <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Customer Name</p>
                                                             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
                                                                 {isUK 
                                                                     ? `${editOrg.authorize_representative_first_name} ${editOrg.authorize_representative_last_name}`.trim() || editOrg.business_name
@@ -495,58 +495,58 @@ export function OrganizationContent() {
                                                             </p>
                                                         </div>
                                                         <div className="space-y-1">
-                                                            <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Friendly Name</p>
+                                                            <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Friendly Name</p>
                                                             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">My {country} Address</p>
                                                         </div>
                                                         <div className="space-y-1">
-                                                            <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Street</p>
+                                                            <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Street</p>
                                                             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.street_address || "N/A"}</p>
                                                         </div>
                                                         <div className="space-y-1">
-                                                            <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">APT/Suite</p>
+                                                            <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">APT/Suite</p>
                                                             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.apt_or_suite || "N/A"}</p>
                                                         </div>
                                                         <div className="space-y-1">
-                                                            <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">City</p>
+                                                            <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">City</p>
                                                             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.city || "N/A"}</p>
                                                         </div>
                                                         <div className="space-y-1">
-                                                            <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Region / State</p>
+                                                            <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Region / State</p>
                                                             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.province || "N/A"}</p>
                                                         </div>
                                                         <div className="space-y-1">
-                                                            <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Postal Code</p>
+                                                            <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Postal Code</p>
                                                             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.post_code || "N/A"}</p>
                                                         </div>
                                                         <div className="space-y-1">
-                                                            <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Country Code</p>
+                                                            <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Country Code</p>
                                                             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.country_iso_code || "N/A"}</p>
                                                         </div>
                                                     </>
                                                 ) : (
                                                     <>
                                                         <div className="space-y-1">
-                                                            <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Street Address</p>
+                                                            <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Street Address</p>
                                                             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.street_address || "N/A"}</p>
                                                         </div>
                                                         <div className="space-y-1">
-                                                            <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">APT/Suite</p>
+                                                            <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">APT/Suite</p>
                                                             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.apt_or_suite || "N/A"}</p>
                                                         </div>
                                                         <div className="space-y-1">
-                                                            <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Town / City</p>
+                                                            <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Town / City</p>
                                                             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.city || "N/A"}</p>
                                                         </div>
                                                         <div className="space-y-1">
-                                                            <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">State</p>
+                                                            <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">State</p>
                                                             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.province || "N/A"}</p>
                                                         </div>
                                                         <div className="space-y-1">
-                                                            <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Postcode / ZIP</p>
+                                                            <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Postcode / ZIP</p>
                                                             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.post_code || "N/A"}</p>
                                                         </div>
                                                         <div className="space-y-1">
-                                                            <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Country</p>
+                                                            <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Country</p>
                                                             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.country || "N/A"}</p>
                                                         </div>
                                                     </>
@@ -563,11 +563,11 @@ export function OrganizationContent() {
                                             </div>
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50/50 dark:bg-gray-800/20 p-6 rounded-2xl border border-gray-100 dark:border-gray-800/80">
                                                 <div className="space-y-1">
-                                                    <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Selected Country</p>
+                                                    <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Selected Country</p>
                                                     <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.country || "N/A"}</p>
                                                 </div>
                                                 <div className="space-y-1">
-                                                    <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Country ISO Code</p>
+                                                    <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Country ISO Code</p>
                                                     <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{editOrg.country_iso_code || "N/A"}</p>
                                                 </div>
                                             </div>
@@ -582,7 +582,7 @@ export function OrganizationContent() {
                                             </div>
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50/50 dark:bg-gray-800/20 p-6 rounded-2xl border border-gray-100 dark:border-gray-800/80">
                                                 <div className="space-y-1.5">
-                                                    <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Business Registration Certificate</p>
+                                                    <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Business Registration Certificate</p>
                                                     {editOrg.existing_certificate_url ? (
                                                         <a
                                                             href={editOrg.existing_certificate_url}
@@ -598,7 +598,7 @@ export function OrganizationContent() {
                                                 </div>
                                                 {isDefault && (
                                                     <div className="space-y-1.5">
-                                                        <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">Proof of Address</p>
+                                                        <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-1">Proof of Address</p>
                                                         {editOrg.existing_proof_url ? (
                                                             <a
                                                                 href={editOrg.existing_proof_url}

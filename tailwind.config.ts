@@ -11,6 +11,12 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      // One professional type scale for the whole platform.
+      fontSize: {
+        xs: ['12px', '16px'], sm: ['13px', '18px'], base: ['14px', '20px'], lg: ['15px', '22px'],
+        xl: ['16px', '22px'], '2xl': ['18px', '24px'], '3xl': ['20px', '26px'], '4xl': ['22px', '28px'], '5xl': ['26px', '32px'],
+      },
+      fontWeight: { semibold: '500', bold: '600', extrabold: '700', black: '700' },
       colors: {
         // Tailwind's own greys carry navy. Dark sections are black.
         gray: { ...colors.neutral, 950: '#000000' },

@@ -198,7 +198,7 @@ export default function SignInPage() {
                                     <div className="flex items-center justify-between gap-4">
                                         <Link href="https://callpilot.pro/" className="inline-flex items-center gap-2 group">
                                             <ArrowLeft size={18} className="text-slate-900 dark:text-slate-100 stroke-[2.5] group-hover:-translate-x-0.5 transition-transform duration-200" />
-                                            <span className="text-[#2563eb] dark:text-[#3b82f6] font-semibold text-[17px]">
+                                            <span className="text-[#2563eb] dark:text-[#3b82f6] font-semibold text-[14px]">
                                                 Website
                                             </span>
                                         </Link>

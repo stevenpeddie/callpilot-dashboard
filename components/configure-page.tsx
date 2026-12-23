@@ -1413,7 +1413,7 @@ export function ConfigurePage({ featureUid }: ConfigurePageProps) {
                                             {isUpdateMode && !isEditing && (
                                                 <div className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full border border-green-100 dark:border-green-800/50">
                                                     <div className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-green-500 animate-pulse" />
-                                                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Running</span>
+                                                    <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider">Running</span>
                                                 </div>
                                             )}
                                         </div>
@@ -1444,7 +1444,7 @@ export function ConfigurePage({ featureUid }: ConfigurePageProps) {
 
                                                     <div className="w-full md:col-span-8 grid grid-cols-2 gap-2">
                                                         <div className="space-y-1">
-                                                            <span className="md:hidden text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Start Time</span>
+                                                            <span className="md:hidden text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Start Time</span>
                                                             <Select
                                                                 disabled={isUpdateMode && !isEditing}
                                                                 value={item.startTime}
@@ -1461,10 +1461,10 @@ export function ConfigurePage({ featureUid }: ConfigurePageProps) {
                                                                     ))}
                                                                 </SelectContent>
                                                             </Select>
-                                                            {fieldErrors[`${item.day.toLowerCase()}_start`] && <p className="text-[10px] text-red-500 mt-1">{fieldErrors[`${item.day.toLowerCase()}_start`]}</p>}
+                                                            {fieldErrors[`${item.day.toLowerCase()}_start`] && <p className="text-[11px] text-red-500 mt-1">{fieldErrors[`${item.day.toLowerCase()}_start`]}</p>}
                                                         </div>
                                                         <div className="space-y-1">
-                                                            <span className="md:hidden text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">End Time</span>
+                                                            <span className="md:hidden text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">End Time</span>
                                                             <Select
                                                                 disabled={isUpdateMode && !isEditing}
                                                                 value={item.endTime}
@@ -1481,7 +1481,7 @@ export function ConfigurePage({ featureUid }: ConfigurePageProps) {
                                                                     ))}
                                                                 </SelectContent>
                                                             </Select>
-                                                            {fieldErrors[`${item.day.toLowerCase()}_end`] && <p className="text-[10px] text-red-500 mt-1">{fieldErrors[`${item.day.toLowerCase()}_end`]}</p>}
+                                                            {fieldErrors[`${item.day.toLowerCase()}_end`] && <p className="text-[11px] text-red-500 mt-1">{fieldErrors[`${item.day.toLowerCase()}_end`]}</p>}
                                                         </div>
                                                     </div>
 
@@ -1587,7 +1587,7 @@ export function ConfigurePage({ featureUid }: ConfigurePageProps) {
                                 <Card className="lg:col-span-2 p-4 sm:p-6 shadow-sm border border-gray-100 dark:border-gray-700 rounded-2xl bg-white dark:bg-gray-800">
                                     <div className="flex flex-col md:flex-col justify-between gap-6">
                                         <h2 className="text-xl font-semibold text-[#1A1A1A] dark:text-gray-100 whitespace-nowrap">AI Call Flow</h2>
-                                        <div className="flex flex-wrap items-center gap-y-2 gap-x-2 text-[10px] sm:text-xs md:text-sm font-semibold text-[#333333] dark:text-gray-300">
+                                        <div className="flex flex-wrap items-center gap-y-2 gap-x-2 text-[11px] sm:text-xs md:text-sm font-semibold text-[#333333] dark:text-gray-300">
                                             <span className="bg-blue-50 dark:bg-blue-900/20 px-2 py-1 rounded">Intro</span>
                                             <span className="text-gray-400">→</span>
                                             <span className="bg-blue-50 dark:bg-blue-900/20 px-2 py-1 rounded">Right to Work</span>
@@ -1710,7 +1710,7 @@ export function ConfigurePage({ featureUid }: ConfigurePageProps) {
                                                             {/* <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">Template: {whatsappTemplate.template_friendly_name}</p> */}
                                                             <div className="flex items-center justify-center gap-1.5 mt-1">
                                                                 <div className={`h-1.5 w-1.5 rounded-full ${whatsappTemplate.is_active ? "bg-green-500" : "bg-amber-500"}`} />
-                                                                <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                                                                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
                                                                     {whatsappTemplate.is_active ? "Active" : "Waiting for Activation"}
                                                                 </p>
                                                             </div>
@@ -1755,12 +1755,12 @@ export function ConfigurePage({ featureUid }: ConfigurePageProps) {
                                                 <span className="font-semibold text-base flex items-center gap-2">
                                                     <span>{selectedAts.replace(" (Green Light)", "").replace(" (Amber Light)", "")}</span>
                                                     {isPlatformConnected(selectedAts) ? (
-                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                                                             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                                                             Connected
                                                         </span>
                                                     ) : (
-                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-gray-50 text-gray-500 border border-gray-200">
+                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-gray-50 text-gray-500 border border-gray-200">
                                                             <span className="h-1.5 w-1.5 rounded-full bg-gray-400" />
                                                             Disconnected
                                                         </span>
@@ -1818,12 +1818,12 @@ export function ConfigurePage({ featureUid }: ConfigurePageProps) {
                                                                         <div className="flex items-center gap-2">
                                                                             <span>{system.replace(" (Green Light)", "").replace(" (Amber Light)", "")}</span>
                                                                             {isPlatformConnected(system) ? (
-                                                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                                                                                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                                                                                     Connected
                                                                                 </span>
                                                                             ) : (
-                                                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-gray-50 text-gray-500 border border-gray-200">
+                                                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-gray-50 text-gray-500 border border-gray-200">
                                                                                     <span className="h-1.5 w-1.5 rounded-full bg-gray-400" />
                                                                                     Disconnected
                                                                                 </span>

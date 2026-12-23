@@ -206,7 +206,7 @@ export function PhoneNumbersContent() {
                 const els = stripe.elements()
                 setElements(els)
                 const style = {
-                    base: { fontSize: '15px', color: '#000000', fontFamily: 'Inter, sans-serif', '::placeholder': { color: '#9ca3af' } }
+                    base: { fontSize: '13px', color: '#000000', fontFamily: 'Inter, sans-serif', '::placeholder': { color: '#9ca3af' } }
                 }
                 const number = els.create('cardNumber', { style })
                 const expiry = els.create('cardExpiry', { style })
@@ -491,8 +491,8 @@ export function PhoneNumbersContent() {
             }}>
                 <DialogContent className="max-w-[calc(100vw-32px)] sm:max-w-[480px] p-5 sm:p-8 dark:bg-gray-950 border-gray-100 dark:border-gray-800 rounded-2xl sm:rounded-3xl gap-6 overflow-y-auto max-h-[90vh]">
                     <DialogHeader className="p-0 space-y-2 text-left">
-                        <DialogTitle className="text-[22px] font-bold text-gray-900 dark:text-gray-100">Add payment method</DialogTitle>
-                        <p className="text-[14px] text-gray-500 dark:text-gray-400 leading-relaxed font-medium">Add your credit card details below. This card will be saved to your account and can be removed at any time.</p>
+                        <DialogTitle className="text-[16px] font-bold text-gray-900 dark:text-gray-100">Add payment method</DialogTitle>
+                        <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed font-medium">Add your credit card details below. This card will be saved to your account and can be removed at any time.</p>
                     </DialogHeader>
 
                     {addPaymentError && (
@@ -502,7 +502,7 @@ export function PhoneNumbersContent() {
                         >
                             <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
                             <div className="flex-1 min-w-0">
-                                <h4 className="text-[14px] font-bold text-red-600 dark:text-red-400">Error</h4>
+                                <h4 className="text-[13px] font-bold text-red-600 dark:text-red-400">Error</h4>
                                 <p className="text-[13px] text-red-500 dark:text-red-400/90 font-medium mt-0.5 leading-relaxed">
                                     {addPaymentError}
                                 </p>
@@ -512,14 +512,14 @@ export function PhoneNumbersContent() {
 
                     <div className="space-y-6">
                         <div className="space-y-2">
-                            <label className="text-[15px] font-bold text-gray-900 dark:text-gray-100">Card information <span className="text-red-500">*</span></label>
+                            <label className="text-[13px] font-bold text-gray-900 dark:text-gray-100">Card information <span className="text-red-500">*</span></label>
                             <div className="relative">
                                 <div className="flex items-center flex-wrap sm:flex-nowrap border border-gray-200 dark:border-gray-800 rounded-xl bg-white dark:bg-gray-950 px-4 py-3 gap-3 focus-within:ring-1 focus-within:ring-gray-300 dark:focus-within:ring-gray-700 transition-shadow">
                                     <div className="flex-1 min-w-[180px] flex items-center gap-3">
                                         <div className="w-6 h-4 bg-gray-100 dark:bg-gray-800 rounded flex items-center justify-center shrink-0"><CreditCard size={14} className="text-gray-400" /></div>
                                         <div ref={cardNumberContainerRef} className="flex-1" />
                                     </div>
-                                    <div className="flex gap-3 text-[15px] font-medium text-gray-400 dark:text-gray-500 whitespace-nowrap w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-2 sm:pt-0 border-gray-100 dark:border-gray-800">
+                                    <div className="flex gap-3 text-[13px] font-medium text-gray-400 dark:text-gray-500 whitespace-nowrap w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-2 sm:pt-0 border-gray-100 dark:border-gray-800">
                                         <div ref={cardExpiryContainerRef} className="w-16" />
                                         <div ref={cardCvcContainerRef} className="w-12" />
                                     </div>
@@ -527,14 +527,14 @@ export function PhoneNumbersContent() {
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <label className="text-[15px] font-bold text-gray-900 dark:text-gray-100">Name on card <span className="text-red-500">*</span></label>
-                            <input type="text" value={cardholderName} onChange={(e) => setCardholderName(e.target.value)} placeholder="e.g. John Doe" className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[15px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500" />
+                            <label className="text-[13px] font-bold text-gray-900 dark:text-gray-100">Name on card <span className="text-red-500">*</span></label>
+                            <input type="text" value={cardholderName} onChange={(e) => setCardholderName(e.target.value)} placeholder="e.g. John Doe" className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[13px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500" />
                         </div>
                         <div className="space-y-4">
-                            <label className="text-[15px] font-bold text-gray-900 dark:text-gray-100">Billing address</label>
+                            <label className="text-[13px] font-bold text-gray-900 dark:text-gray-100">Billing address</label>
                             <div className="space-y-3">
                                 <div className="relative">
-                                    <div onClick={() => setIsCountryOpen(!isCountryOpen)} className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[15px] font-medium text-gray-900 dark:text-gray-100 flex items-center justify-between cursor-pointer hover:border-gray-300 dark:hover:border-gray-700 transition-colors">
+                                    <div onClick={() => setIsCountryOpen(!isCountryOpen)} className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[13px] font-medium text-gray-900 dark:text-gray-100 flex items-center justify-between cursor-pointer hover:border-gray-300 dark:hover:border-gray-700 transition-colors">
                                         <span className={billingCountry ? "text-gray-900 dark:text-gray-100" : "text-gray-400 dark:text-gray-500"}>
                                             {billingCountry ? (countriesData.find((c: any) => c.country_code === billingCountry)?.country || billingCountry) : "Country"} <span className="text-red-500">*</span>
                                         </span>
@@ -545,13 +545,13 @@ export function PhoneNumbersContent() {
                                             <div className="p-3 border-b border-gray-100 dark:border-gray-800">
                                                 <div className="relative">
                                                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-                                                    <input autoFocus type="text" placeholder="Search country..." value={modalCountrySearch} onChange={(e) => setModalCountrySearch(e.target.value)} className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-2.5 pl-10 pr-4 text-[15px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow" />
+                                                    <input autoFocus type="text" placeholder="Search country..." value={modalCountrySearch} onChange={(e) => setModalCountrySearch(e.target.value)} className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-2.5 pl-10 pr-4 text-[13px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow" />
                                                 </div>
                                             </div>
                                             <div className="max-h-[280px] overflow-y-auto">
                                                 {filteredModalCountries.length > 0 ? (
                                                     filteredModalCountries.map((c: any) => (
-                                                        <div key={c.country_code} onClick={() => { setBillingCountry(c.country_code); setIsCountryOpen(false); setModalCountrySearch(""); }} className="px-6 py-3 text-[15px] font-medium text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer transition-colors">
+                                                        <div key={c.country_code} onClick={() => { setBillingCountry(c.country_code); setIsCountryOpen(false); setModalCountrySearch(""); }} className="px-6 py-3 text-[13px] font-medium text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer transition-colors">
                                                             {c.country}
                                                         </div>
                                                     ))
@@ -560,25 +560,25 @@ export function PhoneNumbersContent() {
                                         </div>
                                     )}
                                 </div>
-                                <input type="text" value={addressLine1} onChange={(e) => setAddressLine1(e.target.value)} placeholder="Address line 1 *" className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[15px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500" />
-                                <input type="text" value={addressLine2} onChange={(e) => setAddressLine2(e.target.value)} placeholder="Address line 2" className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[15px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500" />
+                                <input type="text" value={addressLine1} onChange={(e) => setAddressLine1(e.target.value)} placeholder="Address line 1 *" className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[13px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500" />
+                                <input type="text" value={addressLine2} onChange={(e) => setAddressLine2(e.target.value)} placeholder="Address line 2" className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[13px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500" />
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <input type="text" value={city} onChange={(e) => setCity(e.target.value)} placeholder="City" className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[15px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500" />
-                                    <input type="text" value={postalCode} onChange={(e) => setPostalCode(e.target.value)} placeholder="Postal code" className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[15px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500" />
+                                    <input type="text" value={city} onChange={(e) => setCity(e.target.value)} placeholder="City" className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[13px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500" />
+                                    <input type="text" value={postalCode} onChange={(e) => setPostalCode(e.target.value)} placeholder="Postal code" className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[13px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500" />
                                 </div>
-                                <input type="text" value={stateRegion} onChange={(e) => setStateRegion(e.target.value)} placeholder="State, county, province, or region" className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[15px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500" />
+                                <input type="text" value={stateRegion} onChange={(e) => setStateRegion(e.target.value)} placeholder="State, county, province, or region" className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[13px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500" />
                             </div>
                         </div>
                         <div className="flex items-center gap-3 pt-2">
                             <div onClick={() => setIsDefault(!isDefault)} className={`w-[18px] h-[18px] border-2 rounded cursor-pointer flex items-center justify-center transition-colors ${isDefault ? 'border-gray-900 bg-gray-900 dark:border-gray-100 dark:bg-gray-100' : 'border-gray-300 dark:border-gray-700 hover:border-gray-400'}`}>
                                 {isDefault && <Check size={14} className="text-white dark:text-gray-900" strokeWidth={3} />}
                             </div>
-                            <span onClick={() => setIsDefault(!isDefault)} className="text-[15px] font-medium text-gray-900 dark:text-gray-100 cursor-pointer select-none">Set as default payment method</span>
+                            <span onClick={() => setIsDefault(!isDefault)} className="text-[13px] font-medium text-gray-900 dark:text-gray-100 cursor-pointer select-none">Set as default payment method</span>
                         </div>
                     </div>
                     <div className="flex flex-col sm:flex-row justify-end gap-3 pt-2">
-                        <Button onClick={() => setIsAddPaymentOpen(false)} className="w-full sm:w-auto bg-gray-100 hover:bg-gray-200 text-gray-900 font-bold px-6 py-2.5 rounded-xl border-none shadow-none text-[15px] transition-colors dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 h-auto order-2 sm:order-1" disabled={isSubmitting}>Cancel</Button>
-                        <Button onClick={handleAddPaymentMethod} disabled={isSubmitting} className="w-full sm:w-auto bg-[#1a1c1e] hover:bg-black text-white px-6 py-2.5 rounded-xl text-[15px] font-bold transition-colors dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white h-auto flex items-center justify-center gap-2 order-1 sm:order-2">
+                        <Button onClick={() => setIsAddPaymentOpen(false)} className="w-full sm:w-auto bg-gray-100 hover:bg-gray-200 text-gray-900 font-bold px-6 py-2.5 rounded-xl border-none shadow-none text-[13px] transition-colors dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 h-auto order-2 sm:order-1" disabled={isSubmitting}>Cancel</Button>
+                        <Button onClick={handleAddPaymentMethod} disabled={isSubmitting} className="w-full sm:w-auto bg-[#1a1c1e] hover:bg-black text-white px-6 py-2.5 rounded-xl text-[13px] font-bold transition-colors dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white h-auto flex items-center justify-center gap-2 order-1 sm:order-2">
                             {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />} Add payment method
                         </Button>
                     </div>
@@ -596,7 +596,7 @@ export function PhoneNumbersContent() {
                                     <div className="p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 flex items-center justify-between">
                                         <div>
                                             <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">AI Voice Number Plan</p>
-                                            <p className="text-[15px] font-bold text-gray-900 dark:text-gray-100 mt-0.5">Recurring Monthly Subscription</p>
+                                            <p className="text-[13px] font-bold text-gray-900 dark:text-gray-100 mt-0.5">Recurring Monthly Subscription</p>
                                         </div>
                                         <div className="text-right">
                                             <p className="text-lg font-extrabold text-gray-900 dark:text-gray-100">{planPrice ? `$${planPrice}` : "$15.00"}</p>
@@ -618,7 +618,7 @@ export function PhoneNumbersContent() {
                                                             </div>
                                                         )}
                                                     </div>
-                                                    <span className="text-[15px] font-bold text-gray-900 dark:text-gray-100">{selectedPmForTopUp ? `•••• ${selectedPmForTopUp.card.last4}` : 'Select card'}</span>
+                                                    <span className="text-[13px] font-bold text-gray-900 dark:text-gray-100">{selectedPmForTopUp ? `•••• ${selectedPmForTopUp.card.last4}` : 'Select card'}</span>
                                                 </div>
                                                 <div className="flex flex-col -space-y-1 text-gray-400 dark:text-gray-500"><ChevronUp size={16} /><ChevronDown size={16} /></div>
                                             </div>
@@ -631,7 +631,7 @@ export function PhoneNumbersContent() {
                                                                     <div className="w-8 h-5 bg-black dark:bg-gray-800 rounded flex items-center justify-center relative overflow-hidden shrink-0">
                                                                         {pm.card.brand === 'visa' ? <span className="text-white font-bold italic text-[6px]">VISA</span> : <div className="flex -space-x-1"><div className="w-3 h-3 rounded-full bg-red-600 opacity-80" /><div className="w-3 h-3 rounded-full bg-yellow-500 opacity-80" /></div>}
                                                                     </div>
-                                                                    <span className="text-[14px] font-bold text-gray-900 dark:text-gray-100">•••• {pm.card.last4}</span>
+                                                                    <span className="text-[13px] font-bold text-gray-900 dark:text-gray-100">•••• {pm.card.last4}</span>
                                                                 </div>
                                                                 {selectedPmForTopUp?.id === pm.id && <Check size={16} className="text-gray-900 dark:text-gray-100" />}
                                                             </div>
@@ -641,7 +641,7 @@ export function PhoneNumbersContent() {
                                             )}
                                         </div>
                                         <div className="flex justify-start px-1">
-                                            <button type="button" onClick={() => setIsAddPaymentOpen(true)} className="text-[14px] font-bold text-gray-900 dark:text-gray-100 hover:opacity-70 transition-opacity flex items-center gap-2"><span className="text-lg">+</span> Add payment method</button>
+                                            <button type="button" onClick={() => setIsAddPaymentOpen(true)} className="text-[13px] font-bold text-gray-900 dark:text-gray-100 hover:opacity-70 transition-opacity flex items-center gap-2"><span className="text-lg">+</span> Add payment method</button>
                                         </div>
                                     </div>
                                     <div className="flex gap-4 pt-6 border-t border-gray-100 dark:border-gray-700">
@@ -735,7 +735,7 @@ export function PhoneNumbersContent() {
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     <CardTitle className="text-lg md:text-xl font-bold tracking-tight text-gray-900 dark:text-gray-100 truncate">{number.phone_number}</CardTitle>
-                                                    <span className={`px-2 py-0.5 rounded-full text-[9px] md:text-[10px] font-bold uppercase tracking-wider ${number.status === 'ACTIVE' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'}`}>{tidyLabel(number.status)}</span>
+                                                    <span className={`px-2 py-0.5 rounded-full text-[11px] md:text-[11px] font-bold uppercase tracking-wider ${number.status === 'ACTIVE' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'}`}>{tidyLabel(number.status)}</span>
                                                 </div>
                                                 <CardDescription className="mt-1 flex items-center gap-1.5 md:gap-2 text-xs md:text-sm truncate">
                                                     <span className="font-bold text-blue-600 dark:text-blue-400">{number.country_code}</span>
@@ -754,7 +754,7 @@ export function PhoneNumbersContent() {
                                 <CardContent className="p-4 md:p-6">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
                                         <div className="space-y-3 md:space-y-4">
-                                            <p className="text-[10px] md:text-[11px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">Capabilities</p>
+                                            <p className="text-[11px] md:text-[11px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">Capabilities</p>
                                             <div className="grid grid-cols-2 lg:grid-cols-4 md:grid-cols-2 gap-y-3 md:gap-y-4 gap-x-2">
                                                 {[
                                                     { label: "Voice", capable: number.voice_capable },
@@ -772,11 +772,11 @@ export function PhoneNumbersContent() {
                                             </div>
                                         </div>
                                         <div className="space-y-3 md:space-y-4">
-                                            <p className="text-[10px] md:text-[11px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">Quick Details</p>
+                                            <p className="text-[11px] md:text-[11px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">Quick Details</p>
                                             <div className="p-3 md:p-4">
                                                 <div className="grid grid-cols-2 gap-4">
                                                     <div>
-                                                        <p className="text-[9px] md:text-[10px] font-bold text-gray-400 dark:text-gray-600 uppercase">Country</p>
+                                                        <p className="text-[11px] md:text-[11px] font-bold text-gray-400 dark:text-gray-600 uppercase">Country</p>
                                                         <p className="text-sm font-bold text-gray-900 dark:text-gray-100 mt-0.5">{number.country_code}</p>
                                                     </div>
                                                 </div>

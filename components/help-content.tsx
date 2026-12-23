@@ -119,12 +119,12 @@ export function HelpContent() {
                                             <AccordionTrigger className="hover:no-underline py-3 group">
                                                 <div className="flex items-center gap-3 text-left">
                                                     <HelpCircle size={16} className="text-gray-400 group-hover:text-blue-500 transition-colors" />
-                                                    <span className="text-[14px] font-medium text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
+                                                    <span className="text-[13px] font-medium text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
                                                         {item.q}
                                                     </span>
                                                 </div>
                                             </AccordionTrigger>
-                                            <AccordionContent className="text-gray-500 dark:text-gray-400 text-[14px] pl-7 pb-4">
+                                            <AccordionContent className="text-gray-500 dark:text-gray-400 text-[13px] pl-7 pb-4">
                                                 {item.a}
                                             </AccordionContent>
                                         </AccordionItem>

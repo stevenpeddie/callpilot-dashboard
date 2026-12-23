@@ -182,7 +182,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
                 <Link
                   key={index}
                   href={item.href || '#'}
-                  className={`flex items-center gap-3 px-3 py-2 text-[15px] rounded-lg transition-colors group ${isActive
+                  className={`flex items-center gap-3 px-3 py-2 text-[13px] rounded-lg transition-colors group ${isActive
                     ? 'bg-gray-200 dark:bg-gray-800 text-gray-900 dark:text-gray-100'
                     : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100'
                     }`}

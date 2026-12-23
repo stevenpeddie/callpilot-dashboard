@@ -82,7 +82,7 @@ export function UserProfilePanel({ onClose }: UserProfilePanelProps) {
       {/* User Info */}
       <div className="mb-4">
         <div className="flex flex-col mb-4">
-          <p className="text-[15px] font-bold text-gray-900 dark:text-gray-100">
+          <p className="text-[13px] font-bold text-gray-900 dark:text-gray-100">
             {isLoading ? "Loading..." : fullName}
           </p>
           <p className="text-[13px] text-gray-500 dark:text-gray-400 truncate">
@@ -131,20 +131,20 @@ export function UserProfilePanel({ onClose }: UserProfilePanelProps) {
       <nav className="space-y-1">
         <a
           href="/dashboard/profile"
-          className="block text-[14px] font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 px-3 py-2 rounded-xl transition"
+          className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 px-3 py-2 rounded-xl transition"
         >
           Your profile
         </a>
 
         <a
           href="/dashboard/help"
-          className="block text-[14px] font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 px-3 py-2 rounded-xl transition"
+          className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 px-3 py-2 rounded-xl transition"
         >
           Help
         </a>
         <button
           onClick={handleLogout}
-          className="w-full text-left text-[14px] font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 px-3 py-2 rounded-xl transition flex items-center gap-2"
+          className="w-full text-left text-[13px] font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 px-3 py-2 rounded-xl transition flex items-center gap-2"
         >
           <LogOut size={16} />
           <span>Log out</span>

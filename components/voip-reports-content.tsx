@@ -241,7 +241,7 @@ export function VoipReportsContent({ flowUid }: VoipReportsContentProps) {
                     >
                         Voicemail
                         {unreadVoicemails > 0 && (
-                            <span id="vm-badge" className="bg-rose-500 text-white rounded-full px-1.5 py-0.2 text-[10px] font-bold leading-tight">
+                            <span id="vm-badge" className="bg-rose-500 text-white rounded-full px-1.5 py-0.2 text-[11px] font-bold leading-tight">
                                 {unreadVoicemails}
                             </span>
                         )}
@@ -284,7 +284,7 @@ export function VoipReportsContent({ flowUid }: VoipReportsContentProps) {
                                                     </div>
                                                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                                         {!v.is_read && (
-                                                            <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[10px] font-bold px-1.5 py-0">
+                                                            <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[11px] font-bold px-1.5 py-0">
                                                                 NEW
                                                             </Badge>
                                                         )}
@@ -364,7 +364,7 @@ export function VoipReportsContent({ flowUid }: VoipReportsContentProps) {
                                                         >
                                                             <span className="truncate">{who}</span>
                                                             {c.has_voicemail && (
-                                                                <Badge variant="outline" className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30 text-[10px] font-semibold px-1.5 py-0">
+                                                                <Badge variant="outline" className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30 text-[11px] font-semibold px-1.5 py-0">
                                                                     voicemail
                                                                 </Badge>
                                                             )}

@@ -541,7 +541,7 @@ export function OrganizationUsersContent() {
                                                                 <div className="font-semibold text-gray-900 dark:text-gray-100">
                                                                     {item.user.first_name} {item.user.last_name}
                                                                 </div>
-                                                                {/* <div className="text-[10px] text-gray-500 uppercase tracking-wider font-medium opacity-70">UID: {item.uid.substring(0, 8)}...</div> */}
+                                                                {/* <div className="text-[11px] text-gray-500 uppercase tracking-wider font-medium opacity-70">UID: {item.uid.substring(0, 8)}...</div> */}
                                                             </div>
                                                         </div>
                                                     </TableCell>
@@ -625,7 +625,7 @@ export function OrganizationUsersContent() {
                                                                 <div className="font-semibold text-gray-900 dark:text-gray-100">
                                                                     {item.email}
                                                                 </div>
-                                                                {/* <div className="text-[10px] text-gray-500 uppercase tracking-wider font-medium opacity-70">Invitation ID: {item.id}</div> */}
+                                                                {/* <div className="text-[11px] text-gray-500 uppercase tracking-wider font-medium opacity-70">Invitation ID: {item.id}</div> */}
                                                             </div>
                                                         </div>
                                                     </TableCell>

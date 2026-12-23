@@ -96,7 +96,7 @@ export default function AICallFlowOptionsPage() {
                             </div>
                             <div className="space-y-2">
                                 <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">ATS Connection Required</h2>
-                                <p className="text-[15px] font-medium text-gray-500 dark:text-gray-400 leading-relaxed">
+                                <p className="text-[13px] font-medium text-gray-500 dark:text-gray-400 leading-relaxed">
                                     To configure your AI Call Builder flows, please connect your ATS integration first.
                                 </p>
                             </div>

@@ -463,7 +463,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
 
                 const style = {
                     base: {
-                        fontSize: '15px',
+                        fontSize: '13px',
                         color: '#000000',
                         fontFamily: 'Inter, sans-serif',
                         '::placeholder': {
@@ -1137,7 +1137,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                 </div>
                                 <div className="space-y-2">
                                     <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">Verification Pending</h2>
-                                    <p className="text-[15px] font-medium text-gray-500 dark:text-gray-400 leading-relaxed">
+                                    <p className="text-[13px] font-medium text-gray-500 dark:text-gray-400 leading-relaxed">
                                         Your Business data is still waiting for verification. Please come back later.
                                     </p>
                                 </div>
@@ -1151,7 +1151,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                 </div>
                                 <div className="space-y-2">
                                     <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">Platform Activation Required</h2>
-                                    <p className="text-[15px] font-medium text-gray-500 dark:text-gray-400 leading-relaxed">
+                                    <p className="text-[13px] font-medium text-gray-500 dark:text-gray-400 leading-relaxed">
                                         To access AI Phone Numbers, please complete the Platform Activation setup fee payment first.
                                     </p>
                                 </div>
@@ -1165,7 +1165,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                 </div>
                                 <div className="space-y-2">
                                     <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">Phone Number Required</h2>
-                                    <p className="text-[15px] font-medium text-gray-500 dark:text-gray-400 leading-relaxed">
+                                    <p className="text-[13px] font-medium text-gray-500 dark:text-gray-400 leading-relaxed">
                                         To configure billing, please purchase an Phone Number first.
                                     </p>
                                 </div>
@@ -1271,7 +1271,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                 </DialogTrigger>
                                                 <DialogContent className="sm:max-w-[480px] p-6 sm:p-8 dark:bg-gray-950 border-gray-100 dark:border-gray-800 rounded-3xl gap-6">
                                                     <DialogHeader className="p-0">
-                                                        <DialogTitle className="text-[22px] font-bold text-gray-900 dark:text-gray-100">
+                                                        <DialogTitle className="text-[16px] font-bold text-gray-900 dark:text-gray-100">
                                                             Add Minutes
                                                         </DialogTitle>
                                                     </DialogHeader>
@@ -1279,7 +1279,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                     <div className="space-y-6">
                                                         {/* Choice Field Section */}
                                                         <div className="space-y-2">
-                                                            <label className="text-[15px] font-bold text-gray-900 dark:text-gray-100">
+                                                            <label className="text-[13px] font-bold text-gray-900 dark:text-gray-100">
                                                                 Top-up type
                                                             </label>
                                                             <Select
@@ -1310,14 +1310,14 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                                     }
                                                                 }}
                                                             >
-                                                                <SelectTrigger className="w-full py-6 px-4 bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl text-[15px] font-medium text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 transition-all outline-none">
+                                                                <SelectTrigger className="w-full py-6 px-4 bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl text-[13px] font-medium text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 transition-all outline-none">
                                                                     <SelectValue placeholder="Select top-up type" />
                                                                 </SelectTrigger>
                                                                 <SelectContent className="bg-white dark:bg-gray-950 border border-gray-100 dark:border-gray-800 rounded-2xl shadow-xl z-50">
-                                                                    <SelectItem value="ai_call_minutes" className="text-[14px] font-medium cursor-pointer py-3 rounded-xl">
+                                                                    <SelectItem value="ai_call_minutes" className="text-[13px] font-medium cursor-pointer py-3 rounded-xl">
                                                                         AI Call Minutes
                                                                     </SelectItem>
-                                                                    <SelectItem value="screening_credit" className="text-[14px] font-medium cursor-pointer py-3 rounded-xl">
+                                                                    <SelectItem value="screening_credit" className="text-[13px] font-medium cursor-pointer py-3 rounded-xl">
                                                                         Screening Credits
                                                                     </SelectItem>
                                                                 </SelectContent>
@@ -1327,7 +1327,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                         {/* Amount Section for ai_call_minutes */}
                                                         {topUpType === "ai_call_minutes" && (
                                                             <div className="space-y-2">
-                                                                <label className="text-[15px] font-bold text-gray-900 dark:text-gray-100">
+                                                                <label className="text-[13px] font-bold text-gray-900 dark:text-gray-100">
                                                                     Minutes to add
                                                                 </label>
                                                                 <div className="relative">
@@ -1362,7 +1362,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                                             }
                                                                         }}
                                                                         placeholder="Enter minutes"
-                                                                        className="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-900 border-none rounded-2xl text-[16px] font-medium text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:ring-2 focus:ring-blue-500 transition-all outline-none"
+                                                                        className="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-900 border-none rounded-2xl text-[14px] font-medium text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:ring-2 focus:ring-blue-500 transition-all outline-none"
                                                                     />
                                                                 </div>
                                                                 <div className="flex items-center justify-between px-1">
@@ -1385,7 +1385,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                         {/* Amount Section for screening_credit */}
                                                         {topUpType === "screening_credit" && (
                                                             <div className="space-y-2">
-                                                                <label className="text-[15px] font-bold text-gray-900 dark:text-gray-100">
+                                                                <label className="text-[13px] font-bold text-gray-900 dark:text-gray-100">
                                                                     Screening calls to add
                                                                 </label>
                                                                 <div className="relative">
@@ -1412,7 +1412,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                                             setTopUpAmount(total);
                                                                         }}
                                                                         placeholder="Enter credits"
-                                                                        className="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-900 border-none rounded-2xl text-[16px] font-medium text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:ring-2 focus:ring-blue-500 transition-all outline-none"
+                                                                        className="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-900 border-none rounded-2xl text-[14px] font-medium text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:ring-2 focus:ring-blue-500 transition-all outline-none"
                                                                     />
                                                                 </div>
                                                                 <div className="flex items-center justify-between px-1">
@@ -1434,7 +1434,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
 
                                                         {/* Payment Method Selector */}
                                                         <div className="space-y-2">
-                                                            <label className="text-[15px] font-bold text-gray-900 dark:text-gray-100">
+                                                            <label className="text-[13px] font-bold text-gray-900 dark:text-gray-100">
                                                                 Payment method
                                                             </label>
                                                             <div className="relative">
@@ -1453,7 +1453,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                                                 </div>
                                                                             )}
                                                                         </div>
-                                                                        <span className="text-[15px] font-bold text-gray-900 dark:text-gray-100">
+                                                                        <span className="text-[13px] font-bold text-gray-900 dark:text-gray-100">
                                                                             {selectedPmForTopUp ? `•••• ${selectedPmForTopUp.card.last4}` : 'Select card'}
                                                                         </span>
                                                                     </div>
@@ -1486,7 +1486,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                                                                 </div>
                                                                                             )}
                                                                                         </div>
-                                                                                        <span className="text-[14px] font-bold text-gray-900 dark:text-gray-100">•••• {pm.card.last4}</span>
+                                                                                        <span className="text-[13px] font-bold text-gray-900 dark:text-gray-100">•••• {pm.card.last4}</span>
                                                                                     </div>
                                                                                     {selectedPmForTopUp?.id === pm.id && (
                                                                                         <Check size={16} className="text-gray-900 dark:text-gray-100" />
@@ -1504,7 +1504,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                                     setIsTopUpOpen(false)
                                                                     setIsAddPaymentOpen(true)
                                                                 }}
-                                                                className="text-[14px] font-bold text-gray-900 dark:text-gray-100 hover:opacity-70 transition-opacity flex items-center gap-2"
+                                                                className="text-[13px] font-bold text-gray-900 dark:text-gray-100 hover:opacity-70 transition-opacity flex items-center gap-2"
                                                             >
                                                                 <span className="text-lg">+</span> Add payment method
                                                             </button>
@@ -1514,14 +1514,14 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                     <div className="flex flex-col sm:flex-row gap-3 pt-4">
                                                         <Button
                                                             onClick={() => setIsTopUpOpen(false)}
-                                                            className="w-full sm:flex-1 bg-gray-50 hover:bg-gray-100 dark:bg-gray-900 dark:hover:bg-gray-800 text-gray-900 dark:text-gray-100 font-bold px-6 py-4 rounded-2xl border-none shadow-none text-[15px] transition-colors h-auto"
+                                                            className="w-full sm:flex-1 bg-gray-50 hover:bg-gray-100 dark:bg-gray-900 dark:hover:bg-gray-800 text-gray-900 dark:text-gray-100 font-bold px-6 py-4 rounded-2xl border-none shadow-none text-[13px] transition-colors h-auto"
                                                         >
                                                             Cancel
                                                         </Button>
                                                         <Button
                                                             onClick={handleTopUp}
                                                             disabled={isTopUpSubmitting || !topUpType || !topUpMinutes || !topUpAmount || !selectedPmForTopUp}
-                                                            className="w-full sm:flex-1 bg-[#1a1c1e] hover:bg-black text-white px-6 py-4 rounded-2xl text-[15px] font-bold transition-all h-auto flex items-center justify-center gap-2 shadow-lg shadow-gray-200 dark:shadow-none"
+                                                            className="w-full sm:flex-1 bg-[#1a1c1e] hover:bg-black text-white px-6 py-4 rounded-2xl text-[13px] font-bold transition-all h-auto flex items-center justify-center gap-2 shadow-lg shadow-gray-200 dark:shadow-none"
                                                         >
                                                             {isTopUpSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                                                             Continue
@@ -1534,7 +1534,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                         {orgData?.role !== "STAFF" && orgData?.current_plan && (
                                             <button
                                                 onClick={() => setIsCancelPlanModalOpen(true)}
-                                                className="text-[9px] md:text-[10px] font-bold text-gray-400 hover:text-red-500 transition-colors duration-200 text-center w-[100px] md:w-[110px] sm:w-[15%] px-1 py-1 md:px-1 md:py-1 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border border-red-100 dark:border-red-800/50 rounded-2xl"
+                                                className="text-[11px] md:text-[11px] font-bold text-gray-400 hover:text-red-500 transition-colors duration-200 text-center w-[100px] md:w-[110px] sm:w-[15%] px-1 py-1 md:px-1 md:py-1 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border border-red-100 dark:border-red-800/50 rounded-2xl"
                                             >
                                                 Cancel Subscription
                                             </button>
@@ -1563,7 +1563,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                 ) :
                     activeTab === "Billing history" ? (
                         <div className="space-y-3 pt-2">
-                            <p className="text-[15px] text-gray-500 dark:text-gray-400 pb-2">
+                            <p className="text-[13px] text-gray-500 dark:text-gray-400 pb-2">
                                 Showing invoices within the past 12 months
                             </p>
                             <div className="overflow-x-auto">
@@ -1577,7 +1577,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                             <th className="pb-4 w-10"></th>
                                         </tr>
                                     </thead>
-                                    <tbody className="text-[15px]">
+                                    <tbody className="text-[13px]">
                                         {transactions.length > 0 ? (
                                             transactions.map((tx, index) => (
                                                 <tr key={index} className="group hover:bg-gray-50/50 dark:hover:bg-gray-900/30 transition-colors">
@@ -1619,7 +1619,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                             <button
                                                                 onClick={() => handleEmailInvoice(tx.id)}
                                                                 disabled={emailingInvoiceId === tx.id}
-                                                                className="text-gray-900 dark:text-gray-100 hover:text-black font-bold text-[14px] transition-colors flex items-center gap-2"
+                                                                className="text-gray-900 dark:text-gray-100 hover:text-black font-bold text-[13px] transition-colors flex items-center gap-2"
                                                             >
                                                                 {emailingInvoiceId === tx.id ? (
                                                                     <Loader2 className="w-3 h-3 animate-spin" />
@@ -1629,12 +1629,12 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                             {tx.stripe_invoice_url ? (
                                                                 <button
                                                                     onClick={() => window.open(tx.stripe_invoice_url, '_blank')}
-                                                                    className="text-gray-900 dark:text-gray-100 hover:text-black font-bold text-[14px] transition-colors"
+                                                                    className="text-gray-900 dark:text-gray-100 hover:text-black font-bold text-[13px] transition-colors"
                                                                 >
                                                                     View
                                                                 </button>
                                                             ) : (
-                                                                <span className="text-gray-300 dark:text-gray-700 text-[14px] font-medium cursor-not-allowed">
+                                                                <span className="text-gray-300 dark:text-gray-700 text-[13px] font-medium cursor-not-allowed">
                                                                     N/A
                                                                 </span>
                                                             )}
@@ -1693,7 +1693,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                             setPmToSetDefault(pm);
                                                             setIsSetDefaultOpen(true);
                                                         }}
-                                                        className="text-gray-900 dark:text-gray-100 hover:text-black text-[14px] font-bold transition-colors"
+                                                        className="text-gray-900 dark:text-gray-100 hover:text-black text-[13px] font-bold transition-colors"
                                                     >
                                                         Set as default
                                                     </button>
@@ -1703,7 +1703,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                         setPmToDelete(pm);
                                                         setIsDeleteOpen(true);
                                                     }}
-                                                    className="text-red-500 hover:text-red-600 text-[14px] font-bold transition-colors"
+                                                    className="text-red-500 hover:text-red-600 text-[13px] font-bold transition-colors"
                                                 >
                                                     Delete
                                                 </button>
@@ -1750,10 +1750,10 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                     className="max-w-[calc(100vw-32px)] sm:max-w-[480px] p-5 sm:p-8 dark:bg-gray-950 border-gray-100 dark:border-gray-800 rounded-2xl sm:rounded-3xl gap-6 overflow-y-auto max-h-[90vh]"
                 >
                     <DialogHeader className="p-0 space-y-2 text-left">
-                        <DialogTitle className="text-[22px] font-bold text-gray-900 dark:text-gray-100">
+                        <DialogTitle className="text-[16px] font-bold text-gray-900 dark:text-gray-100">
                             Add payment method
                         </DialogTitle>
-                        <p className="text-[14px] text-gray-500 dark:text-gray-400 leading-relaxed font-medium">
+                        <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed font-medium">
                             Add your credit card details below. This card will be saved to your account and can be removed at any time.
                         </p>
                     </DialogHeader>
@@ -1765,7 +1765,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                         >
                             <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
                             <div className="flex-1 min-w-0">
-                                <h4 className="text-[14px] font-bold text-red-600 dark:text-red-400">Error</h4>
+                                <h4 className="text-[13px] font-bold text-red-600 dark:text-red-400">Error</h4>
                                 <p className="text-[13px] text-red-500 dark:text-red-400/90 font-medium mt-0.5 leading-relaxed">
                                     {addPaymentError}
                                 </p>
@@ -1776,7 +1776,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                     <div className="space-y-6">
                         {/* Card Information */}
                         <div className="space-y-2">
-                            <label className="text-[15px] font-bold text-gray-900 dark:text-gray-100">
+                            <label className="text-[13px] font-bold text-gray-900 dark:text-gray-100">
                                 Card information <span className="text-red-500">*</span>
                             </label>
                             <div className="relative">
@@ -1787,7 +1787,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                         </div>
                                         <div ref={cardNumberContainerRef} className="flex-1" />
                                     </div>
-                                    <div className="flex gap-3 text-[15px] font-medium text-gray-400 dark:text-gray-500 whitespace-nowrap w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-2 sm:pt-0 border-gray-100 dark:border-gray-800">
+                                    <div className="flex gap-3 text-[13px] font-medium text-gray-400 dark:text-gray-500 whitespace-nowrap w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-2 sm:pt-0 border-gray-100 dark:border-gray-800">
                                         <div ref={cardExpiryContainerRef} className="w-16" />
                                         <div ref={cardCvcContainerRef} className="w-12" />
                                     </div>
@@ -1797,7 +1797,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
 
                         {/* Name on Card */}
                         <div className="space-y-2">
-                            <label className="text-[15px] font-bold text-gray-900 dark:text-gray-100">
+                            <label className="text-[13px] font-bold text-gray-900 dark:text-gray-100">
                                 Name on card <span className="text-red-500">*</span>
                             </label>
                             <input
@@ -1805,20 +1805,20 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                 value={cardholderName}
                                 onChange={(e) => setCardholderName(e.target.value)}
                                 placeholder="e.g. John Doe"
-                                className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[15px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500"
+                                className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[13px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500"
                             />
                         </div>
 
                         {/* Billing Address */}
                         <div className="space-y-4">
-                            <label className="text-[15px] font-bold text-gray-900 dark:text-gray-100">
+                            <label className="text-[13px] font-bold text-gray-900 dark:text-gray-100">
                                 Billing address
                             </label>
                             <div className="space-y-3">
                                 <div className="relative" ref={dropdownRef}>
                                     <div
                                         onClick={() => setIsCountryOpen(!isCountryOpen)}
-                                        className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[15px] font-medium text-gray-900 dark:text-gray-100 flex items-center justify-between cursor-pointer hover:border-gray-300 dark:hover:border-gray-700 transition-colors"
+                                        className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[13px] font-medium text-gray-900 dark:text-gray-100 flex items-center justify-between cursor-pointer hover:border-gray-300 dark:hover:border-gray-700 transition-colors"
                                     >
                                         <span className={selectedCountry ? "text-gray-900 dark:text-gray-100" : "text-gray-400 dark:text-gray-500"}>
                                             {selectedCountry ? selectedCountry.country : "Country"} <span className="text-red-500">*</span>
@@ -1837,7 +1837,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                         placeholder=""
                                                         value={countrySearch}
                                                         onChange={(e) => setCountrySearch(e.target.value)}
-                                                        className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-2.5 pl-10 pr-4 text-[15px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow"
+                                                        className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-2.5 pl-10 pr-4 text-[13px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow"
                                                     />
                                                 </div>
                                             </div>
@@ -1851,7 +1851,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                                 setIsCountryOpen(false);
                                                                 setCountrySearch("");
                                                             }}
-                                                            className="px-6 py-3 text-[15px] font-medium text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer transition-colors"
+                                                            className="px-6 py-3 text-[13px] font-medium text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer transition-colors"
                                                         >
                                                             {c.country}
                                                         </div>
@@ -1870,14 +1870,14 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                     value={addressLine1}
                                     onChange={(e) => setAddressLine1(e.target.value)}
                                     placeholder="Address line 1 *"
-                                    className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[15px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500"
+                                    className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[13px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500"
                                 />
                                 <input
                                     type="text"
                                     value={addressLine2}
                                     onChange={(e) => setAddressLine2(e.target.value)}
                                     placeholder="Address line 2"
-                                    className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[15px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500"
+                                    className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[13px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500"
                                 />
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <input
@@ -1885,14 +1885,14 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                         value={city}
                                         onChange={(e) => setCity(e.target.value)}
                                         placeholder="City"
-                                        className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[15px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500"
+                                        className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[13px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500"
                                     />
                                     <input
                                         type="text"
                                         value={postalCode}
                                         onChange={(e) => setPostalCode(e.target.value)}
                                         placeholder="Postal code"
-                                        className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[15px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500"
+                                        className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[13px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500"
                                     />
                                 </div>
                                 <input
@@ -1900,7 +1900,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                     value={stateRegion}
                                     onChange={(e) => setStateRegion(e.target.value)}
                                     placeholder="State, county, province, or region"
-                                    className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[15px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500"
+                                    className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[13px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow placeholder:text-gray-400 dark:placeholder:text-gray-500"
                                 />
                             </div>
                         </div>
@@ -1915,7 +1915,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                             </div>
                             <span
                                 onClick={() => setIsDefault(!isDefault)}
-                                className="text-[15px] font-medium text-gray-900 dark:text-gray-100 cursor-pointer select-none"
+                                className="text-[13px] font-medium text-gray-900 dark:text-gray-100 cursor-pointer select-none"
                             >
                                 Set as default payment method
                             </span>
@@ -1925,7 +1925,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                     <div className="flex flex-col sm:flex-row justify-end gap-3 pt-2">
                         <Button
                             onClick={() => setIsAddPaymentOpen(false)}
-                            className="w-full sm:w-auto bg-gray-100 hover:bg-gray-200 text-gray-900 font-bold px-6 py-2.5 rounded-xl border-none shadow-none text-[15px] transition-colors dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 h-auto order-2 sm:order-1"
+                            className="w-full sm:w-auto bg-gray-100 hover:bg-gray-200 text-gray-900 font-bold px-6 py-2.5 rounded-xl border-none shadow-none text-[13px] transition-colors dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 h-auto order-2 sm:order-1"
                             disabled={isSubmitting}
                         >
                             Cancel
@@ -1933,7 +1933,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                         <Button
                             onClick={handleAddPaymentMethod}
                             disabled={isSubmitting}
-                            className="w-full sm:w-auto bg-[#1a1c1e] hover:bg-black text-white px-6 py-2.5 rounded-xl text-[15px] font-bold transition-colors dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white h-auto flex items-center justify-center gap-2 order-1 sm:order-2"
+                            className="w-full sm:w-auto bg-[#1a1c1e] hover:bg-black text-white px-6 py-2.5 rounded-xl text-[13px] font-bold transition-colors dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white h-auto flex items-center justify-center gap-2 order-1 sm:order-2"
                         >
                             {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                             Add payment method
@@ -2003,10 +2003,10 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
             <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
                 <DialogContent className="max-w-[calc(100vw-32px)] sm:max-w-[400px] p-6 sm:p-8 dark:bg-gray-950 border-gray-100 dark:border-gray-800 rounded-2xl sm:rounded-3xl gap-6">
                     <DialogHeader className="p-0 space-y-2 text-left">
-                        <DialogTitle className="text-[22px] font-bold text-gray-900 dark:text-gray-100">
+                        <DialogTitle className="text-[16px] font-bold text-gray-900 dark:text-gray-100">
                             Delete payment method?
                         </DialogTitle>
-                        <p className="text-[14px] text-gray-500 dark:text-gray-400 leading-relaxed font-medium">
+                        <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed font-medium">
                             Are you sure you want to delete this payment method? This action cannot be undone.
                         </p>
                     </DialogHeader>
@@ -2014,7 +2014,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                     <div className="flex flex-col sm:flex-row justify-end gap-3 pt-2">
                         <Button
                             onClick={() => setIsDeleteOpen(false)}
-                            className="w-full sm:w-auto bg-gray-100 hover:bg-gray-200 text-gray-900 font-bold px-6 py-2.5 rounded-xl border-none shadow-none text-[15px] transition-colors dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 h-auto order-2 sm:order-1"
+                            className="w-full sm:w-auto bg-gray-100 hover:bg-gray-200 text-gray-900 font-bold px-6 py-2.5 rounded-xl border-none shadow-none text-[13px] transition-colors dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 h-auto order-2 sm:order-1"
                             disabled={isDeleting}
                         >
                             Cancel
@@ -2022,7 +2022,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                         <Button
                             onClick={handleDeletePaymentMethod}
                             disabled={isDeleting}
-                            className="w-full sm:w-auto bg-red-500 hover:bg-red-600 text-white px-6 py-2.5 rounded-xl text-[15px] font-bold transition-colors h-auto flex items-center justify-center gap-2 order-1 sm:order-2"
+                            className="w-full sm:w-auto bg-red-500 hover:bg-red-600 text-white px-6 py-2.5 rounded-xl text-[13px] font-bold transition-colors h-auto flex items-center justify-center gap-2 order-1 sm:order-2"
                         >
                             {isDeleting && <Loader2 className="w-4 h-4 animate-spin" />}
                             Continue
@@ -2071,10 +2071,10 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                     AI Applicant Call Plans
                                 </h2>
                                 <div className="w-14 h-1 bg-gray-900 dark:bg-gray-100 rounded-full mx-auto my-1" />
-                                <p className="m-0 text-base sm:text-[17px] text-gray-600 dark:text-gray-400 font-medium max-w-xl">
+                                <p className="m-0 text-base sm:text-[14px] text-gray-600 dark:text-gray-400 font-medium max-w-xl">
                                     No Call. No Charge.
                                 </p>
-                                <p className="m-0 text-[13px] sm:text-[14px] text-gray-500 dark:text-gray-400 font-normal">
+                                <p className="m-0 text-[13px] sm:text-[13px] text-gray-500 dark:text-gray-400 font-normal">
                                     WhatsApp + SMS document requests &middot; Auto ATS sync &middot; Recruiter alerts
                                 </p>
                                 <div className="inline-block bg-black text-white dark:bg-white dark:text-gray-900 text-[13px] font-semibold px-5 py-1.5 rounded-full mt-1">
@@ -2087,7 +2087,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                     AI Call Plans
                                 </h2>
                                 <div className="w-14 h-1 bg-gray-900 dark:bg-gray-100 rounded-full mx-auto my-1" />
-                                <p className="m-0 text-base sm:text-[17px] text-gray-600 dark:text-gray-400 font-medium max-w-xl">
+                                <p className="m-0 text-base sm:text-[14px] text-gray-600 dark:text-gray-400 font-medium max-w-xl">
                                     Monthly AI voice minutes, scaled to your call volume.
                                 </p>
                             </div>
@@ -2233,7 +2233,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                     <Button
                                         onClick={handleContactSales}
                                         disabled={isContactSalesSubmitting}
-                                        className="bg-[#1a1c1e] hover:bg-black text-white px-8 py-2.5 rounded-xl text-[15px] font-bold transition-colors dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white h-auto flex items-center gap-2"
+                                        className="bg-[#1a1c1e] hover:bg-black text-white px-8 py-2.5 rounded-xl text-[13px] font-bold transition-colors dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white h-auto flex items-center gap-2"
                                     >
                                         {isContactSalesSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                                         Contact Sales
@@ -2241,7 +2241,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                     <Button
                                         variant="ghost"
                                         onClick={() => setIsSubscriptionModalOpen(false)}
-                                        className="bg-gray-100 hover:bg-gray-200 text-gray-900 font-bold px-6 py-2.5 rounded-xl border-none shadow-none text-[15px] transition-colors dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 h-auto"
+                                        className="bg-gray-100 hover:bg-gray-200 text-gray-900 font-bold px-6 py-2.5 rounded-xl border-none shadow-none text-[13px] transition-colors dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 h-auto"
                                     >
                                         Cancel
                                     </Button>
@@ -2250,7 +2250,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                         ) : (
                             <div ref={paymentSectionRef} className="max-w-md mx-auto w-full space-y-4">
                                 <div className="space-y-2">
-                                    <label className="text-[15px] font-bold text-gray-900 dark:text-gray-100">
+                                    <label className="text-[13px] font-bold text-gray-900 dark:text-gray-100">
                                         Payment method
                                     </label>
                                     <div className="relative">
@@ -2269,7 +2269,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                         </div>
                                                     )}
                                                 </div>
-                                                <span className="text-[15px] font-bold text-gray-900 dark:text-gray-100">
+                                                <span className="text-[13px] font-bold text-gray-900 dark:text-gray-100">
                                                     {selectedPmForSubscription ? `•••• ${selectedPmForSubscription.card.last4}` : 'Select card'}
                                                 </span>
                                             </div>
@@ -2302,7 +2302,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                                         </div>
                                                                     )}
                                                                 </div>
-                                                                <span className="text-[14px] font-medium text-gray-900 dark:text-gray-100">•••• {pm.card.last4}</span>
+                                                                <span className="text-[13px] font-medium text-gray-900 dark:text-gray-100">•••• {pm.card.last4}</span>
                                                             </div>
                                                             {selectedPmForSubscription?.id === pm.id && (
                                                                 <Check size={14} className="text-gray-900 dark:text-gray-100" />
@@ -2319,7 +2319,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                 setIsTopUpOpen(false)
                                                 setIsAddPaymentOpen(true)
                                             }}
-                                            className="text-[14px] font-bold text-gray-900 dark:text-gray-100 hover:text-black dark:hover:text-white transition-colors"
+                                            className="text-[13px] font-bold text-gray-900 dark:text-gray-100 hover:text-black dark:hover:text-white transition-colors"
                                         >
                                             + Add payment method
                                         </button>
@@ -2329,14 +2329,14 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                 <div className="flex justify-end gap-3 pt-6">
                                     <Button
                                         onClick={() => setIsSubscriptionModalOpen(false)}
-                                        className="bg-gray-100 hover:bg-gray-200 text-gray-900 font-bold px-6 py-2.5 rounded-xl border-none shadow-none text-[15px] transition-colors dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 h-auto"
+                                        className="bg-gray-100 hover:bg-gray-200 text-gray-900 font-bold px-6 py-2.5 rounded-xl border-none shadow-none text-[13px] transition-colors dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 h-auto"
                                     >
                                         Cancel
                                     </Button>
                                     <Button
                                         onClick={handleCreateSubscription}
                                         disabled={isSubscriptionSubmitting || !selectedPlan || !selectedPmForSubscription}
-                                        className="bg-[#1a1c1e] hover:bg-black text-white px-8 py-2.5 rounded-xl text-[15px] font-bold transition-colors dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white h-auto flex items-center gap-2"
+                                        className="bg-[#1a1c1e] hover:bg-black text-white px-8 py-2.5 rounded-xl text-[13px] font-bold transition-colors dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white h-auto flex items-center gap-2"
                                     >
                                         {isSubscriptionSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                                         Create Subscription Plan
@@ -2395,10 +2395,10 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                             AI Applicant Call Plans
                                         </h2>
                                         <div className="w-14 h-1 bg-gray-900 dark:bg-gray-100 rounded-full mx-auto my-1" />
-                                        <p className="m-0 text-base sm:text-[17px] text-gray-600 dark:text-gray-400 font-medium max-w-xl">
+                                        <p className="m-0 text-base sm:text-[14px] text-gray-600 dark:text-gray-400 font-medium max-w-xl">
                                             No Call. No Charge.
                                         </p>
-                                        <p className="m-0 text-[13px] sm:text-[14px] text-gray-500 dark:text-gray-400 font-normal">
+                                        <p className="m-0 text-[13px] sm:text-[13px] text-gray-500 dark:text-gray-400 font-normal">
                                             WhatsApp + SMS document requests &middot; Auto ATS sync &middot; Recruiter alerts
                                         </p>
                                         <div className="inline-block bg-black text-white dark:bg-white dark:text-gray-900 text-[13px] font-semibold px-5 py-1.5 rounded-full mt-1">
@@ -2411,7 +2411,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                             AI Call Plans
                                         </h2>
                                         <div className="w-14 h-1 bg-gray-900 dark:bg-gray-100 rounded-full mx-auto my-1" />
-                                        <p className="m-0 text-base sm:text-[17px] text-gray-600 dark:text-gray-400 font-medium max-w-xl">
+                                        <p className="m-0 text-base sm:text-[14px] text-gray-600 dark:text-gray-400 font-medium max-w-xl">
                                             Monthly AI voice minutes, scaled to your call volume.
                                         </p>
                                     </div>
@@ -2550,7 +2550,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                             <Button
                                                 onClick={handleContactSales}
                                                 disabled={isContactSalesSubmitting}
-                                                className="bg-[#1a1c1e] hover:bg-black text-white px-8 py-2.5 rounded-xl text-[15px] font-bold transition-colors dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white h-auto flex items-center gap-2"
+                                                className="bg-[#1a1c1e] hover:bg-black text-white px-8 py-2.5 rounded-xl text-[13px] font-bold transition-colors dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white h-auto flex items-center gap-2"
                                             >
                                                 {isContactSalesSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                                                 Contact Sales
@@ -2558,7 +2558,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                             <Button
                                                 variant="ghost"
                                                 onClick={() => setIsUpdateSubscriptionModalOpen(false)}
-                                                className="bg-gray-100 hover:bg-gray-200 text-gray-900 font-bold px-6 py-2.5 rounded-xl border-none shadow-none text-[15px] transition-colors dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 h-auto"
+                                                className="bg-gray-100 hover:bg-gray-200 text-gray-900 font-bold px-6 py-2.5 rounded-xl border-none shadow-none text-[13px] transition-colors dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 h-auto"
                                             >
                                                 Cancel
                                             </Button>
@@ -2567,7 +2567,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                 ) : (
                                     <div ref={paymentSectionRef} className="max-w-md mx-auto w-full space-y-4">
                                         <div className="space-y-2">
-                                            <label className="text-[15px] font-bold text-gray-900 dark:text-gray-100">
+                                            <label className="text-[13px] font-bold text-gray-900 dark:text-gray-100">
                                                 Payment method
                                             </label>
                                             <div className="relative">
@@ -2586,7 +2586,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                                 </div>
                                                             )}
                                                         </div>
-                                                        <span className="text-[15px] font-bold text-gray-900 dark:text-gray-100">
+                                                        <span className="text-[13px] font-bold text-gray-900 dark:text-gray-100">
                                                             {selectedPmForSubscription ? `•••• ${selectedPmForSubscription.card.last4}` : 'Select card'}
                                                         </span>
                                                     </div>
@@ -2619,7 +2619,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                                                 </div>
                                                                             )}
                                                                         </div>
-                                                                        <span className="text-[14px] font-medium text-gray-900 dark:text-gray-100">•••• {pm.card.last4}</span>
+                                                                        <span className="text-[13px] font-medium text-gray-900 dark:text-gray-100">•••• {pm.card.last4}</span>
                                                                     </div>
                                                                     {selectedPmForSubscription?.id === pm.id && (
                                                                         <Check size={14} className="text-gray-900 dark:text-gray-100" />
@@ -2636,7 +2636,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                                         setIsTopUpOpen(false)
                                                         setIsAddPaymentOpen(true)
                                                     }}
-                                                    className="text-[14px] font-bold text-gray-900 dark:text-gray-100 hover:text-black dark:hover:text-white transition-colors"
+                                                    className="text-[13px] font-bold text-gray-900 dark:text-gray-100 hover:text-black dark:hover:text-white transition-colors"
                                                 >
                                                     + Add payment method
                                                 </button>
@@ -2646,14 +2646,14 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                                         <div className="flex justify-end gap-3 pt-6">
                                             <Button
                                                 onClick={() => setIsUpdateSubscriptionModalOpen(false)}
-                                                className="bg-gray-100 hover:bg-gray-200 text-gray-900 font-bold px-6 py-2.5 rounded-xl border-none shadow-none text-[15px] transition-colors dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 h-auto"
+                                                className="bg-gray-100 hover:bg-gray-200 text-gray-900 font-bold px-6 py-2.5 rounded-xl border-none shadow-none text-[13px] transition-colors dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 h-auto"
                                             >
                                                 Cancel
                                             </Button>
                                             <Button
                                                 onClick={handleUpdateSubscription}
                                                 disabled={isUpdateSubmitting || !selectedPlan || !selectedPmForSubscription}
-                                                className="bg-[#1a1c1e] hover:bg-black text-white px-8 py-2.5 rounded-xl text-[15px] font-bold transition-colors dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white h-auto flex items-center gap-2"
+                                                className="bg-[#1a1c1e] hover:bg-black text-white px-8 py-2.5 rounded-xl text-[13px] font-bold transition-colors dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white h-auto flex items-center gap-2"
                                             >
                                                 {isUpdateSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                                                 Update Subscription Plan
@@ -2670,10 +2670,10 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
             <Dialog open={isCancelPlanModalOpen} onOpenChange={setIsCancelPlanModalOpen}>
                 <DialogContent className="max-w-[calc(100vw-32px)] sm:max-w-[400px] p-6 sm:p-8 dark:bg-gray-950 border-gray-100 dark:border-gray-800 rounded-2xl sm:rounded-3xl gap-6">
                     <DialogHeader className="p-0 space-y-2 text-left">
-                        <DialogTitle className="text-[22px] font-bold text-gray-900 dark:text-gray-100 text-center">
+                        <DialogTitle className="text-[16px] font-bold text-gray-900 dark:text-gray-100 text-center">
                             Cancel plan confirmation
                         </DialogTitle>
-                        <p className="text-[14px] text-gray-500 dark:text-gray-400 leading-relaxed font-medium text-center pt-2">
+                        <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed font-medium text-center pt-2">
                             Are you sure you want to cancel your current subscription plan?
                         </p>
                     </DialogHeader>
@@ -2681,7 +2681,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                     <div className="flex flex-col sm:flex-row justify-end gap-3 pt-2">
                         <Button
                             onClick={() => setIsCancelPlanModalOpen(false)}
-                            className="w-full sm:w-auto bg-gray-100 hover:bg-gray-200 text-gray-900 font-bold px-6 py-2.5 rounded-xl border-none shadow-none text-[15px] transition-colors dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 h-auto order-2 sm:order-1"
+                            className="w-full sm:w-auto bg-gray-100 hover:bg-gray-200 text-gray-900 font-bold px-6 py-2.5 rounded-xl border-none shadow-none text-[13px] transition-colors dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 h-auto order-2 sm:order-1"
                             disabled={isCancellingPlan}
                         >
                             Cancel
@@ -2689,7 +2689,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                         <Button
                             onClick={handleCancelPlan}
                             disabled={isCancellingPlan}
-                            className="w-full sm:w-auto bg-[#1a1c1e] hover:bg-black text-white px-6 py-2.5 rounded-xl text-[15px] font-bold transition-colors dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white h-auto flex items-center justify-center gap-2 order-1 sm:order-2"
+                            className="w-full sm:w-auto bg-[#1a1c1e] hover:bg-black text-white px-6 py-2.5 rounded-xl text-[13px] font-bold transition-colors dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white h-auto flex items-center justify-center gap-2 order-1 sm:order-2"
                         >
                             {isCancellingPlan && <Loader2 className="w-4 h-4 animate-spin" />}
                             Continue
@@ -2702,10 +2702,10 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
             <Dialog open={isSetDefaultOpen} onOpenChange={setIsSetDefaultOpen}>
                 <DialogContent className="max-w-[calc(100vw-32px)] sm:max-w-[400px] p-6 sm:p-8 dark:bg-gray-950 border-gray-100 dark:border-gray-800 rounded-2xl sm:rounded-3xl gap-6">
                     <DialogHeader className="p-0 space-y-2 text-left">
-                        <DialogTitle className="text-[22px] font-bold text-gray-900 dark:text-gray-100">
+                        <DialogTitle className="text-[16px] font-bold text-gray-900 dark:text-gray-100">
                             Set as default?
                         </DialogTitle>
-                        <p className="text-[14px] text-gray-500 dark:text-gray-400 leading-relaxed font-medium">
+                        <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed font-medium">
                             Are you sure you want to set this payment method as your default for future payments?
                         </p>
                     </DialogHeader>
@@ -2713,7 +2713,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                     <div className="flex flex-col sm:flex-row justify-end gap-3 pt-2">
                         <Button
                             onClick={() => setIsSetDefaultOpen(false)}
-                            className="w-full sm:w-auto bg-gray-100 hover:bg-gray-200 text-gray-900 font-bold px-6 py-2.5 rounded-xl border-none shadow-none text-[15px] transition-colors dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 h-auto order-2 sm:order-1"
+                            className="w-full sm:w-auto bg-gray-100 hover:bg-gray-200 text-gray-900 font-bold px-6 py-2.5 rounded-xl border-none shadow-none text-[13px] transition-colors dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 h-auto order-2 sm:order-1"
                             disabled={isSettingDefault}
                         >
                             Cancel
@@ -2721,7 +2721,7 @@ export function BillingContent({ blockedStep = null }: BillingContentProps) {
                         <Button
                             onClick={handleSetDefaultPaymentMethod}
                             disabled={isSettingDefault}
-                            className="w-full sm:w-auto bg-[#1a1c1e] hover:bg-black text-white px-6 py-2.5 rounded-xl text-[15px] font-bold transition-colors dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white h-auto flex items-center justify-center gap-2 order-1 sm:order-2"
+                            className="w-full sm:w-auto bg-[#1a1c1e] hover:bg-black text-white px-6 py-2.5 rounded-xl text-[13px] font-bold transition-colors dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white h-auto flex items-center justify-center gap-2 order-1 sm:order-2"
                         >
                             {isSettingDefault && <Loader2 className="w-4 h-4 animate-spin" />}
                             Set as default

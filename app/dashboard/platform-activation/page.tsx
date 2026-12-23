@@ -224,7 +224,7 @@ export default function PlatformActivationPage() {
                 setElements(els);
                 const style = {
                     base: {
-                        fontSize: '15px',
+                        fontSize: '13px',
                         color: '#000000',
                         fontFamily: 'Inter, sans-serif',
                         '::placeholder': { color: '#9ca3af' },
@@ -430,7 +430,7 @@ export default function PlatformActivationPage() {
                             </div>
                             <div className="space-y-2">
                                 <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">Verification Pending</h2>
-                                <p className="text-[15px] font-medium text-gray-500 dark:text-gray-400 leading-relaxed">
+                                <p className="text-[13px] font-medium text-gray-500 dark:text-gray-400 leading-relaxed">
                                     Your Business data is still waiting for verification. Please come back later.
                                 </p>
                             </div>
@@ -442,7 +442,7 @@ export default function PlatformActivationPage() {
                         <div className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-3xl p-8 shadow-sm space-y-8">
                             <div className="space-y-2">
                                 <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Platform Activation</h1>
-                                <p className="text-gray-500 dark:text-gray-400 text-[15px]">
+                                <p className="text-gray-500 dark:text-gray-400 text-[13px]">
                                     To enable your AI Call and start engaging applicants, a one-off setup fee is required.
                                     This fee is credited back as free calling minutes after 12 months.
                                 </p>
@@ -456,7 +456,7 @@ export default function PlatformActivationPage() {
                             {/* Payment Method Selector */}
                             <div className="space-y-4">
                                 <div className="space-y-2">
-                                    <label className="text-[15px] font-semibold text-gray-900 dark:text-gray-100">
+                                    <label className="text-[13px] font-semibold text-gray-900 dark:text-gray-100">
                                         Payment Method
                                     </label>
                                     <div className="relative">
@@ -475,7 +475,7 @@ export default function PlatformActivationPage() {
                                                         </div>
                                                     )}
                                                 </div>
-                                                <span className="text-[15px] font-bold text-gray-900 dark:text-gray-100">
+                                                <span className="text-[13px] font-bold text-gray-900 dark:text-gray-100">
                                                     {selectedPm ? `•••• ${selectedPm.card.last4}` : 'Select card'}
                                                 </span>
                                             </div>
@@ -508,7 +508,7 @@ export default function PlatformActivationPage() {
                                                                         </div>
                                                                     )}
                                                                 </div>
-                                                                <span className="text-[14px] font-medium text-gray-900 dark:text-gray-100">•••• {pm.card.last4}</span>
+                                                                <span className="text-[13px] font-medium text-gray-900 dark:text-gray-100">•••• {pm.card.last4}</span>
                                                             </div>
                                                             {selectedPm?.id === pm.id && (
                                                                 <Check size={14} className="text-gray-900 dark:text-gray-100" />
@@ -522,7 +522,7 @@ export default function PlatformActivationPage() {
                                     <div className="flex justify-end pt-1">
                                         <button
                                             onClick={() => setIsAddPaymentOpen(true)}
-                                            className="text-[14px] font-semibold text-gray-900 dark:text-gray-100 hover:text-black dark:hover:text-white transition-colors"
+                                            className="text-[13px] font-semibold text-gray-900 dark:text-gray-100 hover:text-black dark:hover:text-white transition-colors"
                                         >
                                             + Add payment method
                                         </button>
@@ -553,10 +553,10 @@ export default function PlatformActivationPage() {
             }}>
                 <DialogContent className="max-w-[calc(100vw-32px)] sm:max-w-[480px] p-5 sm:p-8 dark:bg-gray-950 border-gray-100 dark:border-gray-800 rounded-2xl sm:rounded-3xl gap-6 overflow-y-auto max-h-[90vh]">
                     <DialogHeader className="p-0 space-y-2 text-left">
-                        <DialogTitle className="text-[22px] font-bold text-gray-900 dark:text-gray-100">
+                        <DialogTitle className="text-[16px] font-bold text-gray-900 dark:text-gray-100">
                             Add payment method
                         </DialogTitle>
-                        <p className="text-[14px] text-gray-500 dark:text-gray-400 leading-relaxed font-medium">
+                        <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed font-medium">
                             Add your credit card details below. This card will be saved to your account.
                         </p>
                     </DialogHeader>
@@ -568,7 +568,7 @@ export default function PlatformActivationPage() {
                         >
                             <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
                             <div className="flex-1 min-w-0">
-                                <h4 className="text-[14px] font-bold text-red-600 dark:text-red-400">Error</h4>
+                                <h4 className="text-[13px] font-bold text-red-600 dark:text-red-400">Error</h4>
                                 <p className="text-[13px] text-red-500 dark:text-red-400/90 font-medium mt-0.5 leading-relaxed">
                                     {addPaymentError}
                                 </p>
@@ -578,7 +578,7 @@ export default function PlatformActivationPage() {
 
                     <div className="space-y-6">
                         <div className="space-y-2">
-                            <label className="text-[15px] font-bold text-gray-900 dark:text-gray-100">Card information <span className="text-red-500">*</span></label>
+                            <label className="text-[13px] font-bold text-gray-900 dark:text-gray-100">Card information <span className="text-red-500">*</span></label>
                             <div className="border border-gray-200 dark:border-gray-800 rounded-xl bg-white dark:bg-gray-950 px-4 py-3 focus-within:ring-1 focus-within:ring-gray-300 dark:focus-within:ring-gray-700 transition-shadow">
                                 <div ref={cardNumberContainerRef} className="mb-3" />
                                 <div className="flex gap-4">
@@ -589,23 +589,23 @@ export default function PlatformActivationPage() {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[15px] font-bold text-gray-900 dark:text-gray-100">Name on card <span className="text-red-500">*</span></label>
+                            <label className="text-[13px] font-bold text-gray-900 dark:text-gray-100">Name on card <span className="text-red-500">*</span></label>
                             <input
                                 type="text"
                                 value={cardholderName}
                                 onChange={(e) => setCardholderName(e.target.value)}
                                 placeholder="e.g. John Doe"
-                                className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[15px] font-medium focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow"
+                                className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[13px] font-medium focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow"
                             />
                         </div>
 
                         <div className="space-y-4">
-                            <label className="text-[15px] font-bold text-gray-900 dark:text-gray-100">Billing address</label>
+                            <label className="text-[13px] font-bold text-gray-900 dark:text-gray-100">Billing address</label>
                             <div className="space-y-3">
                                 <div className="relative">
                                     <div
                                         onClick={() => setIsCountryOpen(!isCountryOpen)}
-                                        className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[15px] font-medium flex items-center justify-between cursor-pointer"
+                                        className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[13px] font-medium flex items-center justify-between cursor-pointer"
                                     >
                                         <span className={selectedCountry ? "text-gray-900 dark:text-gray-100" : "text-gray-400 dark:text-gray-500"}>
                                             {selectedCountry ? selectedCountry.country : "Country"} <span className="text-red-500">*</span>
@@ -623,7 +623,7 @@ export default function PlatformActivationPage() {
                                                         placeholder="Search country..."
                                                         value={countrySearch}
                                                         onChange={(e) => setCountrySearch(e.target.value)}
-                                                        className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-2.5 pl-10 pr-4 text-[15px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow"
+                                                        className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-2.5 pl-10 pr-4 text-[13px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:focus:ring-gray-700 transition-shadow"
                                                     />
                                                 </div>
                                             </div>
@@ -639,7 +639,7 @@ export default function PlatformActivationPage() {
                                                             setIsCountryOpen(false);
                                                             setCountrySearch("");
                                                         }}
-                                                        className="px-6 py-3 text-[15px] font-medium text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer transition-colors flex items-center justify-between"
+                                                        className="px-6 py-3 text-[13px] font-medium text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer transition-colors flex items-center justify-between"
                                                     >
                                                         <div className="flex items-center gap-2 w-full">
                                                             <span className="text-gray-400 dark:text-gray-500 font-normal text-xs">{c.country_code}</span>
@@ -659,7 +659,7 @@ export default function PlatformActivationPage() {
                                     value={addressLine1}
                                     onChange={(e) => setAddressLine1(e.target.value)}
                                     placeholder="Address line 1 *"
-                                    className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[15px]"
+                                    className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[13px]"
                                 />
                                 <div className="grid grid-cols-2 gap-3">
                                     <input
@@ -667,14 +667,14 @@ export default function PlatformActivationPage() {
                                         value={city}
                                         onChange={(e) => setCity(e.target.value)}
                                         placeholder="City"
-                                        className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[15px]"
+                                        className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[13px]"
                                     />
                                     <input
                                         type="text"
                                         value={postalCode}
                                         onChange={(e) => setPostalCode(e.target.value)}
                                         placeholder="Postal code"
-                                        className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[15px]"
+                                        className="w-full bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl py-3 px-4 text-[13px]"
                                     />
                                 </div>
                             </div>

@@ -218,7 +218,7 @@ export default function VoicesPage() {
                                                         <h3 className="font-semibold text-lg text-gray-900 dark:text-gray-100 truncate">
                                                             {voice.name}
                                                         </h3>
-                                                        <span className={`text-[10px] px-2 py-0.5 rounded-full uppercase font-bold tracking-wider ${voice.gender === 'male' ? 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400' :
+                                                        <span className={`text-[11px] px-2 py-0.5 rounded-full uppercase font-bold tracking-wider ${voice.gender === 'male' ? 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400' :
                                                             voice.gender === 'female' ? 'bg-pink-100 text-pink-600 dark:bg-pink-900/30 dark:text-pink-400' :
                                                                 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
                                                             }`}>

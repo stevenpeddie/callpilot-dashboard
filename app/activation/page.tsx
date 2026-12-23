@@ -1895,7 +1895,7 @@ export default function ActivationPage() {
                                                 onClick={() => setIsCountryOpen(!isCountryOpen)}
                                                 className={`w-full bg-white dark:bg-gray-800 border ${validationErrors.country ? "border-red-500 focus-visible:ring-red-500" : "border-input"} rounded-md h-10 px-3 flex items-center justify-between cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition-colors`}
                                             >
-                                                <span className={org.country ? "text-gray-900 dark:text-gray-100 text-[14px]" : "text-gray-400 dark:text-gray-500 text-[14px]"}>
+                                                <span className={org.country ? "text-gray-900 dark:text-gray-100 text-[13px]" : "text-gray-400 dark:text-gray-500 text-[13px]"}>
                                                     {org.country ? `${org.country_iso_code ? `(${org.country_iso_code}) ` : ""}${org.country}` : "Select country"}
                                                 </span>
                                                 <ChevronsUpDown size={16} className="text-gray-400" />
@@ -1915,7 +1915,7 @@ export default function ActivationPage() {
                                                                 placeholder="Search country..."
                                                                 value={countrySearch}
                                                                 onChange={(e) => setCountrySearch(e.target.value)}
-                                                                className="w-full bg-white dark:bg-gray-800 border-none py-1.5 pl-9 pr-4 text-[14px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-0"
+                                                                className="w-full bg-white dark:bg-gray-800 border-none py-1.5 pl-9 pr-4 text-[13px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-0"
                                                             />
                                                         </div>
                                                     </div>
@@ -1930,7 +1930,7 @@ export default function ActivationPage() {
                                                                         setCountrySearch("");
                                                                         clearValidationError("country");
                                                                     }}
-                                                                    className="px-4 py-2.5 text-[14px] font-medium text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors flex items-center justify-between"
+                                                                    className="px-4 py-2.5 text-[13px] font-medium text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors flex items-center justify-between"
                                                                 >
                                                                     <div className="flex items-center justify-between gap-2 w-full">
                                                                         <span className="text-gray-400 dark:text-gray-500 font-normal text-xs">{c.country_code}</span>
@@ -2431,7 +2431,7 @@ export default function ActivationPage() {
                                                                 onClick={() => setIsUKPhoneCodeOpen(!isUKPhoneCodeOpen)}
                                                                 className="w-[120px] bg-white dark:bg-gray-800 border border-input rounded-md h-10 px-3 flex items-center justify-between cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition-colors"
                                                             >
-                                                                <span className="text-gray-900 dark:text-gray-100 text-[14px] font-bold">
+                                                                <span className="text-gray-900 dark:text-gray-100 text-[13px] font-bold">
                                                                     {ukSelectedPhoneCode}
                                                                 </span>
                                                                 <ChevronsUpDown size={14} className="text-gray-400" />
@@ -2448,7 +2448,7 @@ export default function ActivationPage() {
                                                                                 placeholder="Search code..."
                                                                                 value={ukPhoneCodeSearch}
                                                                                 onChange={(e) => setUkPhoneCodeSearch(e.target.value)}
-                                                                                className="w-full bg-white dark:bg-gray-800 border-none py-1.5 pl-9 pr-4 text-[14px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-0"
+                                                                                className="w-full bg-white dark:bg-gray-800 border-none py-1.5 pl-9 pr-4 text-[13px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-0"
                                                                             />
                                                                         </div>
                                                                     </div>
@@ -2475,7 +2475,7 @@ export default function ActivationPage() {
                                                                                             }));
                                                                                         }
                                                                                     }}
-                                                                                    className="px-4 py-2.5 text-[14px] font-medium text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors flex items-center justify-between"
+                                                                                    className="px-4 py-2.5 text-[13px] font-medium text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors flex items-center justify-between"
                                                                                 >
                                                                                     <div className="flex items-center justify-between gap-2 w-full truncate">
                                                                                         <span className="text-primary font-bold w-12">{c.phone_code.startsWith("+") ? c.phone_code : `+${c.phone_code}`}</span>
@@ -2639,7 +2639,7 @@ export default function ActivationPage() {
                                                         onClick={() => setIsAuthorityOpen(!isAuthorityOpen)}
                                                         className={`w-full bg-white dark:bg-gray-800 border ${validationErrors.business_registration_authority ? "border-red-500 focus-visible:ring-red-500" : "border-input"} rounded-md h-10 px-3 flex items-center justify-between cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition-colors`}
                                                     >
-                                                        <span className={org.business_registration_authority ? "text-gray-900 dark:text-gray-100 text-[14px]" : "text-gray-400 dark:text-gray-500 text-[14px]"}>
+                                                        <span className={org.business_registration_authority ? "text-gray-900 dark:text-gray-100 text-[13px]" : "text-gray-400 dark:text-gray-500 text-[13px]"}>
                                                             {org.business_registration_authority || "Select Authority"}
                                                         </span>
                                                         <ChevronsUpDown size={16} className="text-gray-400" />
@@ -2659,7 +2659,7 @@ export default function ActivationPage() {
                                                                             setIsAuthorityOpen(false);
                                                                             clearValidationError("business_registration_authority");
                                                                         }}
-                                                                        className="px-4 py-2.5 text-[14px] font-medium text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors flex items-center justify-between"
+                                                                        className="px-4 py-2.5 text-[13px] font-medium text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors flex items-center justify-between"
                                                                     >
                                                                         <span>{option}</span>
                                                                         {org.business_registration_authority === option && (
@@ -2990,43 +2990,43 @@ export default function ActivationPage() {
                                         {/* Preview Section for Step 1 & 2 */}
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 dark:bg-gray-800/50 p-4 rounded-xl border border-gray-100 dark:border-gray-800">
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Registered Business Name</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Registered Business Name</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.business_name || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Business Registration Number</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Business Registration Number</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.reg_number || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Business Registration Authority</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Business Registration Authority</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.business_registration_authority || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Business Website</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Business Website</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.business_website || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1 pt-2 border-t border-gray-100 dark:border-gray-800">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Street Address</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Street Address</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.street_address || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1 pt-2 border-t border-gray-100 dark:border-gray-800">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Town / City</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Town / City</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.city || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">State</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">State</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.province || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Postcode / ZIP</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Postcode / ZIP</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.post_code || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1 pt-2 border-t border-gray-100 dark:border-gray-800">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Country</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Country</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.country || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1 pt-2 border-t border-gray-100 dark:border-gray-800">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">APT/Suite</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">APT/Suite</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.apt_or_suite || "N/A"}</p>
                                             </div>
                                         </div>
@@ -3092,7 +3092,7 @@ export default function ActivationPage() {
                                                             onClick={() => setIsPhoneCodeOpen(!isPhoneCodeOpen)}
                                                             className="w-full bg-white dark:bg-gray-800 border border-input rounded-md h-10 px-3 flex items-center justify-between cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition-colors"
                                                         >
-                                                            <span className="text-gray-900 dark:text-gray-100 text-[14px] truncate">
+                                                            <span className="text-gray-900 dark:text-gray-100 text-[13px] truncate">
                                                                 {selectedPhoneCode || "Code"}
                                                             </span>
                                                             <ChevronsUpDown size={16} className="text-gray-400 shrink-0" />
@@ -3109,7 +3109,7 @@ export default function ActivationPage() {
                                                                             placeholder="Search code..."
                                                                             value={phoneCodeSearch}
                                                                             onChange={(e) => setPhoneCodeSearch(e.target.value)}
-                                                                            className="w-full bg-white dark:bg-gray-800 border-none py-1.5 pl-9 pr-4 text-[14px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-0"
+                                                                            className="w-full bg-white dark:bg-gray-800 border-none py-1.5 pl-9 pr-4 text-[13px] font-medium text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-0"
                                                                         />
                                                                     </div>
                                                                 </div>
@@ -3130,7 +3130,7 @@ export default function ActivationPage() {
                                                                                         }));
                                                                                     }
                                                                                 }}
-                                                                                className="px-4 py-2.5 text-[14px] font-medium text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors flex items-center justify-between"
+                                                                                className="px-4 py-2.5 text-[13px] font-medium text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors flex items-center justify-between"
                                                                             >
                                                                                 <div className="flex items-center justify-between gap-2 w-full truncate">
                                                                                     <span className="text-primary font-bold w-12">{c.phone_code.startsWith("+") ? c.phone_code : `+${c.phone_code}`}</span>
@@ -3305,47 +3305,47 @@ export default function ActivationPage() {
                                         {/* Preview Section */}
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 dark:bg-gray-800/50 p-4 rounded-xl border border-gray-100 dark:border-gray-800">
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Registered Business Name</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Registered Business Name</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.business_name || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Business Registration Number</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Business Registration Number</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.reg_number || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Authorize Representative Name</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Authorize Representative Name</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.authorize_representative_first_name} {org.authorize_representative_last_name}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Authorize Representative Email</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Authorize Representative Email</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.authorize_representative_email}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Authorize Representative Phone</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Authorize Representative Phone</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.authorize_representative_phone}</p>
                                             </div>
                                             <div className="space-y-1 pt-2 border-t border-gray-100 dark:border-gray-800">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Street Address</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Street Address</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.street_address || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Town / City</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Town / City</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.city || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">State</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">State</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.province || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Postcode / ZIP</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Postcode / ZIP</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.post_code || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1 pt-2 border-t border-gray-100 dark:border-gray-800">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Country</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Country</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.country || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">APT/Suite</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">APT/Suite</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.apt_or_suite || "N/A"}</p>
                                             </div>
                                         </div>
@@ -3392,7 +3392,7 @@ export default function ActivationPage() {
                                                     {validationErrors.proof && (
                                                         <p className="text-xs text-red-500">{validationErrors.proof}</p>
                                                     )}
-                                                    <p className="text-[10px] text-gray-500 italic">Utility Bill or Tax Notice Or Rent</p>
+                                                    <p className="text-[11px] text-gray-500 italic">Utility Bill or Tax Notice Or Rent</p>
                                                     {org.proof_of_address && (
                                                         <p className="text-xs text-green-500 flex items-center gap-1">
                                                             <Check size={12} /> {(org.proof_of_address as File).name}
@@ -3438,19 +3438,19 @@ export default function ActivationPage() {
                                         </h4>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 dark:bg-gray-800/30 p-4 rounded-xl border border-gray-100 dark:border-gray-800">
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Registered Business Name</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Registered Business Name</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.business_name || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Business Registration Number</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Business Registration Number</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.reg_number || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Business Registration Authority</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Business Registration Authority</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.business_registration_authority || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Business Website</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Business Website</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.business_website || "N/A"}</p>
                                             </div>
                                         </div>
@@ -3464,29 +3464,29 @@ export default function ActivationPage() {
                                         </h4>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 dark:bg-gray-800/30 p-4 rounded-xl border border-gray-100 dark:border-gray-800">
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Street Address</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Street Address</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.street_address || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Town / City</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Town / City</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.city || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">State / Province</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">State / Province</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.province || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Postcode / ZIP</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Postcode / ZIP</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.post_code || "N/A"}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Country</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Country</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
                                                     {org.country ? `${org.country_iso_code ? `(${org.country_iso_code}) ` : ""}${org.country}` : "N/A"}
                                                 </p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">APT/Suite</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">APT/Suite</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.apt_or_suite || "N/A"}</p>
                                             </div>
                                         </div>
@@ -3500,15 +3500,15 @@ export default function ActivationPage() {
                                         </h4>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 dark:bg-gray-800/30 p-4 rounded-xl border border-gray-100 dark:border-gray-800">
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Authorize Representative Name</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Authorize Representative Name</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.authorize_representative_first_name} {org.authorize_representative_last_name}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Authorize Representative Email</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Authorize Representative Email</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.authorize_representative_email}</p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Authorize Representative Phone</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Authorize Representative Phone</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{org.authorize_representative_phone}</p>
                                             </div>
                                         </div>
@@ -3522,7 +3522,7 @@ export default function ActivationPage() {
                                         </h4>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 dark:bg-gray-800/30 p-4 rounded-xl border border-gray-100 dark:border-gray-800">
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Business Registration Certificate</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Business Registration Certificate</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100 flex items-center gap-2">
                                                     {org.business_registration_certificate ? (
                                                         <button
@@ -3540,7 +3540,7 @@ export default function ActivationPage() {
                                                 </p>
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Proof of Address</p>
+                                                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400">Proof of Address</p>
                                                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100 flex items-center gap-2">
                                                     {org.proof_of_address ? (
                                                         <button

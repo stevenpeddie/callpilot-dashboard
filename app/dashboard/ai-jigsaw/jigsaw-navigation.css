@@ -5,10 +5,10 @@
 .jigsaw-presentation-page > .jigsaw-screen-enter > .jigsaw-notice { margin: 28px 40px; }
 .jigsaw-presentation-page .jigsaw-overview { padding: 28px 40px 56px; }
 .jigsaw-metric-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.jigsaw-metric-pair .jigsaw-stat-label { font-size: .875rem; }
-.jigsaw-metric-refresh { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: .875rem; color: #b42318; }
+.jigsaw-metric-pair .jigsaw-stat-label { font-size: 13px; }
+.jigsaw-metric-refresh { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 13px; color: #b42318; }
 .jigsaw-metric-refresh button { display: inline-flex; align-items: center; gap: 6px; }
-.jigsaw-connection-copy, .jigsaw-connection-steps { margin: 0; font-size: 1rem; line-height: 1.7; color: #475467; }
+.jigsaw-connection-copy, .jigsaw-connection-steps { margin: 0; font-size: 14px; line-height: 1.7; color: #475467; }
 .jigsaw-connection-steps { padding-left: 24px; }
 .jigsaw-connection-steps li + li { margin-top: 10px; }
 @media (max-width: 640px) {

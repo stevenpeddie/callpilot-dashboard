@@ -205,18 +205,18 @@ export function SupportTicketsContent() {
                                         >
                                             <div className="flex flex-col sm:flex-row items-start justify-between gap-3 mb-4">
                                                 <div className="flex flex-wrap items-center gap-2.5">
-                                                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">TKT-{ticket.id}</span>
-                                                    <Badge className={`px-2 py-0.5 rounded-full text-[10px] font-bold border-none ${color} flex items-center`}>
+                                                    <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">TKT-{ticket.id}</span>
+                                                    <Badge className={`px-2 py-0.5 rounded-full text-[11px] font-bold border-none ${color} flex items-center`}>
                                                         <div className={`w-1 h-1 rounded-full mr-1.5 ${dot}`} />
                                                         {label}
                                                     </Badge>
                                                 </div>
-                                                <div className="flex items-center gap-1.5 text-gray-400 text-[10px] sm:text-[11px] font-medium whitespace-nowrap">
+                                                <div className="flex items-center gap-1.5 text-gray-400 text-[11px] sm:text-[11px] font-medium whitespace-nowrap">
                                                     <Clock size={12} />
                                                     {formatDate(ticket.created_at)}
                                                 </div>
                                             </div>
-                                            <h3 className="text-[15px] font-bold text-gray-900 dark:text-white mb-2 leading-tight">
+                                            <h3 className="text-[13px] font-bold text-gray-900 dark:text-white mb-2 leading-tight">
                                                 {ticket.subject}
                                             </h3>
                                             <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-1 leading-relaxed">
@@ -287,11 +287,11 @@ export function SupportTicketsContent() {
                         <div className="px-8 pb-8 space-y-6 max-h-[70vh] overflow-y-auto">
                             <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4 py-4 border-b border-gray-100 dark:border-gray-800 text-center sm:text-left">
                                 <div className="space-y-1 w-full flex-grow">
-                                    <span className="text-[10px] sm:text-[11px] font-bold text-gray-400 uppercase tracking-wider">TKT-{selectedTicket.id}</span>
+                                    <span className="text-[11px] sm:text-[11px] font-bold text-gray-400 uppercase tracking-wider">TKT-{selectedTicket.id}</span>
                                     <h2 className="text-lg font-bold text-gray-900 dark:text-white leading-tight">{selectedTicket.subject}</h2>
                                 </div>
                                 <div className="flex items-center gap-3 shrink-0">
-                                    <Badge className={`px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold border-none ${getStatusDetails(selectedTicket.status).color}`}>
+                                    <Badge className={`px-2.5 py-1 rounded-full text-[11px] sm:text-[11px] font-bold border-none ${getStatusDetails(selectedTicket.status).color}`}>
                                         <div className={`w-1.5 h-1.5 rounded-full mr-2 ${getStatusDetails(selectedTicket.status).dot}`} />
                                         {getStatusDetails(selectedTicket.status).label}
                                     </Badge>
@@ -300,7 +300,7 @@ export function SupportTicketsContent() {
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                                 <div className="space-y-1.5">
-                                    <span className="text-[10px] sm:text-[11px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
+                                    <span className="text-[11px] sm:text-[11px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
                                         <FileText size={12} />
                                         Category
                                     </span>
@@ -309,7 +309,7 @@ export function SupportTicketsContent() {
                                     </p>
                                 </div>
                                 <div className="space-y-1.5">
-                                    <span className="text-[10px] sm:text-[11px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
+                                    <span className="text-[11px] sm:text-[11px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
                                         <Clock size={12} />
                                         Submitted On
                                     </span>
@@ -344,7 +344,7 @@ export function SupportTicketsContent() {
                                                             <p className="text-sm font-bold text-gray-900 dark:text-white truncate pr-1">
                                                                 {attachment.file.substring(attachment.file.lastIndexOf('/') + 1)}
                                                             </p>
-                                                            <p className="text-[10px] sm:text-[11px] text-gray-400 font-medium">Added on {formatDate(attachment.created_at)}</p>
+                                                            <p className="text-[11px] sm:text-[11px] text-gray-400 font-medium">Added on {formatDate(attachment.created_at)}</p>
                                                         </div>
                                                     </div>
                                                     <Button

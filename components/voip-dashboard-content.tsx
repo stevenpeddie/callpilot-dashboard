@@ -1837,7 +1837,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
         if (!value) return null
         return (
             <div className="min-w-0 rounded-lg border border-border/60 bg-background/60 p-2.5">
-                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     {icon}
                     <span>{label}</span>
                 </div>
@@ -1878,7 +1878,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                         <div className="space-y-3">
                             <div className="flex items-center justify-between gap-2">
                                 <strong className="text-sm">{contact.name}</strong>
-                                <Badge variant="outline" className="capitalize text-[10px]">{contact.kind}</Badge>
+                                <Badge variant="outline" className="capitalize text-[11px]">{contact.kind}</Badge>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 {renderLookupDetail("Phone", contact.phone, <Phone className="w-3 h-3" />)}
@@ -2258,7 +2258,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                                                 </div>
                                                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                                     {!v.is_read && (
-                                                        <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[10px] font-bold px-1.5 py-0">
+                                                        <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[11px] font-bold px-1.5 py-0">
                                                             New
                                                         </Badge>
                                                     )}

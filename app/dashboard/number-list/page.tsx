@@ -96,7 +96,7 @@ export default function MyNumbersListPage() {
                             </div>
                             <div className="space-y-2">
                                 <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">Platform Activation Required</h2>
-                                <p className="text-[15px] font-medium text-gray-500 dark:text-gray-400 leading-relaxed">
+                                <p className="text-[13px] font-medium text-gray-500 dark:text-gray-400 leading-relaxed">
                                     To access AI Phone Numbers, please complete the Platform Activation setup fee payment first.
                                 </p>
                             </div>

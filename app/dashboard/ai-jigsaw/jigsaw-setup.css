@@ -16,21 +16,21 @@
 }
 .jigsaw-setup-heading h1 {
   margin: 0 0 6px;
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 600;
   letter-spacing: -.02em;
   line-height: 1.25;
 }
 .jigsaw-setup-heading p {
   margin: 0;
   color: #5b6475;
-  font-size: 1rem;
+  font-size: 14px;
   line-height: 1.5;
 }
 .jigsaw-setup-back {
   color: #1a56f0;
-  font-size: .875rem;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   padding: 8px 0;
 }
 .jigsaw-setup-grid {
@@ -53,8 +53,8 @@
 }
 .jigsaw-setup-number {
   color: #1a56f0;
-  font-size: .75rem;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   letter-spacing: .04em;
 }
 .jigsaw-setup-copy {
@@ -65,14 +65,14 @@
 }
 .jigsaw-setup-copy h2 {
   margin: 0;
-  font-size: 1.0625rem;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   letter-spacing: -.01em;
   line-height: 1.35;
 }
 .jigsaw-setup-copy p {
   margin: 0;
-  font-size: 1rem;
+  font-size: 14px;
   line-height: 1.5;
   color: #5b6475;
 }
@@ -84,8 +84,8 @@
   min-height: 40px;
   padding: 8px 16px;
   border-radius: 8px;
-  font-size: .875rem;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1.4;
   background: #1a56f0;
   color: #fff;
@@ -103,12 +103,12 @@
 }
 .jigsaw-setup-note {
   margin: 0;
-  font-size: .875rem;
+  font-size: 13px;
   line-height: 1.5;
   color: #5b6475;
 }
 @media (max-width: 640px) {
   .jigsaw-setup { padding: 24px 16px 40px; }
-  .jigsaw-setup-heading h1 { font-size: 1.5rem; }
+  .jigsaw-setup-heading h1 { font-size: 18px; }
   .jigsaw-setup-step { padding: 20px; }
 }

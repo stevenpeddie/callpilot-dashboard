@@ -201,7 +201,7 @@ export function NumberListPage() {
                                                     <CardTitle className="text-lg md:text-xl font-bold tracking-tight text-gray-900 dark:text-gray-100 truncate">
                                                         {number.phone_number}
                                                     </CardTitle>
-                                                    <span className={`px-2 py-0.5 rounded-full text-[9px] md:text-[10px] font-bold uppercase tracking-wider ${number.status === 'ACTIVE' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
+                                                    <span className={`px-2 py-0.5 rounded-full text-[11px] md:text-[11px] font-bold uppercase tracking-wider ${number.status === 'ACTIVE' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
                                                         }`}>
                                                         {tidyLabel(number.status)}
                                                     </span>
@@ -232,7 +232,7 @@ export function NumberListPage() {
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
                                         {/* Capabilities Section */}
                                         <div className="space-y-3 md:space-y-4">
-                                            <p className="text-[10px] md:text-[11px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">
+                                            <p className="text-[11px] md:text-[11px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">
                                                 Capabilities
                                             </p>
                                             <div className="grid grid-cols-2 lg:grid-cols-4 md:grid-cols-2 gap-y-3 md:gap-y-4 gap-x-2">
@@ -260,19 +260,19 @@ export function NumberListPage() {
 
                                         {/* Quick Info Section */}
                                         <div className="space-y-3 md:space-y-4">
-                                            <p className="text-[10px] md:text-[11px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">
+                                            <p className="text-[11px] md:text-[11px] font-extrabold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">
                                                 Quick Details
                                             </p>
                                             <div className="p-3 md:p-4">
                                                 <div className="grid grid-cols-2 gap-4">
                                                     <div>
-                                                        <p className="text-[9px] md:text-[10px] font-bold text-gray-400 dark:text-gray-600 uppercase">Country</p>
+                                                        <p className="text-[11px] md:text-[11px] font-bold text-gray-400 dark:text-gray-600 uppercase">Country</p>
                                                         <p className="text-sm font-bold text-gray-900 dark:text-gray-100 mt-0.5">
                                                             {number.country_code}
                                                         </p>
                                                     </div>
                                                     {/* <div>
-                                                        <p className="text-[9px] md:text-[10px] font-bold text-gray-400 dark:text-gray-600 uppercase">UID</p>
+                                                        <p className="text-[11px] md:text-[11px] font-bold text-gray-400 dark:text-gray-600 uppercase">UID</p>
                                                         <p className="text-[11px] font-mono font-medium text-gray-500 dark:text-gray-400 mt-0.5 truncate" title={number.uid}>
                                                             {number.uid.split('-')[0]}...
                                                         </p>

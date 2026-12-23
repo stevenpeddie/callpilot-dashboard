@@ -350,7 +350,7 @@ export function CallLogsContent() {
                                                 <TableCell>
                                                     <Badge
                                                         variant="secondary" data-tone={log.call_status.toLowerCase() === 'completed' ? 'mint' : 'amber'}
-                                                        className="capitalize text-[10px]"
+                                                        className="capitalize text-[11px]"
                                                     >
                                                         {tidyLabel(log.call_status)}
                                                     </Badge>
@@ -478,18 +478,18 @@ export function CallLogsContent() {
                                                     }`}
                                             >
                                                 <div className="flex items-center justify-between gap-4 mb-2">
-                                                    <span className="text-[10px] font-bold uppercase tracking-wider opacity-70">
+                                                    <span className="text-[11px] font-bold uppercase tracking-wider opacity-70">
                                                         {tidyLabel(msg.role)}
                                                     </span>
                                                 </div>
                                                 {/* Message Content with Scrollbar support */}
                                                 <div className="max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
-                                                    <p className="text-[14px] leading-relaxed whitespace-pre-wrap">
+                                                    <p className="text-[13px] leading-relaxed whitespace-pre-wrap">
                                                         {msg.content}
                                                     </p>
                                                 </div>
                                                 {msg.timestamp && (
-                                                    <p className="text-[9px] opacity-50 mt-2 text-right">
+                                                    <p className="text-[11px] opacity-50 mt-2 text-right">
                                                         {new Date(msg.timestamp).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
                                                     </p>
                                                 )}
