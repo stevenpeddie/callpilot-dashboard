@@ -239,7 +239,13 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
         setCallError(null)
         setMessageTo({ number, name, contact, opened: Date.now() })
         setShowMessages(true)
-        window.setTimeout(() => messagesRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60)
+        window.setTimeout(() => {
+            // Scroll the page area only. scrollIntoView would also push the fixed top bar off the screen.
+            const panel = messagesRef.current
+            let area = panel?.parentElement
+            while (area && !(/(auto|scroll)/.test(getComputedStyle(area).overflowY) && area.scrollHeight > area.clientHeight)) area = area.parentElement
+            if (panel && area) area.scrollTo({ top: area.scrollTop + panel.getBoundingClientRect().top - area.getBoundingClientRect().top - 12, behavior: "smooth" })
+        }, 60)
     }
 
     const transferUid = transferSession?.uid, transferStatus = transferSession?.status

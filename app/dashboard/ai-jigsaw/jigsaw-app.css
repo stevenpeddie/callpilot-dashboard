@@ -311,3 +311,4 @@
 .jigsaw-lane-row{display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(0,2.4fr) 130px 130px;gap:16px;align-items:center;padding:11px 16px;border-top:1px solid var(--line)}.jigsaw-lane-row:first-child{border-top:0}
 .jigsaw-lane-row strong{display:block;font-size:13px;line-height:19px;font-weight:600}.jigsaw-lane-row p{margin:0;font-size:13px;line-height:18px;white-space:pre-wrap;overflow-wrap:anywhere}.jigsaw-lane-row .jigsaw-btn{justify-content:center;width:100%}
 @media(max-width:820px){.jigsaw-lane-row{grid-template-columns:minmax(0,1fr);gap:8px}}
+.jigsaw-phone .phone-messages .jigsaw-conversation-history{min-height:150px;height:auto;max-height:320px}
