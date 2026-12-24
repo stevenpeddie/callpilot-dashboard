@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { createContext, useContext, useEffect, useState, type CSSProperties, type FormEvent } from 'react';
-import { ArrowLeft, BarChart3, Check, ChevronRight, Clock3, Database, Mail, MessageCircle, MessagesSquare, MessageSquareText, Mic, Phone, Plug, Plus, Search, Share2, Sparkles, Zap } from 'lucide-react';
+import { ArrowLeft, BarChart3, Check, ChevronRight, Clock3, Database, FileText, Mail, MessageCircle, MessagesSquare, MessageSquareText, Mic, Phone, Plug, Plus, Search, Share2, Sparkles, TrendingUp, Zap } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { BrandIcon, hasBrandIcon } from './brand-icons';
 import { TelnyxStatus } from './telnyx-status';
@@ -19,7 +19,7 @@ export function pageInPlan(products: string[] | undefined, page: string): boolea
   if (!products || ['overview', 'products'].includes(page)) return true;
   if (page === 'sales') return products.includes('sales') || products.includes('sales-lane');
   if (page === 'setup' || page === 'activity' || page === 'workspace' || page === 'mobile') return products.length > 0;
-  return products.includes(({ cleanup: 'ats', 'timesheet-lane': 'timesheets', 'availability-agent': 'sales-lane' } as Record<string, string>)[page] || page);
+  return products.includes(({ cleanup: 'ats', 'timesheet-lane': 'timesheets', 'availability-agent': 'sales-lane', 'reference-checks': 'automations' } as Record<string, string>)[page] || page);
 }
 
 /** Clients see the name of the product they bought. */
@@ -91,6 +91,12 @@ const SYSTEM_TILES: SystemTile[] = [
   { name: 'Accounts', layer: 'xero', icon: BarChart3, tint: 'mint', page: 'xero', connect: 'automation/connect' },
   { name: 'Social Media', icon: Share2, tint: 'amber', connect: 'messages/connect' },
 ];
+/** Still being built. They open for people with access. */
+const LANE_TILES: { name: string; page: string; icon: typeof Phone; tint: string }[] = [
+  { name: 'Sales Lane', page: 'sales-lane', icon: TrendingUp, tint: 'blue' },
+  { name: 'Tender Lane', page: 'tender-lane', icon: FileText, tint: 'amber' },
+  { name: 'Timesheet Lane', page: 'timesheet-lane', icon: Clock3, tint: 'red' },
+];
 const WORKING_PAGE: Record<string, string> = { voip: `${ROOT}/workspace/phone`, 'ai-calls': productPath('screening'), automations: `${ROOT}/automations`, whatsapp: `${ROOT}/workspace/messages`, microsoft365: `${ROOT}/microsoft365` };
 
 /** Place a card on the 1144 by 640 map, in percentages so it scales with the page. */
@@ -123,6 +129,7 @@ export function JigsawHome({ overview }: { overview: Overview }) {
   const [chosen, setView] = useState<'boxes' | 'connected'>(), view = chosen || (liveCount > 3 ? 'connected' : 'boxes');
   const tile = (item: SystemTile, className = '', style?: CSSProperties) => { const isLive = !!item.layer && on(item.layer);
     return <Link key={item.name} style={style} className={`jigsaw-card jigsaw-system-tile ${className}`} href={isLive ? `${ROOT}/${item.page}` : productPath(item.connect)} aria-label={isLive ? `${item.name}: Live` : `Connect ${item.name}`}><SystemIcon name={item.name} icon={item.icon} tint={item.tint} /><strong>{item.name}</strong>{isLive ? <i aria-hidden="true" /> : <Plus className="jigsaw-add" size={20} aria-hidden="true" />}</Link>; };
+  const lanes = LANE_TILES.filter((item) => pageInPlan(products, item.page));
   const extra = [...new Set(connections.filter((item) => item.status === 'connected').map((item) => item.name))];
   return <div className="jigsaw-overview">
     <header className="jigsaw-heading"><h1>Your Dashboard</h1><div className="jigsaw-header-actions"><div className="jigsaw-view" role="group" aria-label="Dashboard view">{([['boxes', 'Boxes'], ['connected', 'Connected']] as const).map(([key, label]) => <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)}>{label}</button>)}</div><Link className="jigsaw-btn" href={`${ROOT}/activity`}>View activity</Link><Link className="jigsaw-btn jigsaw-btn-primary" href={`${ROOT}/workspace/calls`}>Open workspace</Link></div></header>
@@ -146,6 +153,10 @@ export function JigsawHome({ overview }: { overview: Overview }) {
       <div>{[...SYSTEM_TILES, ...AI_TILES].map((item) => tile(item))}
         {extra.map((name) => <span key={name} className="jigsaw-card jigsaw-system-tile"><span className="jigsaw-product-icon blue" aria-hidden="true"><Plug size={20} /></span><strong>{name}</strong><i aria-hidden="true" /></span>)}</div>
     </section></div>
+    {!!lanes.length && <section className="jigsaw-connected-systems jigsaw-lanes" aria-labelledby="jigsaw-lanes">
+      <header><h2 id="jigsaw-lanes">Coming Soon</h2></header>
+      <div>{lanes.map((item) => <Link key={item.page} className="jigsaw-card jigsaw-system-tile" href={`${ROOT}/${item.page}`}><SystemIcon name={item.name} icon={item.icon} tint={item.tint} /><strong>{item.name}</strong><ChevronRight className="jigsaw-add" size={18} aria-hidden="true" /></Link>)}</div>
+    </section>}
   </div>;
 }
 
@@ -203,6 +214,8 @@ export function ProductScreen({ slug, connect }: { slug: string; connect?: boole
         <h1>{product.name}</h1><p>{product.line}</p>
         <ul>{product.points.map((point) => <li key={point}><Check size={20} aria-hidden="true" />{point}</li>)}</ul>
         {product.inside && <Link className="jigsaw-card jigsaw-agent-link" href={!product.soon && (!plan || plan.includes(product.key)) ? '/dashboard/phone-call-flows' : `${productPath(product.slug)}${product.soon ? '' : '/connect'}`} aria-disabled={product.soon || undefined}><strong>{product.inside}</strong>{product.soon ? <span className="jigsaw-pill soon"><i aria-hidden="true" />Coming Soon</span> : <ChevronRight size={20} aria-hidden="true" />}</Link>}
+        {product.key === 'ai-calls' && <>{(!plan || plan.includes(product.key)) && <Link className="jigsaw-card jigsaw-agent-link" href="/dashboard/testing-screening"><strong>Testing Screening</strong><ChevronRight size={20} aria-hidden="true" /></Link>}
+          <span className="jigsaw-card jigsaw-agent-link"><strong>Conversational Screening Call</strong><span className="jigsaw-pill soon"><i aria-hidden="true" />Coming Soon</span></span></>}
         {!!live.length && <div className="jigsaw-live-list" aria-label="Connected systems">{live.map((item) => <span key={item.uid}><Check size={16} aria-hidden="true" />{item.name}</span>)}</div>}
         {product.soon ? <button type="button" className="jigsaw-btn jigsaw-btn-large" disabled>Connect</button> : <Link className="jigsaw-btn jigsaw-btn-primary jigsaw-btn-large" href={`${productPath(product.slug)}/connect`}>{connectLabel(product, connections)}</Link>}
       </div>

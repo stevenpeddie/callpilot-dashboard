@@ -15,9 +15,9 @@ body:not(:has(.jigsaw-shell)){
   & aside,& header.sticky{background:var(--paper)!important;border-color:var(--line)}& aside *{border-color:var(--line)}
   & header.sticky::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:linear-gradient(90deg,var(--blue) 25%,var(--red) 25% 50%,var(--amber) 50% 75%,var(--mint) 75%)}
   & header.sticky{margin-bottom:4px}
-  & aside nav{display:flex;flex-direction:column;gap:2px}& aside nav>*{margin-top:0!important;margin-bottom:0!important}& aside nav>div{padding:14px 12px 4px;font-size:12px;font-weight:600;color:var(--ink)}
+  & aside nav{display:flex;flex-direction:column;gap:2px}& aside nav>*{margin-top:0!important;margin-bottom:0!important}& aside nav>div{padding:14px 12px 4px;font-size:13px;font-weight:600;color:var(--ink)}
   & aside nav a{min-height:40px;border-radius:10px;color:var(--ink);background:none}& aside nav a:hover{background:var(--soft)}& aside nav a.bg-gray-200{background:var(--blue-tint)}
-  & aside svg{stroke-width:1.9;color:var(--ink)}& aside nav a.bg-gray-200 svg{color:var(--blue)}& aside span,& aside button{font-size:13px;color:var(--ink)}
+  & aside svg{stroke-width:1.9;color:var(--ink)}& aside nav a.bg-gray-200 svg{color:var(--blue)}& aside span,& aside button{font-size:14px;color:var(--ink)}
 
   /* Writing: black on white, white on black */
   & :is(.text-black,.text-slate-900,.text-slate-700,.text-slate-600,.text-slate-500,.text-gray-950,.text-gray-900,.text-gray-800,.text-gray-700,.text-gray-600,.text-gray-500,.text-gray-400,.text-gray-300,.text-gray-200,.text-gray-100,.text-headline,.text-body,.text-muted-foreground,.text-primary,.text-destructive){color:var(--ink)}
@@ -58,7 +58,7 @@ body:not(:has(.jigsaw-shell)){
   & :is(button):is(.bg-\[\#e2e8f0\],.bg-red-500\/10,.bg-red-50){border:1px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:600}
 
   /* Tables and pop-ups */
-  & table{color:var(--ink)}& thead :is(tr,th){background:var(--soft);color:var(--ink);font-size:13px;font-weight:600;text-transform:none;letter-spacing:0}& :is(tr,td,th){border-color:var(--line)}
+  & table{color:var(--ink)}& thead :is(tr,th){background:var(--soft);color:var(--ink);font-size:14px;font-weight:600;text-transform:none;letter-spacing:0}& :is(tr,td,th){border-color:var(--line)}
   & :is([role=dialog],[role=alertdialog]){border:1px solid var(--line);border-top:6px solid var(--blue);border-radius:20px;background:var(--paper);color:var(--ink)}
 }
 /* Signed-out pages */
@@ -91,4 +91,4 @@ body:not(:has(.jigsaw-shell)){
 }
 .cp-login-panel>span{width:150px;height:150px;margin-bottom:28px}.cp-login-panel img{width:92px}.cp-login-panel i{border-width:5px}.cp-login-panel i+i{inset:-14px;border-width:2px}
 
-.cp-menu-child{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;margin:1px 0;padding:7px 10px 7px 44px!important;font-size:12px!important;line-height:16px;font-weight:500;color:inherit}.cp-menu-child small{display:block;font-size:11px;line-height:14px;font-weight:400}
+.cp-menu-child{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;margin:1px 0;padding:7px 10px 7px 44px!important;font-size:13px!important;line-height:16px;font-weight:500;color:inherit}.cp-menu-child small,.cp-menu-soon{display:block;font-size:13px;line-height:14px;font-weight:400}

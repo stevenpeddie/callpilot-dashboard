@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Menu, ChevronDown, Settings, Phone, MessageSquare, ChevronUp, User, Check } from 'lucide-react';
 import { UserProfilePanel } from './user-profile-panel';
 import { cn } from '@/lib/utils';
@@ -12,6 +14,7 @@ interface TopbarProps {
 }
 
 export function Topbar({ onMenuClick, isSidebarOpen }: TopbarProps) {
+  const pathname = usePathname();
   const [showUserPanel, setShowUserPanel] = useState(false);
   const [isOrgDropdownOpen, setIsOrgDropdownOpen] = useState(false);
   const [selectedOrg, setSelectedOrg] = useState('');
@@ -77,7 +80,7 @@ export function Topbar({ onMenuClick, isSidebarOpen }: TopbarProps) {
             >
               {selectedOrg ? (
                 <>
-                  <span className="text-gray-900 dark:text-gray-100 font-medium text-xs">{selectedOrg}</span>
+                  <span className="text-gray-900 dark:text-gray-100 font-medium text-sm">{selectedOrg}</span>
                   <div className="flex flex-col -space-y-1">
                     <ChevronUp size={10} className={cn("transition-colors", isOrgDropdownOpen ? "text-gray-900 dark:text-gray-100" : "text-gray-400")} />
                     <ChevronDown size={10} className={cn("transition-colors", !isOrgDropdownOpen ? "text-gray-900 dark:text-gray-100" : "text-gray-400")} />
@@ -101,7 +104,7 @@ export function Topbar({ onMenuClick, isSidebarOpen }: TopbarProps) {
                         {myAccountOrgs.length > 0 ? (
                           <>
                             <div className="px-4 mb-2">
-                              <span className="text-[11px] font-semibold text-gray-400 tracking-wider uppercase">My Account</span>
+                              <span className="text-[13px] font-semibold text-gray-400">My Account</span>
                             </div>
                             {myAccountOrgs.map((orgMember: any) => {
                               const orgName = orgMember.organization?.name || 'Your Business';
@@ -120,11 +123,11 @@ export function Topbar({ onMenuClick, isSidebarOpen }: TopbarProps) {
                                     ) : null}
                                   </div>
                                   <div className="flex items-center gap-2 min-w-0 flex-1">
-                                    <div className="w-7 h-7 rounded-full bg-gray-900 dark:bg-gray-100 flex items-center justify-center text-white dark:text-gray-900 text-xs font-bold flex-shrink-0">
+                                    <div className="w-7 h-7 rounded-full bg-gray-900 dark:bg-gray-100 flex items-center justify-center text-white dark:text-gray-900 text-sm font-bold flex-shrink-0">
                                       {(orgName?.[0] || 'P').toUpperCase()}
                                     </div>
                                     <div className="flex flex-col min-w-0">
-                                      <span className="text-xs font-medium text-gray-900 dark:text-gray-100">
+                                      <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
                                         {orgName} {orgRole ? `(${orgRole})` : ''}
                                       </span>
                                     </div>
@@ -136,12 +139,12 @@ export function Topbar({ onMenuClick, isSidebarOpen }: TopbarProps) {
                         ) : (
                           <>
                             <div className="px-4 mb-2">
-                              <span className="text-[11px] font-semibold text-gray-400 tracking-wider uppercase">My Account</span>
+                              <span className="text-[13px] font-semibold text-gray-400">My Account</span>
                             </div>
                             <div className="px-4 py-2">
                               <button
                                 onClick={() => window.open("https://callpilot.pro/get-started", "_blank")}
-                                className="w-full text-left text-xs font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:underline transition-colors flex items-center gap-1.5"
+                                className="w-full text-left text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:underline transition-colors flex items-center gap-1.5"
                               >
                                 + Create your own account
                               </button>
@@ -152,7 +155,7 @@ export function Topbar({ onMenuClick, isSidebarOpen }: TopbarProps) {
                         {sharedAccountOrgs.length > 0 && (
                           <>
                             <div className="px-4 mb-2 mt-4">
-                              <span className="text-[11px] font-semibold text-gray-400 tracking-wider uppercase">Shared Accounts</span>
+                              <span className="text-[13px] font-semibold text-gray-400">Shared Accounts</span>
                             </div>
                             {sharedAccountOrgs.map((orgMember: any) => {
                               const orgName = orgMember.organization?.name || 'Your Business';
@@ -171,11 +174,11 @@ export function Topbar({ onMenuClick, isSidebarOpen }: TopbarProps) {
                                     ) : null}
                                   </div>
                                   <div className="flex items-center gap-2 min-w-0 flex-1">
-                                    <div className="w-7 h-7 rounded-full bg-gray-900 dark:bg-gray-100 flex items-center justify-center text-white dark:text-gray-900 text-xs font-bold flex-shrink-0">
+                                    <div className="w-7 h-7 rounded-full bg-gray-900 dark:bg-gray-100 flex items-center justify-center text-white dark:text-gray-900 text-sm font-bold flex-shrink-0">
                                       {(orgName?.[0] || 'P').toUpperCase()}
                                     </div>
                                     <div className="flex flex-col min-w-0">
-                                      <span className="text-xs font-medium text-gray-900 dark:text-gray-100">
+                                      <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
                                         {orgName} {orgRole ? `(${orgRole})` : ''}
                                       </span>
                                     </div>
@@ -191,7 +194,7 @@ export function Topbar({ onMenuClick, isSidebarOpen }: TopbarProps) {
                 ) : (
                   <>
                     <div className="px-4 mb-2">
-                      <span className="text-[11px] font-semibold text-gray-400 tracking-wider uppercase">My Account</span>
+                      <span className="text-[13px] font-semibold text-gray-400">My Account</span>
                     </div>
                     <div
                       onClick={() => {
@@ -206,10 +209,10 @@ export function Topbar({ onMenuClick, isSidebarOpen }: TopbarProps) {
                         ) : null}
                       </div>
                       <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-full bg-gray-900 dark:bg-gray-100 flex items-center justify-center text-white dark:text-gray-900 text-xs font-bold">
+                        <div className="w-7 h-7 rounded-full bg-gray-900 dark:bg-gray-100 flex items-center justify-center text-white dark:text-gray-900 text-sm font-bold">
                           {(organization?.business_name?.[0] || 'P').toUpperCase()}
                         </div>
-                        <span className="text-xs font-medium text-gray-900 dark:text-gray-100">
+                        <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
                           {organization?.business_name || 'Your Business'}
                         </span>
                       </div>
@@ -222,7 +225,16 @@ export function Topbar({ onMenuClick, isSidebarOpen }: TopbarProps) {
         </div>
 
         {/* Right section - Navigation and user */}
-        <div className="flex items-center gap-4 md:gap-8">
+        <div className="flex items-center gap-2">
+          <Link
+            href="/dashboard/profile"
+            aria-label="Settings"
+            title="Settings"
+            aria-current={pathname === '/dashboard/profile' ? 'page' : undefined}
+            className="w-11 h-11 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 transition flex-shrink-0"
+          >
+            <Settings size={20} aria-hidden="true" />
+          </Link>
           {/* User profile button */}
           <div className="relative hidden md:block">
             <button
