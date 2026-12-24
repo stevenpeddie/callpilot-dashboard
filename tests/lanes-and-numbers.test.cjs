@@ -55,6 +55,15 @@ test('Sales Lane holds no business details, so one client cannot see another\'s'
   for (const value of ['Recruitment Direct', 'rd1.co.uk', '01324', 'Herkimer', '12.71', 'Scottish Water']) assert.ok(!page.includes(value), value);
   assert.match(page, /\/lanes\/sales\/company\//);
 });
+test('Sales Lane opens the version that reads live records, signed in with a one-use ticket', () => {
+  const frame = read('components/jigsaw/lane-frame.tsx');
+  assert.doesNotMatch(frame, /lanes\/sales-lane\/index\.html/);
+  assert.match(frame, /\/lanes\/auth\/launch\//); assert.match(frame, /method="POST"/);
+});
+test('adding a user says whether an email goes out', () => {
+  const page = read('components/organization-users-content.tsx');
+  assert.match(page, /inviteSentEmailNotifications \? `Invitation sent to/); assert.match(page, /'\(Required\)'/);
+});
 test('no screen names one owner or uses block capitals for the Help steps', () => {
   assert.doesNotMatch(read('components/jigsaw/jigsaw-dashboard.tsx'), /Steven/);
   assert.doesNotMatch(read('components/helps-content.tsx'), /STEP \d/);

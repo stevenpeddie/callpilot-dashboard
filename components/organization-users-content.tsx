@@ -383,7 +383,7 @@ export function OrganizationUsersContent() {
             await profileService.inviteUser(payload)
             setToast({
                 title: "Success",
-                description: `Invitation sent to ${inviteEmail}`,
+                description: inviteSentEmailNotifications ? `Invitation sent to ${inviteEmail}` : `${inviteEmail} added`,
                 variant: "default",
             })
             setIsInviteModalOpen(false)
@@ -409,6 +409,8 @@ export function OrganizationUsersContent() {
             if (responseData) {
                 if (responseData.email && Array.isArray(responseData.email) && responseData.email.length > 0) {
                     errorMessage = responseData.email[0]
+                } else if (Array.isArray(responseData.password) && responseData.password.length > 0) {
+                    errorMessage = responseData.password[0]
                 } else if (responseData.detail) {
                     errorMessage = responseData.detail
                 } else if (responseData.error) {
@@ -780,7 +782,7 @@ export function OrganizationUsersContent() {
                                     {emailExists === false && (
                                         <div className="space-y-2">
                                             <Label htmlFor="password" className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                                Password <span className="text-gray-400 text-xs font-normal">(Leave blank and we email them one)</span>
+                                                Password <span className="text-gray-400 text-xs font-normal">{inviteSentEmailNotifications ? '(Leave blank and we email them one)' : '(Required)'}</span>
                                             </Label>
                                             <Input
                                                 id="password"
