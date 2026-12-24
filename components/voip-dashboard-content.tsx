@@ -102,6 +102,7 @@ interface Colleague {
     uid: string;
     name: string;
     extension: string;
+    live?: boolean;
 }
 
 interface VoiceConfig {
@@ -2135,9 +2136,9 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                                             disabled={isTransferring || transferPending}
                                         >
                                             <option value="">Choose an extension</option>
-                                            {colleagues.map(c => (
+                                            {colleagues.filter(c => c.live !== false).map(c => (
                                                 <option key={c.uid} value={c.uid}>
-                                                    Ext {c.extension} · {c.name}
+                                                    Ext {c.extension} · {c.name}{c.live ? " · Live" : ""}
                                                 </option>
                                             ))}
                                         </select>
