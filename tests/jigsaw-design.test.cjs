@@ -167,6 +167,15 @@ test('a new client sees six boxes that open full screen, with no prices or other
   assert.doesNotMatch(html, /\$|£|Sales Lane|Tender Lane|Financials|Timesheets|jigsaw-ticker|jigsaw-dial|billing/);
 });
 
+test('the dashboard has a box for each lane, marked coming soon once and only for the plan', () => {
+  const { JigsawHome } = load('components/jigsaw/jigsaw-products.tsx');
+  const lanes = products => { const html = renderToStaticMarkup(React.createElement(JigsawHome, { overview: { ...overview([connection('voip')]), products } })); const start = html.indexOf('jigsaw-lanes"'); return start < 0 ? '' : html.slice(start, html.indexOf('</section>', start)); };
+  const links = html => Array.from(html.matchAll(/href="\/dashboard\/ai-jigsaw\/([^"]+)"/g), match => match[1]);
+  assert.deepEqual(links(lanes(undefined)), ['sales-lane', 'tender-lane', 'timesheet-lane']);
+  assert.equal(lanes(undefined).match(/Coming Soon/g).length, 1);
+  assert.deepEqual(links(lanes(['voip', 'timesheets'])), ['timesheet-lane']);
+  assert.equal(lanes(['voip']), '');
+});
 test('each live product has a Connect button and the chatbot does not until it is ready', () => {
   const { ProductScreen, PRODUCTS, pageInPlan, suggestField } = load('components/jigsaw/jigsaw-products.tsx');
   for (const item of PRODUCTS) {

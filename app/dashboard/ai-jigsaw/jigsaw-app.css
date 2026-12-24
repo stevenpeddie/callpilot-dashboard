@@ -322,3 +322,5 @@
 .jigsaw-shell .jigsaw-phone .phone-messages{border:0!important;background:none}.jigsaw-phone .phone-list[hidden]{display:none}.jigsaw-phone .phone-messages .jigsaw-root{padding:0;background:none;overflow:visible}
 .jigsaw-conversation-top .jigsaw-new-count{flex:none;padding:2px 9px;border-radius:99px;background:var(--red);color:#fff;font-size:11px;font-weight:600;white-space:nowrap}
 .jigsaw-conversation-top:has(.jigsaw-new-count) time{margin-left:auto}.jigsaw-conversation-top:has(.jigsaw-new-count){gap:10px}
+.jigsaw-connected-systems.jigsaw-lanes>div{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:700px){.jigsaw-connected-systems.jigsaw-lanes>div{grid-template-columns:minmax(0,1fr)}}
