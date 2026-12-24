@@ -30,5 +30,5 @@ test('every dashboard page is either open to all or has a rule', () => {
   const pages = fs.readdirSync(path.resolve(__dirname, '../app/dashboard'), { withFileTypes: true }).filter((item) => item.isDirectory()).map((item) => `/dashboard/${item.name}`);
   assert.ok(pages.length > 15);
   const open = pages.filter((page) => canOpenPage(person([]), page));
-  assert.deepEqual(open.sort(), ['/dashboard/ai-jigsaw', '/dashboard/help', '/dashboard/helps', '/dashboard/organization', '/dashboard/profile', '/dashboard/sales-lane', '/dashboard/tender-lane']);
+  assert.deepEqual(open.sort(), ['/dashboard/ai-jigsaw', '/dashboard/help', '/dashboard/helps', '/dashboard/profile', '/dashboard/sales-lane', '/dashboard/tender-lane']);
 });

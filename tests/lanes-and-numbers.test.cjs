@@ -16,7 +16,7 @@ const J = '/dashboard/ai-jigsaw';
 test('every lane is in the left menu and opens only for people ticked for it', () => {
   const menu = read('components/sidebar.tsx');
   const { canOpenPage } = load('services/member-access.ts');
-  for (const [page, area] of [['sales-lane', 'sales-lane'], ['tender-lane', 'tender-lane'], ['timesheet-lane', 'timesheets'], ['availability-agent', 'sales-lane']]) {
+  for (const [page, area] of [['sales-lane', 'sales-lane'], ['tender-lane', 'tender-lane'], ['timesheet-lane', 'timesheets'], ['reference-checks', 'automations']]) {
     assert.ok(menu.includes(`${J}/${page}'`), page);
     assert.equal(canOpenPage({ limited: true, areas: [area] }, `${J}/${page}`), true, page);
     assert.equal(canOpenPage({ limited: true, areas: ['voip'] }, `${J}/${page}`), false, page);
@@ -26,6 +26,7 @@ test('the lanes sit inside their dropdowns', () => {
   const menu = read('components/sidebar.tsx');
   const group = (name) => { const start = menu.indexOf(`label: '${name}'`); return Array.from(menu.slice(start, menu.indexOf('] }', start)).matchAll(/\{ label: '([^']+)'/g), (match) => match[1]); };
   assert.deepEqual(group('Sales Agent'), ['Sales Lane', 'Tender Lane', 'Availability']);
+  assert.deepEqual(group('Automations'), ['Automation Controls', 'Reference Checks']);
   assert.deepEqual(group('Financials'), ['Timesheet Lane', 'Accounts Agent']);
   assert.deepEqual(group('AI Call Agent'), ['Applicant Screening Call', 'Conversational Screening Call', 'AI Call Builder', 'Testing Screening']);
   assert.deepEqual(group('Chatbot Agent'), ['Recruiter Chatbot']);
@@ -39,8 +40,17 @@ test('Sales Agent and Timesheet Lane are marked coming soon and still open', () 
 test('Debbie and Deborah get Phone and Timesheet Lane but not the sales pages', () => {
   const { staffTiles } = load('components/jigsaw/staff-home.tsx');
   const names = Array.from(staffTiles(['voip', 'timesheets']), (tile) => tile.name);
-  assert.ok(names.includes('Phone') && names.includes('Timesheet Lane'));
+  assert.ok(names.includes('VoIP') && names.includes('Timesheet Lane'));
   assert.ok(!names.includes('Sales Lane') && !names.includes('Availability Agent') && !names.includes('Financials'));
+});
+test('VoIP, Sales Lane and Tender Lane access shows those three and nothing else', () => {
+  const access = { limited: true, areas: ['voip', 'sales-lane', 'tender-lane'] };
+  const { staffTiles } = load('components/jigsaw/staff-home.tsx');
+  assert.deepEqual(Array.from(staffTiles(access.areas), (tile) => tile.name), ['VoIP', 'Sales Lane', 'Tender Lane']);
+  const { canOpenPage } = load('services/member-access.ts');
+  for (const page of [`${J}/workspace/phone`, `${J}/sales-lane`, `${J}/tender-lane`, '/dashboard/profile']) assert.equal(canOpenPage(access, page), true, page);
+  for (const page of [`${J}/xero`, `${J}/timesheets`, `${J}/timesheet-lane`, `${J}/availability-agent`, `${J}/automations`, `${J}/reference-checks`, `${J}/microsoft365`, `${J}/setup`, `${J}/products/screening`,
+    '/dashboard/billing', '/dashboard/users', '/dashboard/organization', '/dashboard/connect-ats', '/dashboard/phone-numbers', '/dashboard/control-centre', '/dashboard/call-logs', '/dashboard/payment']) assert.equal(canOpenPage(access, page), false, page);
 });
 test('deleting the main number names its replacement', () => {
   const { nextMain } = load('components/jigsaw/business-numbers.tsx');

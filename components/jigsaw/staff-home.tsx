@@ -3,29 +3,28 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { BarChart3, Calendar, ChevronRight, Clock3, Database, FileText, Mail, MessageSquareText, Mic, Phone, TrendingUp, UserCheck, Zap } from 'lucide-react';
+import { BarChart3, Calendar, ChevronRight, Clock3, Database, FileText, Mail, MessageSquareText, Mic, Phone, TrendingUp, ShieldCheck, Zap } from 'lucide-react';
 import type { MemberAccess } from '@/services/member-access';
 
 const ROOT = '/dashboard/ai-jigsaw';
 export const STAFF_TILES: { key: string; name: string; icon: typeof Phone; tint: string; href: string }[] = [
-  { key: 'voip', name: 'Phone', icon: Phone, tint: 'mint', href: `${ROOT}/workspace/phone` },
+  { key: 'voip', name: 'VoIP', icon: Phone, tint: 'mint', href: `${ROOT}/workspace/phone` },
   { key: 'whatsapp', name: 'Messages', icon: MessageSquareText, tint: 'blue', href: `${ROOT}/workspace/messages` },
   { key: 'microsoft365', name: 'Email', icon: Mail, tint: 'amber', href: `${ROOT}/microsoft365` },
   { key: 'ats', name: 'Contacts', icon: Database, tint: 'red', href: `${ROOT}/workspace/contacts` },
   { key: 'ai-calls', name: 'AI Calls', icon: Mic, tint: 'blue', href: '/dashboard/phone-call-flows' },
   { key: 'automations', name: 'Automations', icon: Zap, tint: 'amber', href: `${ROOT}/automations` },
+  { key: 'automations', name: 'Reference Checks', icon: ShieldCheck, tint: 'mint', href: `${ROOT}/reference-checks` },
   { key: 'calendar', name: 'Calendar', icon: Calendar, tint: 'mint', href: `${ROOT}/calendar` },
   { key: 'timesheets', name: 'Timesheets', icon: Clock3, tint: 'red', href: `${ROOT}/timesheets` },
   { key: 'timesheets', name: 'Timesheet Lane', icon: Clock3, tint: 'blue', href: `${ROOT}/timesheet-lane` },
   { key: 'xero', name: 'Financials', icon: BarChart3, tint: 'mint', href: `${ROOT}/xero` },
   { key: 'sales-lane', name: 'Sales Lane', icon: TrendingUp, tint: 'blue', href: `${ROOT}/sales-lane` },
-  { key: 'sales-lane', name: 'Availability Agent', icon: UserCheck, tint: 'mint', href: `${ROOT}/availability-agent` },
   { key: 'tender-lane', name: 'Tender Lane', icon: FileText, tint: 'amber', href: `${ROOT}/tender-lane` },
 ];
-/** VoIP includes messages and contacts, so a VoIP person sees those tiles too. */
+/** One box for each thing assigned. Messages and contacts that come with VoIP are tabs inside the phone. */
 export function staffTiles(areas: string[]) {
-  const shown = areas.includes('voip') ? [...areas, 'whatsapp', 'ats'] : areas;
-  return STAFF_TILES.filter((tile) => shown.includes(tile.key));
+  return STAFF_TILES.filter((tile) => areas.includes(tile.key));
 }
 
 /** JobAdder, Xero and Timesheet Portal show by name, whatever this business has connected. */
