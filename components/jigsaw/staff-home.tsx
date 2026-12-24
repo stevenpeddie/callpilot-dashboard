@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { BarChart3, Calendar, ChevronRight, Clock3, Database, FileText, Mail, MessageSquareText, Mic, Phone, TrendingUp, ShieldCheck, Zap } from 'lucide-react';
+import { BarChart3, Calendar, ChevronRight, ClipboardCheck, Clock3, Database, FileText, Mail, MessageSquareText, Mic, Phone, TrendingUp, Zap } from 'lucide-react';
 import type { MemberAccess } from '@/services/member-access';
 
 const ROOT = '/dashboard/ai-jigsaw';
@@ -13,8 +13,8 @@ export const STAFF_TILES: { key: string; name: string; icon: typeof Phone; tint:
   { key: 'microsoft365', name: 'Email', icon: Mail, tint: 'amber', href: `${ROOT}/microsoft365` },
   { key: 'ats', name: 'Contacts', icon: Database, tint: 'red', href: `${ROOT}/workspace/contacts` },
   { key: 'ai-calls', name: 'AI Calls', icon: Mic, tint: 'blue', href: '/dashboard/phone-call-flows' },
+  { key: 'ai-calls', name: 'Testing Screening', icon: ClipboardCheck, tint: 'red', href: '/dashboard/testing-screening' },
   { key: 'automations', name: 'Automations', icon: Zap, tint: 'amber', href: `${ROOT}/automations` },
-  { key: 'automations', name: 'Reference Checks', icon: ShieldCheck, tint: 'mint', href: `${ROOT}/reference-checks` },
   { key: 'calendar', name: 'Calendar', icon: Calendar, tint: 'mint', href: `${ROOT}/calendar` },
   { key: 'timesheets', name: 'Timesheets', icon: Clock3, tint: 'red', href: `${ROOT}/timesheets` },
   { key: 'timesheets', name: 'Timesheet Lane', icon: Clock3, tint: 'blue', href: `${ROOT}/timesheet-lane` },
@@ -35,9 +35,11 @@ export function StaffHome({ access }: { access: MemberAccess }) {
   const router = useRouter(), phoneOnly = access.areas.length === 1 && access.areas[0] === 'voip';
   useEffect(() => { if (phoneOnly) router.replace(`${ROOT}/workspace/phone`); }, [phoneOnly, router]);
   if (phoneOnly) return <p className="jigsaw-small" role="status">Opening your phone…</p>;
-  const tiles = staffTiles(access.areas);
+  const tiles = staffTiles(access.areas), soon = tiles.filter((tile) => /-lane$/.test(tile.href)), ready = tiles.filter((tile) => !soon.includes(tile));
+  const boxes = (items: typeof STAFF_TILES) => <div>{items.map((tile) => <Link key={tile.href} className="jigsaw-card jigsaw-system-tile" href={tile.href}><span className={`jigsaw-product-icon ${tile.tint}`} aria-hidden="true"><tile.icon size={20} /></span><strong>{tileName(tile, access)}</strong><ChevronRight className="jigsaw-add" size={18} aria-hidden="true" /></Link>)}</div>;
   return <div className="jigsaw-overview"><header className="jigsaw-heading"><h1>Your Dashboard</h1></header>
-    {tiles.length ? <section className="jigsaw-connected-systems" aria-label="Your pages"><div>{tiles.map((tile) => <Link key={tile.href} className="jigsaw-card jigsaw-system-tile" href={tile.href}><span className={`jigsaw-product-icon ${tile.tint}`} aria-hidden="true"><tile.icon size={20} /></span><strong>{tileName(tile, access)}</strong><ChevronRight className="jigsaw-add" size={18} aria-hidden="true" /></Link>)}</div></section>
-      : <div className="jigsaw-empty"><strong>No Access</strong><p>Ask your administrator to turn this on for you.</p></div>}
+    {!!ready.length && <section className="jigsaw-connected-systems jigsaw-lanes" aria-label="Your pages">{boxes(ready)}</section>}
+    {!!soon.length && <section className="jigsaw-connected-systems jigsaw-lanes" aria-labelledby="staff-lanes"><header><h2 id="staff-lanes">Coming Soon</h2></header>{boxes(soon)}</section>}
+    {!tiles.length && <div className="jigsaw-empty"><strong>No Access</strong><p>Ask your administrator to turn this on for you.</p></div>}
   </div>;
 }
