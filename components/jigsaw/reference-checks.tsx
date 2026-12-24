@@ -24,7 +24,7 @@ export function ReferenceChecks() {
     {failure && <div className="jigsaw-notice error" role="alert"><Info size={16} /><div>{failure}</div></div>}
     <section className="jigsaw-card"><div className="jigsaw-card-header"><h2>Candidates{data ? ` ${data.total}` : ''}</h2><button type="button" className="jigsaw-btn" disabled={loading} onClick={() => void load()} aria-label="Refresh reference checks"><RefreshCw size={15} /></button></div>
       {!data ? loading && <div className="jigsaw-empty" role="status"><Loader2 size={18} className="animate-spin" />Loading reference checks…</div>
-        : data.results.length ? data.results.map((row) => { const [word, tone] = stateOf(row.status); return <div className="jigsaw-lane-row" key={row.id}>
+        : data.results.length ? data.results.map((row) => { const [word, tone] = stateOf(row.status); return <div className="jigsaw-lane-row jigsaw-refs" key={row.id}>
           <div><strong>{row.candidate || 'Candidate'}</strong><span className="jigsaw-small">{row.job_title}</span></div>
           <div>{row.referees.map((item) => <p key={item.id} style={{ lineHeight: "26px" }}>{[item.name, item.company].filter(Boolean).join(' · ') || 'Referee'}</p>)}</div>
           <div>{row.referees.map((item) => <p key={item.id} style={{ lineHeight: "26px" }}><span className={`jigsaw-badge ${item.tone}`}>{REFEREE[item.status] || 'Check'}</span></p>)}</div>

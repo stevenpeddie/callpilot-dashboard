@@ -5,6 +5,7 @@ import { BaseUIProvider } from "@/components/base-ui-provider"
 
 import './globals.css'
 import './corporate.css'
+import './phone.css'
 
 
 export const metadata: Metadata = {

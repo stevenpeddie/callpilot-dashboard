@@ -174,7 +174,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed left-0 top-0 h-[90vh] md:h-screen w-full md:w-52 bg-white dark:bg-gray-950 border-r border-b md:border-b-0 border-gray-200 dark:border-gray-800 rounded-b-3xl md:rounded-none flex flex-col transition-transform duration-300 z-50 md:relative md:translate-x-0 md:z-auto ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+        className={`cp-side fixed left-0 top-0 h-[90vh] md:h-screen w-full md:w-60 bg-white dark:bg-gray-950 border-r border-b md:border-b-0 border-gray-200 dark:border-gray-800 rounded-b-3xl md:rounded-none flex flex-col transition-transform duration-300 z-50 md:relative md:translate-x-0 md:z-auto ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
           }`}
       >
         {/* Header - Logo area */}
@@ -186,25 +186,20 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
           </div>
           <button
             onClick={onClose}
+            aria-label="Close menu"
             className="w-8 h-8 flex items-center justify-center rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 transition shadow-sm border border-gray-100 dark:border-gray-700 md:hidden absolute right-4"
           >
             <X size={20} />
           </button>
         </div>
 
-        {/* Tabs - Hidden as per design */}
-        <div className="px-4 py-2 md:hidden">
-          <div className="flex bg-gray-100/80 dark:bg-gray-800/80 p-1 rounded-lg">
-          </div>
-        </div>
-
         {/* Navigation content */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-1">
-          <nav className="space-y-3">
+        <div className="cp-side-links flex-1 overflow-y-auto px-4 py-4 space-y-1">
+          <nav className="space-y-3" onClick={(event) => { if ((event.target as HTMLElement).closest('a')) onClose(); }}>
             {currentMenuItems.map((item, index) => {
               if (item.isHeader) {
                 return (
-                  <div key={index} className="text-[13px] font-medium text-gray-400 dark:text-gray-500 mt-6 mb-2 px-3">
+                  <div key={index} className="text-sm font-medium text-gray-400 dark:text-gray-500 mt-6 mb-2 px-3">
                     {item.label}
                   </div>
                 );
@@ -214,9 +209,9 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
                 const open = openGroups[item.label] ?? inside;
                 return (
                   <section key={index} className="cp-menu-group">
-                    <button type="button" aria-expanded={open} onClick={() => setOpenGroups((current) => ({ ...current, [item.label]: !open }))} className="w-full flex items-center gap-3 px-3 py-2 text-[13px] rounded-lg transition-colors group hover:bg-gray-100 dark:hover:bg-gray-800">
+                    <button type="button" aria-expanded={open} onClick={() => setOpenGroups((current) => ({ ...current, [item.label]: !open }))} className="w-full flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors group hover:bg-gray-100 dark:hover:bg-gray-800">
                       {item.icon && <item.icon size={20} strokeWidth={2.5} />}
-                      <span className="text-xs font-semibold flex-1 text-left whitespace-nowrap">{item.label}{item.soon && <small className="cp-menu-soon">Coming soon</small>}</span>
+                      <span className="text-sm font-semibold flex-1 text-left whitespace-nowrap">{item.label}{item.soon && <small className="cp-menu-soon">Coming soon</small>}</span>
                       <ChevronDown aria-hidden="true" className={`!w-4 !h-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
                     </button>
                     {open && item.children.map((child) => child.href
@@ -230,7 +225,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
                 <Link
                   key={index}
                   href={item.href || '#'}
-                  className={`flex items-center gap-3 px-3 py-2 text-[13px] rounded-lg transition-colors group ${isActive
+                  className={`flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors group ${isActive
                     ? 'bg-gray-200 dark:bg-gray-800 text-gray-900 dark:text-gray-100'
                     : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100'
                     }`}
@@ -242,7 +237,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
                       className={`${isActive ? 'text-gray-900 dark:text-gray-100' : 'text-gray-500 dark:text-gray-500 group-hover:text-gray-900 dark:group-hover:text-gray-100'}`}
                     />
                   )}
-                  <span className={isActive || item.isBold ? 'text-xs font-semibold' : 'text-xs font-medium'}>
+                  <span className={isActive || item.isBold ? 'text-sm font-semibold' : 'text-sm font-medium'}>
                     {item.label}
                   </span>
                 </Link>
@@ -252,7 +247,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
         </div>
 
         {/* Bottom section */}
-        <div className="border-t border-gray-100 dark:border-gray-800 px-7 py-6 bg-white dark:bg-gray-950 relative flex flex-col gap-4">
+        <div className="cp-side-foot border-t border-gray-100 dark:border-gray-800 px-7 py-6 bg-white dark:bg-gray-950 relative flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <Link
