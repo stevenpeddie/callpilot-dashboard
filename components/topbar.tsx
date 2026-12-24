@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Menu, ChevronDown, Settings, Phone, MessageSquare, ChevronUp, User, Check } from 'lucide-react';
 import { UserProfilePanel } from './user-profile-panel';
 import { cn } from '@/lib/utils';
@@ -12,6 +14,7 @@ interface TopbarProps {
 }
 
 export function Topbar({ onMenuClick, isSidebarOpen }: TopbarProps) {
+  const pathname = usePathname();
   const [showUserPanel, setShowUserPanel] = useState(false);
   const [isOrgDropdownOpen, setIsOrgDropdownOpen] = useState(false);
   const [selectedOrg, setSelectedOrg] = useState('');
@@ -222,7 +225,16 @@ export function Topbar({ onMenuClick, isSidebarOpen }: TopbarProps) {
         </div>
 
         {/* Right section - Navigation and user */}
-        <div className="flex items-center gap-4 md:gap-8">
+        <div className="flex items-center gap-2">
+          <Link
+            href="/dashboard/profile"
+            aria-label="Settings"
+            title="Settings"
+            aria-current={pathname === '/dashboard/profile' ? 'page' : undefined}
+            className="w-11 h-11 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 transition flex-shrink-0"
+          >
+            <Settings size={20} aria-hidden="true" />
+          </Link>
           {/* User profile button */}
           <div className="relative hidden md:block">
             <button

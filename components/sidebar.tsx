@@ -3,13 +3,11 @@
 import { CallPilotLogo } from "@/components/callpilot-logo";
 import { useState, useEffect } from 'react';
 import {
-  MessageCircle,
   Zap,
   Volume2,
   ImageIcon,
   Video,
   Bot,
-  BarChart3,
   Key,
   LayoutGrid,
   FileText,
@@ -22,19 +20,16 @@ import {
   X,
   BookOpen,
   Users,
-  Settings,
   Package,
   Sparkles,
   Code,
-  Globe,
   Phone,
-  TrendingUp,
-  Mic,
   Shuffle,
   User,
   CreditCard,
   MessageSquare,
   HelpCircle,
+  UserCheck,
   FlaskConical,
 } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -100,33 +95,12 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
     : [
       { icon: LayoutGrid, label: 'AI Control Centre', href: '/dashboard/control-centre', isBold: true },
       { icon: Layers, label: 'AI Jigsaw', href: '/dashboard/ai-jigsaw', isBold: true },
-      // Chosen access has no product boxes, so the phone needs its own menu item.
-      ...(limited ? [{ icon: Phone, label: 'VoIP', href: '/dashboard/ai-jigsaw/workspace/phone', isBold: true }] : []),
-      // Osman is building the conversational call. Give it an href when its page exists.
-      { icon: Mic, label: 'AI Call Agent', isBold: true, children: [
-        { label: 'Applicant Screening Call', href: '/dashboard/ai-jigsaw/products/screening' },
-        { label: 'Conversational Screening Call' },
-        { label: 'AI Call Builder', href: '/dashboard/phone-call-flows' },
-        { label: 'Testing Screening', href: '/dashboard/testing-screening' },
-      ] },
-      { icon: MessageCircle, label: 'Chatbot Agent', isBold: true, children: [
-        { label: 'Recruiter Chatbot', href: '/dashboard/ai-jigsaw/products/chatbot' },
-      ] },
+      // Anything with a box on the dashboard is opened from there and is not repeated here.
       { icon: Zap, label: 'Automations', isBold: true, children: [
-        { label: 'Automation Controls', href: '/dashboard/ai-jigsaw/automations' },
         { label: 'Reference Checks', href: '/dashboard/ai-jigsaw/reference-checks' },
       ] },
-      { icon: TrendingUp, label: 'Sales Agent', isBold: true, soon: true, children: [
-        { label: 'Sales Lane', href: '/dashboard/ai-jigsaw/sales-lane' },
-        { label: 'Tender Lane', href: '/dashboard/ai-jigsaw/tender-lane' },
-        { label: 'Availability', href: '/dashboard/ai-jigsaw/availability-agent' },
-      ] },
-      { icon: BarChart3, label: 'Financials', isBold: true, children: [
-        { label: 'Timesheet Lane', href: '/dashboard/ai-jigsaw/timesheet-lane', soon: true },
-        { label: 'Accounts Agent', href: '/dashboard/ai-jigsaw/xero' },
-      ] },
+      { icon: UserCheck, label: 'Availability', href: '/dashboard/ai-jigsaw/availability-agent', isBold: true },
       { label: 'Integrations', isHeader: true },
-      { icon: Globe, label: 'Connect ATS', href: '/dashboard/connect-ats', isBold: true },
       { icon: Phone, label: 'Business Phone Numbers', href: '/dashboard/phone-numbers', isBold: true },
       { label: 'Report', isHeader: true },
       { icon: FileText, label: 'Call Activity', href: '/dashboard/call-logs', isBold: true },
@@ -143,23 +117,16 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
   ];
 
   // A client sees the menu items for their products only. Headings without items are dropped.
-  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'Sales Lane': ['sales-lane'], 'Tender Lane': ['tender-lane'], 'Timesheet Lane': ['timesheets'], 'Availability': ['sales-lane'], 'Accounts Agent': ['xero'], 'Automation Controls': ['automations'], 'Reference Checks': ['automations'], 'Applicant Screening Call': ['ai-calls'], 'Conversational Screening Call': ['ai-calls'], 'Recruiter Chatbot': ['chatbot'], 'Connect ATS': ['ats'], 'Business Phone Numbers': ['voip'], 'AI Call Builder': ['ai-calls'], 'Testing Screening': ['ai-calls'], 'Call Activity': ['ai-calls', 'voip'] };
+  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'Reference Checks': ['automations'], 'Availability': ['sales-lane'], 'Business Phone Numbers': ['voip'], 'Call Activity': ['ai-calls', 'voip'] };
   const allowed = (item: { label: string; href?: string; isHeader?: boolean }) => limited ? canOpenMenu(member, item) : !products || !!item.isHeader || (MENU_PLAN[item.label] || []).some((key) => key === '*' || products.includes(key));
   // A dropdown keeps only the pages this person can open, and goes when none are left.
   const planItems = menuItems.map((item) => item.children ? { ...item, children: item.children.filter((child) => child.href ? allowed(child) : (limited ? canOpenMenu(member, { href: '/dashboard/phone-call-flows' }) : allowed(child))) } : item).filter((item) => item.children ? item.children.length > 0 : allowed(item));
   const visibleItems = planItems.filter((item, index) => !item.isHeader || (planItems[index + 1] && !planItems[index + 1].isHeader));
   const currentMenuItems = isSettingsView ? settingsMenuItems : visibleItems;
 
-  const handleViewToggle = () => {
-    if (isSettingsView) {
-      // Switching from Settings back to Dashboard / Flows
-      setIsSettingsView(false);
-      router.push(isVoipUser ? '/dashboard/phone-call-flows' : '/dashboard');
-    } else {
-      // Switching from Dashboard to Settings
-      setIsSettingsView(true);
-      router.push('/dashboard/profile');
-    }
+  const returnToDashboard = () => {
+    setIsSettingsView(false);
+    router.push(isVoipUser ? '/dashboard/phone-call-flows' : '/dashboard');
   };
 
   return (
@@ -220,7 +187,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
                   </section>
                 );
               }
-              const isActive = pathname === item.href || (item.href === '/dashboard/ai-jigsaw' && pathname.startsWith('/dashboard/ai-jigsaw/') && !/\/((sales|tender|timesheet)-lane|availability-agent|automations|reference-checks|workspace\/phone|xero|products\/(screening|chatbot))(\/|$)/.test(pathname));
+              const isActive = pathname === item.href || (item.href === '/dashboard/ai-jigsaw' && pathname.startsWith('/dashboard/ai-jigsaw/') && !/\/(availability-agent|reference-checks)(\/|$)/.test(pathname));
               return (
                 <Link
                   key={index}
@@ -262,24 +229,18 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
             </div>
           </div>
 
-          <div className="flex items-center justify-between">
+          <div className={`items-center justify-between ${isSettingsView ? 'flex' : 'flex md:hidden'}`}>
             <div className="flex items-center gap-4">
-              <button
-                onClick={handleViewToggle}
-                className="flex items-center gap-1.5 font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 text-md"
-              >
-                {isSettingsView ? (
-                  <>
-                    <LayoutGrid size={16} strokeWidth={2.5} className="text-gray-500 dark:text-gray-500 h-[18px] w-[18px]" />
-                    <span>Dashboard</span>
-                  </>
-                ) : (
-                  <>
-                    <Settings size={16} strokeWidth={2.5} className="text-gray-500 dark:text-gray-500 h-[18px] w-[18px]" />
-                    <span>Settings</span>
-                  </>
-                )}
-              </button>
+              {/* Settings opens from the icon at the top right. */}
+              {isSettingsView && (
+                <button
+                  onClick={returnToDashboard}
+                  className="flex items-center gap-1.5 font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 text-md"
+                >
+                  <LayoutGrid size={16} strokeWidth={2.5} className="text-gray-500 dark:text-gray-500 h-[18px] w-[18px]" />
+                  <span>Dashboard</span>
+                </button>
+              )}
             </div>
 
             <button
