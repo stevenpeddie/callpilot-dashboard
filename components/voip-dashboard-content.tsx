@@ -229,7 +229,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
     const [transferMsg, setTransferMsg] = useState("")
     const [isTransferring, setIsTransferring] = useState(false)
 
-    const [transferMode, setTransferMode] = useState<'blind' | 'consult'>('consult')
+    const [transferMode, setTransferMode] = useState<'blind' | 'consult'>('blind')
     const [transferSession, setTransferSession] = useState<TransferSession | null>(null)
     const newMessages = useNewMessages()
     const [messageTo, setMessageTo] = useState<{ number: string; name: string; contact: string | null; opened: number } | null>(null)
