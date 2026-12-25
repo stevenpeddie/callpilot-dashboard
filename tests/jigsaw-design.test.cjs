@@ -34,6 +34,7 @@ function load(relative) {
         const extension = ['.tsx', '.ts'].find(ext => fs.existsSync(target + ext));
         return load(path.relative(root, target + extension));
       }
+      if (name === '@/services/profile-service') return { profileService: { getOrganization: async () => ({ data: {} }) } };
       throw new Error(`Unexpected runtime import: ${name}`);
     },
   }, { filename });
