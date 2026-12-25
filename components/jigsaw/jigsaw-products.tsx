@@ -115,6 +115,14 @@ export function TimesheetsBox({ plan, live, ...rest }: DropProps & { live: boole
   ]} {...rest} />;
 }
 
+/** Financials: the connected Xero, and the Accounts Agent while it is marked Coming Soon. */
+export function FinancialsBox({ live, ...rest }: Omit<DropProps, 'plan'> & { live: boolean }) {
+  return <DropTile name="Financials" icon={BarChart3} tint="mint" live={live} pages={[
+    { name: 'Xero', status: live ? 'Live' : 'Connect', href: live ? `${ROOT}/xero` : productPath('automation/connect') },
+    { name: 'Accounts Agent', status: 'Coming Soon' },
+  ]} {...rest} />;
+}
+
 /** Six boxes. Each one opens full screen. */
 export function JigsawProducts({ products = [] }: { products?: string[] }) {
   const connections = useConnections();
@@ -141,7 +149,7 @@ const AI_TILES: SystemTile[] = [
 const SYSTEM_TILES: SystemTile[] = [
   { name: 'CRM / ATS', layer: 'ats', icon: Database, tint: 'blue', page: 'ats', connect: 'automation/connect' },
   { name: 'Timesheets', layer: 'timesheets', icon: Clock3, tint: 'red', page: 'timesheets', connect: 'automation/connect' },
-  { name: 'Accounts', layer: 'xero', icon: BarChart3, tint: 'mint', page: 'xero', connect: 'automation/connect' },
+  { name: 'Financials', layer: 'xero', icon: BarChart3, tint: 'mint', page: 'xero', connect: 'automation/connect' },
   { name: 'Sales Agents', icon: TrendingUp, tint: 'amber', connect: '' },
 ];
 const WORKING_PAGE: Record<string, string> = { voip: `${ROOT}/workspace/phone`, 'ai-calls': productPath('screening'), automations: `${ROOT}/automations`, whatsapp: `${ROOT}/workspace/messages`, microsoft365: `${ROOT}/microsoft365` };
@@ -176,6 +184,7 @@ export function JigsawHome({ overview }: { overview: Overview }) {
   const [chosen, setView] = useState<'boxes' | 'connected'>(), view = chosen || (liveCount > 3 ? 'connected' : 'boxes');
   const tile = (item: SystemTile, className = '', style?: CSSProperties) => { if (item.name === 'Sales Agents') return <SalesAgentsBox key={item.name} plan={products} className={className} style={style} />;
     if (item.name === 'Timesheets') return <TimesheetsBox key={item.name} plan={products} live={on('timesheets')} className={className} style={style} />;
+    if (item.name === 'Financials') return <FinancialsBox key={item.name} live={on('xero')} className={className} style={style} />;
     const isLive = !!item.layer && on(item.layer);
     return <Link key={item.name} style={style} className={`jigsaw-card jigsaw-system-tile ${className}`} href={isLive ? `${ROOT}/${item.page}` : productPath(item.connect)} aria-label={isLive ? `${item.name}: Live` : `Connect ${item.name}`}><SystemIcon name={item.name} icon={item.icon} tint={item.tint} /><strong>{item.name}</strong>{isLive ? <i aria-hidden="true" /> : <Plus className="jigsaw-add" size={20} aria-hidden="true" />}</Link>; };
   const extra = [...new Set(connections.filter((item) => item.status === 'connected').map((item) => item.name))];
