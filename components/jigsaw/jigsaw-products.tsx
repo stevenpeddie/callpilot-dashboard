@@ -89,12 +89,12 @@ export const AI_CALL_PAGES: DropPage[] = [
   { name: 'Testing Screening', href: '/dashboard/testing-screening' },
   { name: 'Call Activity', href: '/dashboard/call-logs' },
 ];
-/** Everything opened from the Automation box. */
+/** Everything opened from the Automation box. Give CV Formatter an href when its page exists. */
 export const AUTOMATION_PAGES: DropPage[] = [
-  { name: 'Automations', href: `${ROOT}/automations` },
   { name: 'Onboarding', status: 'Live', href: `${ROOT}/automations?open=Onboarding` },
-  { name: 'Documents Request', href: `${ROOT}/automations?open=Documents` },
+  { name: 'Documents Request', status: 'Live', href: `${ROOT}/automations?open=Documents` },
   { name: 'Reference Checks', status: 'Coming Soon', href: `${ROOT}/reference-checks` },
+  { name: 'CV Formatter', status: 'Coming Soon' },
 ];
 /** Every chatbot, opened from the Chatbot Agent box. Add each new one here. */
 export const CHATBOT_PAGES: DropPage[] = [
@@ -113,6 +113,16 @@ export function TimesheetsBox({ plan, live, ...rest }: DropProps & { live: boole
   return <DropTile name="Timesheets" icon={Clock3} tint="red" live={live} pages={[
     { name: 'Timesheet Portal', status: live ? 'Live' : 'Connect', href: live ? `${ROOT}/timesheets` : productPath('automation/connect') },
     { name: 'Timesheet Lane', status: 'Coming Soon', href: inPlan(plan, 'timesheets') ? `${ROOT}/timesheet-lane` : undefined },
+  ]} {...rest} />;
+}
+
+/** Businesses the Accounts Agent runs for. It is Coming Soon for everyone else. */
+const ACCOUNTS_AGENT_BUSINESSES = ['8ff52102-fcc8-4e9c-bfee-09190cf9b899'];
+/** Financials: the connected Xero, and the Accounts Agent. */
+export function FinancialsBox({ business = '', live, ...rest }: Omit<DropProps, 'plan'> & { business?: string; live: boolean }) {
+  return <DropTile name="Financials" icon={BarChart3} tint="mint" live={live} pages={[
+    { name: 'Xero', status: live ? 'Live' : 'Connect', href: live ? `${ROOT}/xero` : productPath('automation/connect') },
+    live && ACCOUNTS_AGENT_BUSINESSES.includes(business) ? { name: 'Accounts Agent', status: 'Live', href: `${ROOT}/xero` } : { name: 'Accounts Agent', status: 'Coming Soon' },
   ]} {...rest} />;
 }
 
@@ -142,7 +152,7 @@ const AI_TILES: SystemTile[] = [
 const SYSTEM_TILES: SystemTile[] = [
   { name: 'CRM / ATS', layer: 'ats', icon: Database, tint: 'blue', page: 'ats', connect: 'automation/connect' },
   { name: 'Timesheets', layer: 'timesheets', icon: Clock3, tint: 'red', page: 'timesheets', connect: 'automation/connect' },
-  { name: 'Accounts', layer: 'xero', icon: BarChart3, tint: 'mint', page: 'xero', connect: 'automation/connect' },
+  { name: 'Financials', layer: 'xero', icon: BarChart3, tint: 'mint', page: 'xero', connect: 'automation/connect' },
   { name: 'Sales Agents', icon: TrendingUp, tint: 'amber', connect: '' },
 ];
 const WORKING_PAGE: Record<string, string> = { voip: `${ROOT}/workspace/phone`, 'ai-calls': productPath('screening'), automations: `${ROOT}/automations`, whatsapp: `${ROOT}/workspace/messages`, microsoft365: `${ROOT}/microsoft365` };
@@ -191,6 +201,7 @@ export function JigsawHome({ overview }: { overview: Overview }) {
   const [chosen, setView] = useState<'boxes' | 'connected'>(), view = chosen || (liveCount > 3 ? 'connected' : 'boxes');
   const tile = (item: SystemTile, className = '', style?: CSSProperties) => { if (item.name === 'Sales Agents') return <SalesAgentsBox key={item.name} plan={products} className={className} style={style} />;
     if (item.name === 'Timesheets') return <TimesheetsBox key={item.name} plan={products} live={on('timesheets')} className={className} style={style} />;
+    if (item.name === 'Financials') return <FinancialsBox key={item.name} business={overview.organization?.uid} live={on('xero')} className={className} style={style} />;
     const isLive = !!item.layer && on(item.layer);
     return <Link key={item.name} style={style} className={`jigsaw-card jigsaw-system-tile ${className}`} href={isLive ? `${ROOT}/${item.page}` : productPath(item.connect)} aria-label={isLive ? `${item.name}: Live` : `Connect ${item.name}`}><SystemIcon name={item.name} icon={item.icon} tint={item.tint} /><strong>{item.name}</strong>{isLive ? <i aria-hidden="true" /> : <Plus className="jigsaw-add" size={20} aria-hidden="true" />}</Link>; };
   const extra = [...new Set(connections.filter((item) => item.status === 'connected').map((item) => item.name))];
