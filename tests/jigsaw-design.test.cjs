@@ -163,7 +163,7 @@ test('a new client sees six boxes that open full screen, with no prices or other
   assert.deepEqual([...html.matchAll(/href="([^"]+)\/connect"/g)].map(match => match[1].split('/').pop()), ['voip', 'screening', 'automation', 'messages', 'email']);
   assert.deepEqual(boxes, [['VoIP', 'voip'], ['AI Call Agent', 'screening'], ['Chatbot Agent', 'chatbot'], ['Automation', 'automation'], ['Messages', 'messages'], ['Email', 'email']]);
   assert.equal((html.match(/Coming Soon/g) || []).length, 2);
-  assert.match(html, /<summary>[\s\S]*Sales Agents[\s\S]*Sales Lane[\s\S]*Tender Lane/);
+  assert.match(html, /<summary[^>]*>[\s\S]*Sales Agents[\s\S]*Sales Lane[\s\S]*Tender Lane/);
   assert.doesNotMatch(html, /href="[^"]*(sales|tender)-lane"/);
   assert.equal(rows(html).length, 0);
   assert.doesNotMatch(html, /\$|£|Financials|Timesheets|jigsaw-ticker|jigsaw-dial|billing/);

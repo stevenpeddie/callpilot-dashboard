@@ -64,12 +64,11 @@ function SystemIcon({ name, icon: Icon, tint, size = 20 }: { name: string; icon:
 }
 
 /** Sales Agents: marked Coming Soon. Its dropdown opens the pages this business already has. */
-export const SALES_AGENTS = [{ key: 'sales-lane', name: 'Sales Lane', line: 'Leads, contacts, rates and Availability' }, { key: 'tender-lane', name: 'Tender Lane', line: 'Tenders, questions and answers' }];
-export function SalesAgentsBox({ plan }: { plan?: string[] }) {
-  return <details className="jigsaw-card jigsaw-sales-agents blue">
-    <summary><span className="jigsaw-product-icon blue" aria-hidden="true"><i /><TrendingUp size={28} /></span><strong>Sales Agents</strong><span className="jigsaw-pill soon"><i aria-hidden="true" />Coming Soon</span><ChevronDown size={20} aria-hidden="true" /></summary>
-    <div>{SALES_AGENTS.map((item) => { const text = <><strong>{item.name}</strong><span>{item.line}</span></>;
-      return !plan || plan.includes(item.key) ? <Link key={item.key} href={`${ROOT}/${item.key}`}>{text}<ChevronRight size={18} aria-hidden="true" /></Link> : <p key={item.key}>{text}</p>; })}</div>
+export const SALES_AGENTS = [{ key: 'sales-lane', name: 'Sales Lane' }, { key: 'tender-lane', name: 'Tender Lane' }];
+export function SalesAgentsBox({ plan, className = '', style }: { plan?: string[]; className?: string; style?: CSSProperties }) {
+  return <details className={`jigsaw-sales-agents ${className}`} style={style}>
+    <summary className="jigsaw-card jigsaw-system-tile"><span className="jigsaw-product-icon amber" aria-hidden="true"><TrendingUp size={20} /></span><strong>Sales Agents</strong><span className="jigsaw-pill soon">Coming Soon</span><ChevronDown size={18} aria-hidden="true" /></summary>
+    <div>{SALES_AGENTS.map((item) => !plan || plan.includes(item.key) ? <Link key={item.key} href={`${ROOT}/${item.key}`}>{item.name}<ChevronRight size={16} aria-hidden="true" /></Link> : <p key={item.key}>{item.name}</p>)}</div>
   </details>;
 }
 
@@ -100,7 +99,7 @@ const SYSTEM_TILES: SystemTile[] = [
   { name: 'CRM / ATS', layer: 'ats', icon: Database, tint: 'blue', page: 'ats', connect: 'automation/connect' },
   { name: 'Timesheets', layer: 'timesheets', icon: Clock3, tint: 'red', page: 'timesheets', connect: 'automation/connect' },
   { name: 'Accounts', layer: 'xero', icon: BarChart3, tint: 'mint', page: 'xero', connect: 'automation/connect' },
-  { name: 'Social Media', icon: Share2, tint: 'amber', connect: 'messages/connect' },
+  { name: 'Sales Agents', icon: TrendingUp, tint: 'amber', connect: '' },
 ];
 const WORKING_PAGE: Record<string, string> = { voip: `${ROOT}/workspace/phone`, 'ai-calls': productPath('screening'), automations: `${ROOT}/automations`, whatsapp: `${ROOT}/workspace/messages`, microsoft365: `${ROOT}/microsoft365` };
 
@@ -132,7 +131,8 @@ export function JigsawHome({ overview }: { overview: Overview }) {
   // Open on the branches once enough is connected to fill them; a newer account opens on the boxes.
   const liveCount = PRODUCTS.filter((item) => !item.soon && live(item.key)).length;
   const [chosen, setView] = useState<'boxes' | 'connected'>(), view = chosen || (liveCount > 3 ? 'connected' : 'boxes');
-  const tile = (item: SystemTile, className = '', style?: CSSProperties) => { const isLive = !!item.layer && on(item.layer);
+  const tile = (item: SystemTile, className = '', style?: CSSProperties) => { if (item.name === 'Sales Agents') return <SalesAgentsBox key={item.name} plan={products} className={className} style={style} />;
+    const isLive = !!item.layer && on(item.layer);
     return <Link key={item.name} style={style} className={`jigsaw-card jigsaw-system-tile ${className}`} href={isLive ? `${ROOT}/${item.page}` : productPath(item.connect)} aria-label={isLive ? `${item.name}: Live` : `Connect ${item.name}`}><SystemIcon name={item.name} icon={item.icon} tint={item.tint} /><strong>{item.name}</strong>{isLive ? <i aria-hidden="true" /> : <Plus className="jigsaw-add" size={20} aria-hidden="true" />}</Link>; };
   const extra = [...new Set(connections.filter((item) => item.status === 'connected').map((item) => item.name))];
   return <div className="jigsaw-overview">
@@ -157,7 +157,6 @@ export function JigsawHome({ overview }: { overview: Overview }) {
       <div>{[...SYSTEM_TILES, ...AI_TILES].map((item) => tile(item))}
         {extra.map((name) => <span key={name} className="jigsaw-card jigsaw-system-tile"><span className="jigsaw-product-icon blue" aria-hidden="true"><Plug size={20} /></span><strong>{name}</strong><i aria-hidden="true" /></span>)}</div>
     </section></div>
-    <SalesAgentsBox plan={products} />
   </div>;
 }
 

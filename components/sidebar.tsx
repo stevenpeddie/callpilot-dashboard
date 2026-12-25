@@ -103,9 +103,9 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
       { icon: Mic, label: 'AI Call Agent', isBold: true, children: [
         { label: 'Applicant Screening Call', href: '/dashboard/ai-jigsaw/products/screening' },
         { label: 'Conversational Screening Call' },
-        { label: 'AI Call Builder', href: '/dashboard/phone-call-flows' },
         { label: 'Testing Screening', href: '/dashboard/testing-screening' },
       ] },
+      { icon: Shuffle, label: 'AI Call Builder', href: '/dashboard/phone-call-flows', isBold: true },
       { icon: MessageCircle, label: 'Chatbot Agent', isBold: true, children: [
         { label: 'Recruiter Chatbot', href: '/dashboard/ai-jigsaw/products/chatbot' },
       ] },

@@ -27,7 +27,8 @@ test('the lanes sit inside their dropdowns', () => {
   const group = (name) => { const start = menu.indexOf(`label: '${name}'`); return Array.from(menu.slice(start, menu.indexOf('] }', start)).matchAll(/\{ label: '([^']+)'/g), (match) => match[1]); };
   assert.ok(!menu.includes("label: 'Sales Agents'"));
   assert.deepEqual(group('Financials'), ['Timesheet Lane', 'Accounts Agent']);
-  assert.deepEqual(group('AI Call Agent'), ['Applicant Screening Call', 'Conversational Screening Call', 'AI Call Builder', 'Testing Screening']);
+  assert.deepEqual(group('AI Call Agent'), ['Applicant Screening Call', 'Conversational Screening Call', 'Testing Screening']);
+  assert.match(menu, /icon: Shuffle, label: 'AI Call Builder', href: '\/dashboard\/phone-call-flows', isBold: true \},\n      \{ icon: MessageCircle/);
   assert.deepEqual(group('Chatbot Agent'), ['Recruiter Chatbot']);
 });
 test('Debbie and Deborah get Phone and Timesheet Lane but not the sales pages', () => {
