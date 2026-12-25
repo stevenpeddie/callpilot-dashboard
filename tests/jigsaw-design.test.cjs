@@ -164,16 +164,16 @@ test('a new client sees six boxes that open full screen, with no prices or other
   assert.deepEqual([...html.matchAll(/href="([^"]+)\/connect"/g)].map(match => match[1].split('/').pop()), ['voip', 'screening', 'automation', 'messages', 'email']);
   assert.deepEqual(boxes, [['VoIP', 'voip'], ['AI Call Agent', 'screening'], ['Chatbot Agent', 'chatbot'], ['Automation', 'automation'], ['Messages', 'messages'], ['Email', 'email']]);
   assert.equal((html.match(/Coming Soon</g) || []).length, 2);
-  assert.match(html, /<summary[^>]*>[\s\S]*Sales Agents[\s\S]*Sales Lane[\s\S]*Tender Lane/);
+  assert.match(html, /<summary[^>]*>[\s\S]*>Sales<[\s\S]*Sales Lane[\s\S]*Tender Lane/);
   assert.doesNotMatch(html, /href="[^"]*(sales|tender)-lane"/);
   assert.equal(rows(html).length, 0);
   assert.doesNotMatch(html, /\$|£|Financials|Timesheets|jigsaw-ticker|jigsaw-dial|billing/);
 });
 
-test('Sales Agents is on the dashboard in place of Social Media, and opens only the lanes in the plan', () => {
+test('Sales is on the dashboard in place of Social Media, and opens only the lanes in the plan', () => {
   const { JigsawHome } = load('components/jigsaw/jigsaw-products.tsx');
   const home = products => renderToStaticMarkup(React.createElement(JigsawHome, { overview: { ...overview([connection('voip')]), products } }));
-  const links = products => { const html = home(products), start = html.indexOf('Sales Agents'); return Array.from(html.slice(start, html.indexOf('</details>', start)).matchAll(/href="\/dashboard\/ai-jigsaw\/([^"]+)"/g), match => match[1]); };
+  const links = products => { const html = home(products), start = html.indexOf('<strong>Sales</strong>'); return Array.from(html.slice(start, html.indexOf('</details>', start)).matchAll(/href="\/dashboard\/ai-jigsaw\/([^"]+)"/g), match => match[1]); };
   assert.doesNotMatch(home(undefined), /Social Media/);
   assert.deepEqual(links(undefined), ['sales-lane', 'availability', 'tender-lane']);
   assert.deepEqual(links(['voip', 'sales-lane']), ['sales-lane', 'availability']);
@@ -218,8 +218,8 @@ test('the connected home shows each product and system once, and only calls conn
   const boxes = html => html.slice(html.indexOf('jigsaw-boxes-view'));
   const systems = html => [...boxes(html).matchAll(/aria-label="([^"]+): Live"/g)].map(match => decode(match[1]));
   const full = home(overview(keys.filter(key => key !== 'calendar').map(key => connection(key))));
-  assert.deepEqual(systems(full), ['CRM / ATS', 'Timesheets', 'Financials', 'ChatGPT', 'Claude']);
-  assert.equal((boxes(full).match(/jigsaw-pill live/g) || []).length, 9); // four boxes, then Timesheet Portal, Xero, Applicant Screening Call, Onboarding and Documents Request in their dropdowns
+  assert.deepEqual(systems(full), ['CRM / ATS', 'Timesheets', 'Financials', 'AI Assistant']);
+  assert.equal((boxes(full).match(/jigsaw-pill live/g) || []).length, 11); // four boxes, then Timesheet Portal, Xero, Applicant Screening Call, Onboarding, Documents Request, Claude and ChatGPT in their dropdowns
   assert.match(boxes(full), /Checking Telnyx/); // VoIP says live only after Telnyx has answered
   assert.match(full, /jigsaw-map-hub/);
   const phone = home({ ...overview([connection('voip'), connection('xero')]), products: ['voip'] });

@@ -326,7 +326,7 @@
 .jigsaw-conversation-top .jigsaw-new-count{flex:none;padding:2px 9px;border-radius:99px;background:var(--red);color:#fff;font-size:13px;font-weight:600;white-space:nowrap}
 .jigsaw-conversation-top:has(.jigsaw-new-count) time{margin-left:auto}.jigsaw-conversation-top:has(.jigsaw-new-count){gap:10px}
 
-/* A tile with a dropdown: Sales Agents, Timesheets */
+/* A tile with a dropdown: Sales, Timesheets, Financials */
 .jigsaw-drop{position:relative;color:var(--ink)}.jigsaw-drop[open]{z-index:5}.jigsaw-drop>summary{height:100%;cursor:pointer;list-style:none}.jigsaw-drop>summary::-webkit-details-marker{display:none}.jigsaw-drop>summary:hover{border-color:var(--blue)}
 .jigsaw-drop>summary>.jigsaw-pill{margin-left:auto;font-size:11px;padding:3px 8px}.jigsaw-drop>summary>svg{flex:none}.jigsaw-drop[open]>summary>svg{transform:rotate(180deg)}
 .jigsaw-drop>div{position:absolute;left:0;right:0;top:calc(100% + 6px);overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--paper);box-shadow:0 12px 28px rgba(0,0,0,.14)}.jigsaw-drop.jigsaw-map-node>div{top:auto;bottom:calc(100% + 6px)}
@@ -341,3 +341,6 @@
 .phone-delete{padding:10px 16px 14px;font-size:14px}.phone-delete>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.phone-delete button{min-height:40px;padding:0 14px;border:1px solid var(--line,#d0d5dd);border-radius:9px;background:#fff;color:#000;font-weight:600;cursor:pointer}.phone-delete button:disabled{opacity:.5}
 .jigsaw-phone .phone-message.phone-bin{background:var(--soft);color:var(--ink)}.jigsaw-phone .phone-delete{border-bottom:1px solid var(--line)}.jigsaw-phone .phone-delete button{background:var(--paper);color:var(--ink)}
 @media(max-width:640px){.jigsaw-phone .phone-row .phone-avatar{display:none}.jigsaw-phone .phone-row .phone-detail span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+/* AI Assistant: three logos in one box. It and Any API share a row. */
+.jigsaw-assistants{display:flex;gap:8px}
+@media(min-width:1181px){.jigsaw-connected-systems>div>.jigsaw-tile-wide{grid-column:span 2}}

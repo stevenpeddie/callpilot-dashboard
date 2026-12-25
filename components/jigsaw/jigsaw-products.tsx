@@ -104,9 +104,9 @@ export const CHATBOT_PAGES: DropPage[] = [
 const BOX_PAGES: Record<string, DropPage[] | undefined> = { 'ai-calls': AI_CALL_PAGES, automations: AUTOMATION_PAGES, chatbot: CHATBOT_PAGES };
 type DropProps = { plan?: string[]; className?: string; style?: CSSProperties };
 const inPlan = (plan: string[] | undefined, key: string) => !plan || plan.includes(key);
-/** Sales Agents: marked Coming Soon. Its dropdown opens the pages this business already has. */
+/** Sales: marked Coming Soon. Its dropdown opens the pages this business already has. */
 export function SalesAgentsBox({ plan, ...rest }: DropProps) {
-  return <DropTile name="Sales Agents" icon={TrendingUp} tint="amber" soon pages={[['sales-lane', 'Sales Lane'], ['availability', 'Availability Agent', 'sales-lane'], ['tender-lane', 'Tender Lane']].map(([page, name, key = page]) => ({ name, href: inPlan(plan, key) ? `${ROOT}/${page}` : undefined }))} {...rest} />;
+  return <DropTile name="Sales" icon={TrendingUp} tint="amber" soon pages={[['sales-lane', 'Sales Lane'], ['availability', 'Availability Agent', 'sales-lane'], ['tender-lane', 'Tender Lane']].map(([page, name, key = page]) => ({ name, href: inPlan(plan, key) ? `${ROOT}/${page}` : undefined }))} {...rest} />;
 }
 /** Timesheets: the connected Timesheet Portal, and Timesheet Lane while it is marked Coming Soon. */
 export function TimesheetsBox({ plan, live, ...rest }: DropProps & { live: boolean }) {
@@ -124,6 +124,15 @@ export function FinancialsBox({ business = '', live, ...rest }: Omit<DropProps, 
     { name: 'Xero', status: live ? 'Live' : 'Connect', href: live ? `${ROOT}/xero` : productPath('automation/connect') },
     live && ACCOUNTS_AGENT_BUSINESSES.includes(business) ? { name: 'Accounts Agent', status: 'Live', href: `${ROOT}/xero` } : { name: 'Accounts Agent', status: 'Coming Soon' },
   ]} {...rest} />;
+}
+
+/** AI Assistant: Claude, ChatGPT and Grok in one box. Claude and ChatGPT share one connection. */
+const ASSISTANTS = [['Claude', 'amber'], ['ChatGPT', 'mint'], ['Grok', 'red']];
+function AiAssistantBox({ live, className = '', style }: { live: boolean; className?: string; style?: CSSProperties }) {
+  return <details className={`jigsaw-drop jigsaw-drop-down jigsaw-tile-wide ${className}`} style={style}>
+    <summary className="jigsaw-card jigsaw-system-tile" aria-label={live ? 'AI Assistant: Live' : 'AI Assistant'}><span className="jigsaw-assistants" aria-hidden="true">{ASSISTANTS.map(([name, tint]) => <SystemIcon key={name} name={name} icon={Sparkles} tint={tint} />)}</span><strong>AI Assistant</strong>{live && <i aria-hidden="true" />}<ChevronDown size={18} aria-hidden="true" /></summary>
+    <DropPages pages={ASSISTANTS.map(([name]) => { const connected = live && name !== 'Grok'; return { name, status: connected ? 'Live' : 'Connect', href: connected ? `${ROOT}/ai` : productPath(`automation/connect?system=${name}`) }; })} />
+  </details>;
 }
 
 /** Six boxes. Each one opens full screen. */
@@ -144,16 +153,14 @@ export function JigsawProducts({ products = [] }: { products?: string[] }) {
 // Systems behind the six boxes. Messages and Email have boxes of their own, so they are not repeated here.
 type SystemTile = { name: string; layer?: string; icon: typeof Phone; tint: string; page?: string; connect: string };
 const AI_TILES: SystemTile[] = [
-  { name: 'ChatGPT', layer: 'ai', icon: Sparkles, tint: 'mint', page: 'ai', connect: 'automation/connect?system=ChatGPT' },
-  { name: 'Claude', layer: 'ai', icon: Sparkles, tint: 'amber', page: 'ai', connect: 'automation/connect?system=Claude' },
-  { name: 'Grok', icon: Sparkles, tint: 'red', connect: 'automation/connect?system=Grok' },
+  { name: 'AI Assistant', layer: 'ai', icon: Sparkles, tint: 'mint', connect: '' },
   { name: 'Any API', icon: Plug, tint: 'blue', connect: 'automation/connect' },
 ];
 const SYSTEM_TILES: SystemTile[] = [
   { name: 'CRM / ATS', layer: 'ats', icon: Database, tint: 'blue', page: 'ats', connect: 'automation/connect' },
   { name: 'Timesheets', layer: 'timesheets', icon: Clock3, tint: 'red', page: 'timesheets', connect: 'automation/connect' },
   { name: 'Financials', layer: 'xero', icon: BarChart3, tint: 'mint', page: 'xero', connect: 'automation/connect' },
-  { name: 'Sales Agents', icon: TrendingUp, tint: 'amber', connect: '' },
+  { name: 'Sales', icon: TrendingUp, tint: 'amber', connect: '' },
 ];
 const WORKING_PAGE: Record<string, string> = { voip: `${ROOT}/workspace/phone`, 'ai-calls': productPath('screening'), automations: `${ROOT}/automations`, whatsapp: `${ROOT}/workspace/messages`, microsoft365: `${ROOT}/microsoft365` };
 
@@ -161,16 +168,18 @@ const WORKING_PAGE: Record<string, string> = { voip: `${ROOT}/workspace/phone`, 
 const spot = (x: number, y: number, w: number, h: number): CSSProperties => ({ left: `${x / 11.44}%`, top: `${y / 6.4}%`, width: `${w / 11.44}%`, height: `${h / 6.4}%` });
 /** Branches from CallPilot to each card. Solid and moving means live, dashed means ready to connect. */
 function MapLines({ live, products }: { live: boolean[]; products: boolean[] }) {
-  const row = (index: number, top: boolean) => {
+  const row = (index: number) => {
     const x = 137 + 290 * index, left = index < 2, outer = index === 0 || index === 3, start = 572 + (left ? -1 : 1) * (outer ? 21 : 7), turn = left ? -12 : 12;
-    const y = (value: number) => top ? value : 640 - value, lane = outer ? 104 : 86;
+    const y = (value: number) => 640 - value, lane = outer ? 104 : 86;
     return `M${start} ${y(320)}V${y(lane + 12)}Q${start} ${y(lane)} ${start + turn} ${y(lane)}H${x - turn}Q${x} ${y(lane)} ${x} ${y(lane - 12)}V${y(70)}`;
   };
   const side = (index: number) => {
     const right = index > 2, place = index % 3, x = (value: number) => right ? 1144 - value : value, y = 172 + place * 148, start = 320 + (place - 1) * 14, turn = place === 0 ? 12 : -12;
     return place === 1 ? `M572 320H${x(306)}` : `M572 ${start}H${x(406)}Q${x(394)} ${start} ${x(394)} ${start - turn}V${y + turn}Q${x(394)} ${y} ${x(382)} ${y}H${x(306)}`;
   };
-  const lines = [...AI_TILES.map((item, index) => ({ path: row(index, true), tint: item.tint, live: live[index] })), ...PRODUCTS.map((item, index) => ({ path: side(index), tint: item.tint, live: products[index] })), ...SYSTEM_TILES.map((item, index) => ({ path: row(index, false), tint: item.tint, live: live[index + 4] }))];
+  // Two wide boxes along the top, one line up to the middle of each.
+  const top = (index: number) => { const x = index ? 862 : 282, start = index ? 583 : 561, turn = index ? 12 : -12; return `M${start} 320V107Q${start} 95 ${start + turn} 95H${x - turn}Q${x} 95 ${x} 83V70`; };
+  const lines = [...AI_TILES.map((item, index) => ({ path: top(index), tint: item.tint, live: live[index] })), ...PRODUCTS.map((item, index) => ({ path: side(index), tint: item.tint, live: products[index] })), ...SYSTEM_TILES.map((item, index) => ({ path: row(index), tint: item.tint, live: live[index + AI_TILES.length] }))];
   return <svg className="jigsaw-map-lines" viewBox="0 0 1144 640" aria-hidden="true">
     <defs>{['blue', 'red', 'mint', 'amber'].map((tint) => <marker key={tint} id={`map-arrow-${tint}`} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0L10 5L0 10z" style={{ fill: `var(--${tint})`, strokeDasharray: 'none' }} /></marker>)}</defs>
     {lines.map((line, index) => <g key={index} stroke={`var(--${line.tint})`} className={line.live ? 'live' : undefined}><path d={line.path} markerEnd={`url(#map-arrow-${line.tint})`} />{line.live && <path className="pulse" d={line.path} style={{ animationDelay: `${-index * 0.23}s` }} />}</g>)}
@@ -199,18 +208,19 @@ export function JigsawHome({ overview }: { overview: Overview }) {
   // Open on the branches once enough is connected to fill them; a newer account opens on the boxes.
   const liveCount = PRODUCTS.filter((item) => !item.soon && live(item.key)).length;
   const [chosen, setView] = useState<'boxes' | 'connected'>(), view = chosen || (liveCount > 3 ? 'connected' : 'boxes');
-  const tile = (item: SystemTile, className = '', style?: CSSProperties) => { if (item.name === 'Sales Agents') return <SalesAgentsBox key={item.name} plan={products} className={className} style={style} />;
+  const tile = (item: SystemTile, className = '', style?: CSSProperties) => { if (item.name === 'Sales') return <SalesAgentsBox key={item.name} plan={products} className={className} style={style} />;
     if (item.name === 'Timesheets') return <TimesheetsBox key={item.name} plan={products} live={on('timesheets')} className={className} style={style} />;
     if (item.name === 'Financials') return <FinancialsBox key={item.name} business={overview.organization?.uid} live={on('xero')} className={className} style={style} />;
+    if (item.name === 'AI Assistant') return <AiAssistantBox key={item.name} live={on('ai')} className={className} style={style} />;
     const isLive = !!item.layer && on(item.layer);
-    return <Link key={item.name} style={style} className={`jigsaw-card jigsaw-system-tile ${className}`} href={isLive ? `${ROOT}/${item.page}` : productPath(item.connect)} aria-label={isLive ? `${item.name}: Live` : `Connect ${item.name}`}><SystemIcon name={item.name} icon={item.icon} tint={item.tint} /><strong>{item.name}</strong>{isLive ? <i aria-hidden="true" /> : <Plus className="jigsaw-add" size={20} aria-hidden="true" />}</Link>; };
+    return <Link key={item.name} style={style} className={`jigsaw-card jigsaw-system-tile ${item.name === 'Any API' ? 'jigsaw-tile-wide ' : ''}${className}`} href={isLive ? `${ROOT}/${item.page}` : productPath(item.connect)} aria-label={isLive ? `${item.name}: Live` : `Connect ${item.name}`}><SystemIcon name={item.name} icon={item.icon} tint={item.tint} /><strong>{item.name}</strong>{isLive ? <i aria-hidden="true" /> : <Plus className="jigsaw-add" size={20} aria-hidden="true" />}</Link>; };
   const extra = [...new Set(connections.filter((item) => item.status === 'connected').map((item) => item.name))];
   return <div className="jigsaw-overview">
     <header className="jigsaw-heading"><h1>Your Dashboard</h1><div className="jigsaw-header-actions"><div className="jigsaw-view" role="group" aria-label="Dashboard view">{([['boxes', 'Boxes'], ['connected', 'Connected']] as const).map(([key, label]) => <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)}>{label}</button>)}</div><Link className="jigsaw-btn" href={`${ROOT}/activity`}>View activity</Link><Link className="jigsaw-btn jigsaw-btn-primary" href={`${ROOT}/workspace/calls`}>Open workspace</Link></div></header>
     {view === 'connected' && <div className="jigsaw-map" role="group" aria-label="Everything connected to CallPilot">
       <MapLines live={[...AI_TILES, ...SYSTEM_TILES].map((item) => !!item.layer && on(item.layer))} products={PRODUCTS.map((item) => !item.soon && live(item.key))} />
       <div className="jigsaw-map-hub"><img src="/callpilot-mark.png" alt="" /><strong>CallPilot</strong></div>
-      {AI_TILES.map((item, index) => tile(item, 'jigsaw-map-node', spot(290 * index, 0, 274, 64)))}
+      {AI_TILES.map((item, index) => tile(item, 'jigsaw-map-node', spot(580 * index, 0, 564, 64)))}
       {PRODUCTS.map((item, index) => { const isLive = !item.soon && live(item.key);
         const pages = isLive || item.soon ? pagesFor(item.key) : undefined; if (pages) return <details key={item.key} className={`jigsaw-drop jigsaw-map-node jigsaw-drop-down${index < 3 ? '' : ' jigsaw-map-right'}`} style={spot(index < 3 ? 0 : 844, 120 + (index % 3) * 148, 300, 104)}><summary className="jigsaw-card jigsaw-map-product" aria-label={`${item.name}: ${isLive ? 'Live' : 'Coming Soon'}`}><ProductIcon product={item} size={24} /><span><strong>{item.name}</strong>{isLive ? <span className="jigsaw-pill live"><i aria-hidden="true" />Live</span> : <span className="jigsaw-pill soon">Coming Soon</span>}</span><ChevronDown size={18} aria-hidden="true" /></summary><DropPages pages={pages} /></details>;
         return <Link key={item.key} className="jigsaw-card jigsaw-map-node jigsaw-map-product" style={spot(index < 3 ? 0 : 844, 120 + (index % 3) * 148, 300, 104)} href={isLive ? WORKING_PAGE[item.key] : productPath(item.slug)}><ProductIcon product={item} size={24} /><span><strong>{item.name}</strong>{isLive ? <span className="jigsaw-pill live"><i aria-hidden="true" />Live</span> : <span className="jigsaw-pill soon">{item.soon ? 'Coming Soon' : 'Connect'}</span>}</span></Link>; })}

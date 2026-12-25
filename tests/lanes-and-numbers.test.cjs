@@ -13,7 +13,7 @@ function load(file) {
 }
 const J = '/dashboard/ai-jigsaw';
 
-test('Sales Agents opens Sales Lane and Tender Lane from the dashboard, Timesheets opens Timesheet Lane, and every lane opens only for people ticked for it', () => {
+test('Sales opens Sales Lane and Tender Lane from the dashboard, Timesheets opens Timesheet Lane, and every lane opens only for people ticked for it', () => {
   const home = read('components/jigsaw/jigsaw-products.tsx');
   const { canOpenPage } = load('services/member-access.ts');
   for (const [page, area] of [['sales-lane', 'sales-lane'], ['tender-lane', 'tender-lane'], ['timesheet-lane', 'timesheet-lane']]) {
