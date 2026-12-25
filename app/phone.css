@@ -47,7 +47,7 @@ body aside:is(.cp-side){
   /* Sales Lane and Tender Lane fill the phone. Each has its own bar along the bottom. */
   .jigsaw-shell .jigsaw-root .jigsaw-page:has(.jigsaw-lane){padding:0}
   .jigsaw-shell .jigsaw-lane{height:calc(100dvh - 44px)}
-  .jigsaw-lane-bar,.jigsaw-lane-bar a{height:44px;min-height:44px;font-size:14px}
+  .jigsaw-lane-bar{height:44px}.jigsaw-lane-bar a{height:34px;min-height:34px;font-size:14px}
 
   /* Dashboard boxes: one short row for each */
   .jigsaw-shell .jigsaw-products{gap:10px}
