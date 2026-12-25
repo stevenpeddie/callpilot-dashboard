@@ -24,7 +24,7 @@ test('Sales Agents opens Sales Lane and Tender Lane from the dashboard, Timeshee
 });
 test('the left menu is short: Automations and Reference Checks open from the dashboard, and Availability is not in it', () => {
   const menu = read('components/sidebar.tsx'), start = menu.indexOf("label: 'AI Control Centre', href"), items = menu.slice(start, menu.indexOf('const settingsMenuItems'));
-  assert.deepEqual(Array.from(items.matchAll(/label: '([^']+)'(?!, isHeader)/g), (match) => match[1]), ['AI Control Centre', 'AI Jigsaw', 'AI Call', 'AI Call Builder', 'Buy A Number', 'Business Phone Numbers', 'Testing Screening', 'Call Activity']);
+  assert.deepEqual(Array.from(items.matchAll(/label: '([^']+)'(?!, isHeader)/g), (match) => match[1]), ['AI Control Centre', 'AI Jigsaw', 'AI Call', 'AI Call Builder', 'Buy A Number', 'Testing Screening', 'Call Activity']);
 });
 test('Settings is an icon at the top right, not a menu button', () => {
   assert.doesNotMatch(read('components/sidebar.tsx'), /<span>Settings<\/span>/);
