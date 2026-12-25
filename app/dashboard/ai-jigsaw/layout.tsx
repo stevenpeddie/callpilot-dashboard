@@ -18,7 +18,10 @@ import './jigsaw-app.css';
 export default function JigsawLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   // A product opens full screen, without the menu or top bar.
-  const fullScreen = /\/products\/./.test(usePathname() || '');
+  const pathname = usePathname() || '';
+  // Sales Lane, Timesheet Lane and Tender Lane have their own menus, so CallPilot's is not shown beside them.
+  const lane = /\/ai-jigsaw\/(sales-lane|timesheet-lane|tender-lane|sales(\/tenders)?)\/?$/.test(pathname);
+  const fullScreen = lane || /\/products\/./.test(pathname);
   const [authenticated, setAuthenticated] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [authError, setAuthError] = useState('');
@@ -38,7 +41,7 @@ export default function JigsawLayout({ children }: { children: React.ReactNode }
     return () => { active = false; };
   }, [router]);
   if (!authenticated) return <div className="jigsaw-auth">{authError ? <div role="alert"><p>{authError}</p><button onClick={() => window.location.reload()}>Try again</button></div> : <><span className="jigsaw-spinner" /><p>Opening AI Jigsaw…</p></>}</div>;
-  return <ProductsContext.Provider value={products}><div data-full={fullScreen || undefined} className="jigsaw-shell flex h-dvh overflow-hidden bg-white dark:bg-black">
+  return <ProductsContext.Provider value={products}><div data-full={fullScreen || undefined} data-lane={lane || undefined} className="jigsaw-shell flex h-dvh overflow-hidden bg-white dark:bg-black">
     <Sidebar products={products} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
     <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
       <Topbar isSidebarOpen={sidebarOpen} onMenuClick={() => setSidebarOpen((value) => !value)} />
