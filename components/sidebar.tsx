@@ -3,13 +3,11 @@
 import { CallPilotLogo } from "@/components/callpilot-logo";
 import { useState, useEffect } from 'react';
 import {
-  MessageCircle,
   Zap,
   Volume2,
   ImageIcon,
   Video,
   Bot,
-  BarChart3,
   Key,
   LayoutGrid,
   FileText,
@@ -22,18 +20,16 @@ import {
   X,
   BookOpen,
   Users,
-  Settings,
   Package,
   Sparkles,
   Code,
-  Globe,
   Phone,
-  Mic,
   Shuffle,
   User,
   CreditCard,
   MessageSquare,
   HelpCircle,
+  Clock3,
   FlaskConical,
 } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -42,7 +38,7 @@ import { UserProfilePanel } from './user-profile-panel';
 import { profileService } from '@/services/profile-service';
 import { canOpenMenu, useMemberAccess } from '@/services/member-access';
 
-interface MenuItem { icon?: typeof Layers; label: string; href?: string; isBold?: boolean; isHeader?: boolean; children?: { label: string; href?: string }[] }
+interface MenuItem { icon?: typeof Layers; label: string; href?: string; isBold?: boolean; isHeader?: boolean; /** Still being built. The pages open for people with access. */ soon?: boolean; children?: { label: string; href?: string; soon?: boolean }[] }
 
 interface SidebarProps {
   isOpen: boolean;
@@ -99,23 +95,13 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
     : [
       { icon: LayoutGrid, label: 'AI Control Centre', href: '/dashboard/control-centre', isBold: true },
       { icon: Layers, label: 'AI Jigsaw', href: '/dashboard/ai-jigsaw', isBold: true },
-      // Osman is building the conversational call. Give it an href when its page exists.
-      { icon: Mic, label: 'AI Call Agent', isBold: true, children: [
-        { label: 'Applicant Screening Call', href: '/dashboard/ai-jigsaw/products/screening' },
-        { label: 'Conversational Screening Call' },
-        { label: 'Testing Screening', href: '/dashboard/testing-screening' },
-      ] },
       { icon: Shuffle, label: 'AI Call Builder', href: '/dashboard/phone-call-flows', isBold: true },
-      { icon: MessageCircle, label: 'Chatbot Agent', isBold: true, children: [
-        { label: 'Recruiter Chatbot', href: '/dashboard/ai-jigsaw/products/chatbot' },
+      // Other pages with a box on the dashboard are opened from there. Availability is inside Sales Lane.
+      { icon: Zap, label: 'Automations', isBold: true, children: [
+        { label: 'Reference Checks', href: '/dashboard/ai-jigsaw/reference-checks' },
       ] },
-      // Sales Agents is a box on the dashboard, not a menu item.
-      { icon: BarChart3, label: 'Financials', isBold: true, children: [
-        { label: 'Timesheet Lane', href: '/dashboard/ai-jigsaw/timesheet-lane' },
-        { label: 'Accounts Agent', href: '/dashboard/ai-jigsaw/xero' },
-      ] },
+      { icon: Clock3, label: 'Timesheet Lane', href: '/dashboard/ai-jigsaw/timesheet-lane', isBold: true },
       { label: 'Integrations', isHeader: true },
-      { icon: Globe, label: 'Connect ATS', href: '/dashboard/connect-ats', isBold: true },
       { icon: Phone, label: 'Business Phone Numbers', href: '/dashboard/phone-numbers', isBold: true },
       { label: 'Report', isHeader: true },
       { icon: FileText, label: 'Call Activity', href: '/dashboard/call-logs', isBold: true },
@@ -124,8 +110,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
   const settingsMenuItems: MenuItem[] = [
     { label: 'Settings', isHeader: true },
     { icon: User, label: 'Profile', href: '/dashboard/profile', isBold: true },
-    { label: 'Organization', isHeader: true },
-    { icon: FileText, label: 'Business Details', href: '/dashboard/organization', isBold: true },
+    ...(limited ? [] : [{ label: 'Organization', isHeader: true }, { icon: FileText, label: 'Business Details', href: '/dashboard/organization', isBold: true }]),
     ...(['OWNER', 'ADMINISTRATOR'].includes(currentUserRole) ? [{ icon: CreditCard, label: 'Billing', href: '/dashboard/billing', isBold: true }] : []),
     ...(['OWNER', 'ADMINISTRATOR'].includes(currentUserRole) ? [{ icon: Users, label: 'Users', href: '/dashboard/users', isBold: true }] : []),
     { label: 'Support Tickets', isHeader: true },
@@ -133,23 +118,16 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
   ];
 
   // A client sees the menu items for their products only. Headings without items are dropped.
-  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'Timesheet Lane': ['timesheets'], 'Accounts Agent': ['xero'], 'Applicant Screening Call': ['ai-calls'], 'Conversational Screening Call': ['ai-calls'], 'Recruiter Chatbot': ['chatbot'], 'Connect ATS': ['ats'], 'Business Phone Numbers': ['voip'], 'AI Call Builder': ['ai-calls'], 'Testing Screening': ['ai-calls'], 'Call Activity': ['ai-calls', 'voip'] };
+  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'AI Call Builder': ['ai-calls'], 'Reference Checks': ['automations'], 'Timesheet Lane': ['timesheets'], 'Business Phone Numbers': ['voip'], 'Call Activity': ['ai-calls', 'voip'] };
   const allowed = (item: { label: string; href?: string; isHeader?: boolean }) => limited ? canOpenMenu(member, item) : !products || !!item.isHeader || (MENU_PLAN[item.label] || []).some((key) => key === '*' || products.includes(key));
   // A dropdown keeps only the pages this person can open, and goes when none are left.
   const planItems = menuItems.map((item) => item.children ? { ...item, children: item.children.filter((child) => child.href ? allowed(child) : (limited ? canOpenMenu(member, { href: '/dashboard/phone-call-flows' }) : allowed(child))) } : item).filter((item) => item.children ? item.children.length > 0 : allowed(item));
   const visibleItems = planItems.filter((item, index) => !item.isHeader || (planItems[index + 1] && !planItems[index + 1].isHeader));
   const currentMenuItems = isSettingsView ? settingsMenuItems : visibleItems;
 
-  const handleViewToggle = () => {
-    if (isSettingsView) {
-      // Switching from Settings back to Dashboard / Flows
-      setIsSettingsView(false);
-      router.push(isVoipUser ? '/dashboard/phone-call-flows' : '/dashboard');
-    } else {
-      // Switching from Dashboard to Settings
-      setIsSettingsView(true);
-      router.push('/dashboard/profile');
-    }
+  const returnToDashboard = () => {
+    setIsSettingsView(false);
+    router.push(isVoipUser ? '/dashboard/phone-call-flows' : '/dashboard');
   };
 
   return (
@@ -164,7 +142,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed left-0 top-0 h-[90vh] md:h-screen w-full md:w-52 bg-white dark:bg-gray-950 border-r border-b md:border-b-0 border-gray-200 dark:border-gray-800 rounded-b-3xl md:rounded-none flex flex-col transition-transform duration-300 z-50 md:relative md:translate-x-0 md:z-auto ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+        className={`cp-side fixed left-0 top-0 h-[90vh] md:h-screen w-full md:w-60 bg-white dark:bg-gray-950 border-r border-b md:border-b-0 border-gray-200 dark:border-gray-800 rounded-b-3xl md:rounded-none flex flex-col transition-transform duration-300 z-50 md:relative md:translate-x-0 md:z-auto ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
           }`}
       >
         {/* Header - Logo area */}
@@ -176,25 +154,20 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
           </div>
           <button
             onClick={onClose}
+            aria-label="Close menu"
             className="w-8 h-8 flex items-center justify-center rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 transition shadow-sm border border-gray-100 dark:border-gray-700 md:hidden absolute right-4"
           >
             <X size={20} />
           </button>
         </div>
 
-        {/* Tabs - Hidden as per design */}
-        <div className="px-4 py-2 md:hidden">
-          <div className="flex bg-gray-100/80 dark:bg-gray-800/80 p-1 rounded-lg">
-          </div>
-        </div>
-
         {/* Navigation content */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-1">
-          <nav className="space-y-3">
+        <div className="cp-side-links flex-1 overflow-y-auto px-4 py-4 space-y-1">
+          <nav className="space-y-3" onClick={(event) => { if ((event.target as HTMLElement).closest('a')) onClose(); }}>
             {currentMenuItems.map((item, index) => {
               if (item.isHeader) {
                 return (
-                  <div key={index} className="text-[13px] font-medium text-gray-400 dark:text-gray-500 mt-6 mb-2 px-3">
+                  <div key={index} className="text-sm font-medium text-gray-400 dark:text-gray-500 mt-6 mb-2 px-3">
                     {item.label}
                   </div>
                 );
@@ -204,23 +177,23 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
                 const open = openGroups[item.label] ?? inside;
                 return (
                   <section key={index} className="cp-menu-group">
-                    <button type="button" aria-expanded={open} onClick={() => setOpenGroups((current) => ({ ...current, [item.label]: !open }))} className="w-full flex items-center gap-3 px-3 py-2 text-[13px] rounded-lg transition-colors group hover:bg-gray-100 dark:hover:bg-gray-800">
+                    <button type="button" aria-expanded={open} onClick={() => setOpenGroups((current) => ({ ...current, [item.label]: !open }))} className="w-full flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors group hover:bg-gray-100 dark:hover:bg-gray-800">
                       {item.icon && <item.icon size={20} strokeWidth={2.5} />}
-                      <span className="text-xs font-semibold flex-1 text-left whitespace-nowrap">{item.label}</span>
+                      <span className="text-sm font-semibold flex-1 text-left whitespace-nowrap">{item.label}{item.soon && <small className="cp-menu-soon">Coming soon</small>}</span>
                       <ChevronDown aria-hidden="true" className={`!w-4 !h-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
                     </button>
                     {open && item.children.map((child) => child.href
-                      ? <Link key={child.label} href={child.href} aria-current={pathname === child.href ? 'page' : undefined} className={`cp-menu-child rounded-lg transition-colors ${pathname === child.href ? 'bg-gray-200 dark:bg-gray-800' : 'hover:bg-gray-100 dark:hover:bg-gray-800'}`}>{child.label}</Link>
+                      ? <Link key={child.label} href={child.href} aria-current={pathname === child.href ? 'page' : undefined} className={`cp-menu-child rounded-lg transition-colors ${pathname === child.href ? 'bg-gray-200 dark:bg-gray-800' : 'hover:bg-gray-100 dark:hover:bg-gray-800'}`}>{child.label}{child.soon && <small>Coming soon</small>}</Link>
                       : <span key={child.label} className="cp-menu-child">{child.label}<small>Coming soon</small></span>)}
                   </section>
                 );
               }
-              const isActive = pathname === item.href || (item.href === '/dashboard/ai-jigsaw' && pathname.startsWith('/dashboard/ai-jigsaw/') && !/\/((sales|tender|timesheet)-lane|availability-agent|xero|products\/(screening|chatbot))(\/|$)/.test(pathname));
+              const isActive = pathname === item.href || (item.href === '/dashboard/ai-jigsaw' && pathname.startsWith('/dashboard/ai-jigsaw/') && !/\/(timesheet-lane|reference-checks)(\/|$)/.test(pathname));
               return (
                 <Link
                   key={index}
                   href={item.href || '#'}
-                  className={`flex items-center gap-3 px-3 py-2 text-[13px] rounded-lg transition-colors group ${isActive
+                  className={`flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors group ${isActive
                     ? 'bg-gray-200 dark:bg-gray-800 text-gray-900 dark:text-gray-100'
                     : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100'
                     }`}
@@ -232,7 +205,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
                       className={`${isActive ? 'text-gray-900 dark:text-gray-100' : 'text-gray-500 dark:text-gray-500 group-hover:text-gray-900 dark:group-hover:text-gray-100'}`}
                     />
                   )}
-                  <span className={isActive || item.isBold ? 'text-xs font-semibold' : 'text-xs font-medium'}>
+                  <span className={isActive || item.isBold ? 'text-sm font-semibold' : 'text-sm font-medium'}>
                     {item.label}
                   </span>
                 </Link>
@@ -242,7 +215,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
         </div>
 
         {/* Bottom section */}
-        <div className="border-t border-gray-100 dark:border-gray-800 px-7 py-6 bg-white dark:bg-gray-950 relative flex flex-col gap-4">
+        <div className="cp-side-foot border-t border-gray-100 dark:border-gray-800 px-7 py-6 bg-white dark:bg-gray-950 relative flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <Link
@@ -257,24 +230,18 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
             </div>
           </div>
 
-          <div className="flex items-center justify-between">
+          <div className={`items-center justify-between ${isSettingsView ? 'flex' : 'flex md:hidden'}`}>
             <div className="flex items-center gap-4">
-              <button
-                onClick={handleViewToggle}
-                className="flex items-center gap-1.5 font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 text-md"
-              >
-                {isSettingsView ? (
-                  <>
-                    <LayoutGrid size={16} strokeWidth={2.5} className="text-gray-500 dark:text-gray-500 h-[18px] w-[18px]" />
-                    <span>Dashboard</span>
-                  </>
-                ) : (
-                  <>
-                    <Settings size={16} strokeWidth={2.5} className="text-gray-500 dark:text-gray-500 h-[18px] w-[18px]" />
-                    <span>Settings</span>
-                  </>
-                )}
-              </button>
+              {/* Settings opens from the icon at the top right. */}
+              {isSettingsView && (
+                <button
+                  onClick={returnToDashboard}
+                  className="flex items-center gap-1.5 font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 text-md"
+                >
+                  <LayoutGrid size={16} strokeWidth={2.5} className="text-gray-500 dark:text-gray-500 h-[18px] w-[18px]" />
+                  <span>Dashboard</span>
+                </button>
+              )}
             </div>
 
             <button

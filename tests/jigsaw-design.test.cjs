@@ -169,6 +169,15 @@ test('a new client sees six boxes that open full screen, with no prices or other
   assert.doesNotMatch(html, /\$|£|Financials|Timesheets|jigsaw-ticker|jigsaw-dial|billing/);
 });
 
+test('Sales Agents is on the dashboard in place of Social Media, and opens only the lanes in the plan', () => {
+  const { JigsawHome } = load('components/jigsaw/jigsaw-products.tsx');
+  const home = products => renderToStaticMarkup(React.createElement(JigsawHome, { overview: { ...overview([connection('voip')]), products } }));
+  const links = products => { const html = home(products), start = html.indexOf('jigsaw-sales-agents'); return Array.from(html.slice(start, html.indexOf('</details>', start)).matchAll(/href="\/dashboard\/ai-jigsaw\/([^"]+)"/g), match => match[1]); };
+  assert.doesNotMatch(home(undefined), /Social Media/);
+  assert.deepEqual(links(undefined), ['sales-lane', 'tender-lane']);
+  assert.deepEqual(links(['voip', 'sales-lane']), ['sales-lane']);
+  assert.deepEqual(links(['voip']), []);
+});
 test('each live product has a Connect button and the chatbot does not until it is ready', () => {
   const { ProductScreen, PRODUCTS, pageInPlan, suggestField } = load('components/jigsaw/jigsaw-products.tsx');
   for (const item of PRODUCTS) {

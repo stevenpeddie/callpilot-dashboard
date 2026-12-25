@@ -102,6 +102,7 @@ interface Colleague {
     uid: string;
     name: string;
     extension: string;
+    live?: boolean;
 }
 
 interface VoiceConfig {
@@ -228,7 +229,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
     const [transferMsg, setTransferMsg] = useState("")
     const [isTransferring, setIsTransferring] = useState(false)
 
-    const [transferMode, setTransferMode] = useState<'blind' | 'consult'>('consult')
+    const [transferMode, setTransferMode] = useState<'blind' | 'consult'>('blind')
     const [transferSession, setTransferSession] = useState<TransferSession | null>(null)
     const newMessages = useNewMessages()
     const [messageTo, setMessageTo] = useState<{ number: string; name: string; contact: string | null; opened: number } | null>(null)
@@ -2135,9 +2136,9 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                                             disabled={isTransferring || transferPending}
                                         >
                                             <option value="">Choose an extension</option>
-                                            {colleagues.map(c => (
+                                            {colleagues.filter(c => c.live !== false).map(c => (
                                                 <option key={c.uid} value={c.uid}>
-                                                    Ext {c.extension} · {c.name}
+                                                    Ext {c.extension} · {c.name}{c.live ? " · Live" : ""}
                                                 </option>
                                             ))}
                                         </select>

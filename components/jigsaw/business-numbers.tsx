@@ -13,11 +13,11 @@ export function nextMain(rows: BusinessNumber[], removed: BusinessNumber): Busin
   return rows.filter((row) => row.uid !== removed.uid && row.is_active !== false).sort((a, b) => a.number < b.number ? -1 : 1)[0];
 }
 
-/** Owners and administrators remove a business number here, after a second tap. */
+/** The business's numbers. Only the owner can delete one, after a second tap. */
 export function BusinessNumbers() {
-  const [rows, setRows] = useState<BusinessNumber[]>([]), [loading, setLoading] = useState(true), [asking, setAsking] = useState(''), [busy, setBusy] = useState(false);
+  const [rows, setRows] = useState<BusinessNumber[]>([]), [loading, setLoading] = useState(true), [asking, setAsking] = useState(''), [owner, setOwner] = useState(false), [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState(''), [feedback, setFeedback] = useState('');
-  const load = useCallback(() => apiRequest<{ results: BusinessNumber[] }>(PATH).then((data) => setRows(data.results || [])).catch((error) => setFailure(error.message)).finally(() => setLoading(false)), []);
+  const load = useCallback(() => apiRequest<{ can_delete?: boolean; results: BusinessNumber[] }>(PATH).then((data) => { setRows(data.results || []); setOwner(data.can_delete === true); }).catch((error) => setFailure(error.message)).finally(() => setLoading(false)), []);
   useEffect(() => { void load(); }, [load]);
   const remove = async (row: BusinessNumber) => {
     setBusy(true); setFailure(''); setFeedback('');
@@ -33,7 +33,7 @@ export function BusinessNumbers() {
       return <div className="jigsaw-rule" key={row.uid}><div><strong>{row.number}</strong>{row.label && <p>{row.label}</p>}{row.is_main && <span className="jigsaw-badge">Main number</span>}
         {asking === row.uid && <p role="alert">Calls to this number will stop being answered in CallPilot. Past calls are kept. {next ? `${next.number} becomes the main number. ` : row.is_main ? 'You will have no number to call from. ' : ''}It stays in your Telnyx account until you cancel it there.</p>}</div>
         {asking === row.uid ? <div className="jigsaw-inline"><button type="button" className="jigsaw-btn" disabled={busy} onClick={() => setAsking('')}>Cancel</button><button type="button" className="jigsaw-btn jigsaw-btn-danger" disabled={busy} onClick={() => remove(row)}>{busy ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}Delete number</button></div>
-          : <button type="button" className="jigsaw-btn" disabled={busy} aria-label={`Delete ${row.number}`} onClick={() => { setAsking(row.uid); setFailure(''); setFeedback(''); }}><Trash2 size={14} />Delete</button>}</div>;
+          : owner && <button type="button" className="jigsaw-btn" disabled={busy} aria-label={`Delete ${row.number}`} onClick={() => { setAsking(row.uid); setFailure(''); setFeedback(''); }}><Trash2 size={14} />Delete</button>}</div>;
     }) : !failure && <p className="jigsaw-card-pad jigsaw-small">No business numbers yet.</p>}
     {(failure || feedback) && <div className="jigsaw-card-pad"><div className={`jigsaw-notice${failure ? ' error' : ''}`} role={failure ? 'alert' : 'status'}><Info size={16} /><span>{failure || feedback}</span></div></div>}
   </section>;

@@ -357,7 +357,7 @@ export function OrganizationUsersContent() {
     }
 
     const handleInviteUser = async () => {
-        if (!inviteRole || !inviteEmail || (emailExists === false && !invitePassword)) {
+        if (!inviteRole || !inviteEmail) {
             setToast({
                 title: "Error",
                 description: "Please fill in all fields",
@@ -374,8 +374,8 @@ export function OrganizationUsersContent() {
                 email: inviteEmail,
                 sent_email_notifications: inviteSentEmailNotifications,
             }
-            if (emailExists === false && invitePassword) {
-                payload.password = invitePassword
+            if (emailExists === false) {
+                if (invitePassword) payload.password = invitePassword
                 payload.first_name = inviteFirstName.trim()
                 payload.last_name = inviteLastName.trim()
             }
@@ -383,7 +383,7 @@ export function OrganizationUsersContent() {
             await profileService.inviteUser(payload)
             setToast({
                 title: "Success",
-                description: `Invitation sent to ${inviteEmail}`,
+                description: inviteSentEmailNotifications ? `Invitation sent to ${inviteEmail}` : `${inviteEmail} added`,
                 variant: "default",
             })
             setIsInviteModalOpen(false)
@@ -409,6 +409,8 @@ export function OrganizationUsersContent() {
             if (responseData) {
                 if (responseData.email && Array.isArray(responseData.email) && responseData.email.length > 0) {
                     errorMessage = responseData.email[0]
+                } else if (Array.isArray(responseData.password) && responseData.password.length > 0) {
+                    errorMessage = responseData.password[0]
                 } else if (responseData.detail) {
                     errorMessage = responseData.detail
                 } else if (responseData.error) {
@@ -780,7 +782,7 @@ export function OrganizationUsersContent() {
                                     {emailExists === false && (
                                         <div className="space-y-2">
                                             <Label htmlFor="password" className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                                Password <span className="text-red-500">*</span>
+                                                Password <span className="text-gray-400 text-xs font-normal">{inviteSentEmailNotifications ? '(Leave blank and we email them one)' : '(Required)'}</span>
                                             </Label>
                                             <Input
                                                 id="password"
@@ -788,7 +790,6 @@ export function OrganizationUsersContent() {
                                                 placeholder="Enter password"
                                                 value={invitePassword}
                                                 onChange={(e) => setInvitePassword(e.target.value)}
-                                                required
                                                 className="h-11 rounded-xl bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 focus:ring-blue-500"
                                             />
                                         </div>
@@ -838,7 +839,7 @@ export function OrganizationUsersContent() {
                                 </Button>
                                 <Button
                                     onClick={handleInviteUser}
-                                    disabled={isInviting || !accessReady(inviteRole) || !inviteEmail || !inviteRole || (emailExists === false && !invitePassword)}
+                                    disabled={isInviting || !accessReady(inviteRole) || !inviteEmail || !inviteRole}
                                     className="h-11 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-500/20 flex-1 gap-2"
                                 >
                                     {isInviting ? (
