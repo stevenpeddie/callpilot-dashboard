@@ -17,7 +17,7 @@ export const STAFF_TILES: { key: string; name: string; icon: typeof Phone; tint:
   { key: 'automations', name: 'Automations', icon: Zap, tint: 'amber', href: `${ROOT}/automations` },
   { key: 'calendar', name: 'Calendar', icon: Calendar, tint: 'mint', href: `${ROOT}/calendar` },
   { key: 'timesheets', name: 'Timesheets', icon: Clock3, tint: 'red', href: `${ROOT}/timesheets` },
-  { key: 'timesheets', name: 'Timesheet Lane', icon: Clock3, tint: 'blue', href: `${ROOT}/timesheet-lane` },
+  { key: 'timesheet-lane', name: 'Timesheet Lane', icon: Clock3, tint: 'blue', href: `${ROOT}/timesheet-lane` },
   { key: 'xero', name: 'Financials', icon: BarChart3, tint: 'mint', href: `${ROOT}/xero` },
   { key: 'sales-lane', name: 'Sales Lane', icon: TrendingUp, tint: 'blue', href: `${ROOT}/sales-lane` },
   { key: 'tender-lane', name: 'Tender Lane', icon: FileText, tint: 'amber', href: `${ROOT}/tender-lane` },

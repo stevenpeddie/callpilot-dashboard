@@ -18,8 +18,9 @@ export const useProducts = () => useContext(ProductsContext);
 export function pageInPlan(products: string[] | undefined, page: string): boolean {
   if (!products || ['overview', 'products'].includes(page)) return true;
   if (page === 'sales') return products.includes('sales') || products.includes('sales-lane');
+  if (page === 'timesheet-lane') return products.includes('timesheets') || products.includes(page);
   if (page === 'setup' || page === 'activity' || page === 'workspace' || page === 'mobile') return products.length > 0;
-  return products.includes(({ cleanup: 'ats', 'timesheet-lane': 'timesheets', 'availability-agent': 'sales-lane', 'reference-checks': 'automations' } as Record<string, string>)[page] || page);
+  return products.includes(({ cleanup: 'ats', 'availability-agent': 'sales-lane', 'reference-checks': 'automations' } as Record<string, string>)[page] || page);
 }
 
 /** Clients see the name of the product they bought. */

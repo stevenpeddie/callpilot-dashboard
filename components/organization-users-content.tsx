@@ -14,7 +14,8 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Edit2, Trash2, Mail, Phone, Shield, Calendar, UserPlus, X, Loader2, Send } from "lucide-react"
 import { profileService } from "@/services/profile-service"
-import { AccessPicker, accessMode, accessText, type AccessChoice, type AccessMode } from "@/components/access-picker"
+import { AccessPicker, accessText, type AccessChoice } from "@/components/access-picker"
+import { ProductAccess } from "@/components/product-access"
 import { type AccessArea } from "@/services/member-access"
 import { LoaderOverlay } from "@/components/auth/loader-overlay"
 import { ToastNotification } from "@/components/auth/toast-notification"
@@ -109,10 +110,8 @@ export function OrganizationUsersContent() {
     // Access: VoIP only unless the administrator picks more
     const [areas, setAreas] = useState<AccessArea[]>([])
     const [access, setAccess] = useState<AccessChoice>(["voip"])
-    const [accessModeChoice, setAccessModeChoice] = useState<AccessMode>("voip")
-    const pickAccess = (mode: AccessMode, value: AccessChoice) => { setAccessModeChoice(mode); setAccess(value) }
     // Without the list from the server nothing is sent, so nobody is given more than was ticked.
-    const accessReady = (role: string) => !!areas.length && (role !== "STAFF" || access === null || access.length > 0)
+    const accessReady = (role: string) => !!areas.length && (role !== "STAFF" || access.length > 0)
     useEffect(() => { profileService.getAccessAreas().then((response) => setAreas(response.data.results || [])).catch(() => setToast({ title: "Error", description: "Access choices could not be loaded. Refresh the page before adding or changing a user.", variant: "destructive" })) }, [])
     const [inviteStep, setInviteStep] = useState<1 | 2>(1)
     const [isCheckingEmail, setIsCheckingEmail] = useState(false)
@@ -144,7 +143,8 @@ export function OrganizationUsersContent() {
         setEditEmail(user.user.email || "")
         // A VoIP User is shown as Staff with VoIP only, the same access in one place.
         setEditRole(user.role === "VOIP_USER" ? "STAFF" : user.role || "")
-        pickAccess(accessMode(!!user.limited, user.areas || []), user.limited ? user.areas || [] : null)
+        // An administrator changed to Staff starts on VoIP, never on everything.
+        setAccess(user.role === "STAFF" || user.role === "VOIP_USER" ? user.areas || [] : ["voip"])
         setEditPassword("")
         setEditSentEmailNotifications(user.sent_email_notifications ?? true)
         setEditStatus(user.status || "")
@@ -165,7 +165,7 @@ export function OrganizationUsersContent() {
 
         try {
             setIsUpdating(true)
-            const payload: { role?: string; email?: string; password?: string; sent_email_notifications: boolean; status?: string; access?: AccessChoice } = {
+            const payload: { role?: string; email?: string; password?: string; sent_email_notifications: boolean; status?: string; access?: AccessChoice | null } = {
                 access: editRole === "STAFF" ? access : null,
                 role: editRole,
                 email: editEmail,
@@ -368,7 +368,7 @@ export function OrganizationUsersContent() {
 
         try {
             setIsInviting(true)
-            const payload: { role: string; email: string; password?: string; sent_email_notifications: boolean; access?: AccessChoice; first_name?: string; last_name?: string } = {
+            const payload: { role: string; email: string; password?: string; sent_email_notifications: boolean; access?: AccessChoice | null; first_name?: string; last_name?: string } = {
                 access: inviteRole === "STAFF" ? access : null,
                 role: inviteRole,
                 email: inviteEmail,
@@ -512,7 +512,7 @@ export function OrganizationUsersContent() {
                             setInviteRole("STAFF")
                             setInviteFirstName("")
                             setInviteLastName("")
-                            pickAccess("voip", ["voip"])
+                            setAccess(["voip"])
                             setEmailExists(null)
                             setIsInviteModalOpen(true)
                         }}
@@ -523,6 +523,7 @@ export function OrganizationUsersContent() {
                     </Button>
                 </div>
 
+                <ProductAccess areas={areas} people={users} onSaved={fetchUsers} />
                 <Card className="bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden rounded-xl">
                     <CardContent className="p-0">
                         <div className="overflow-x-auto">
@@ -805,13 +806,13 @@ export function OrganizationUsersContent() {
                                             </SelectTrigger>
                                             <SelectContent className="rounded-xl border-gray-200 dark:border-gray-800">
                                                 {/* <SelectItem value="OWNER" className="rounded-lg">Owner</SelectItem> */}
-                                                <SelectItem value="ADMINISTRATOR" className="rounded-lg">Administrator</SelectItem>
-                                                <SelectItem value="STAFF" className="rounded-lg">Staff</SelectItem>
+                                                <SelectItem value="ADMINISTRATOR" className="rounded-lg">Administrator · Full Dashboard</SelectItem>
+                                                <SelectItem value="STAFF" className="rounded-lg">Staff · Products You Choose</SelectItem>
                                             </SelectContent>
                                         </Select>
                                     </div>
 
-                                    {inviteRole === "STAFF" && <AccessPicker areas={areas} value={access} mode={accessModeChoice} onChange={pickAccess} />}
+                                    {inviteRole === "STAFF" && <AccessPicker areas={areas} value={access} onChange={setAccess} />}
 
                                     <div className="flex items-center space-x-2 pt-2">
                                         <Checkbox
@@ -912,13 +913,13 @@ export function OrganizationUsersContent() {
                                     </SelectTrigger>
                                     <SelectContent className="rounded-xl border-gray-200 dark:border-gray-800">
                                         {/* <SelectItem value="OWNER" className="rounded-lg">Owner</SelectItem> */}
-                                        <SelectItem value="ADMINISTRATOR" className="rounded-lg">Administrator</SelectItem>
-                                        <SelectItem value="STAFF" className="rounded-lg">Staff</SelectItem>
+                                        <SelectItem value="ADMINISTRATOR" className="rounded-lg">Administrator · Full Dashboard</SelectItem>
+                                        <SelectItem value="STAFF" className="rounded-lg">Staff · Products You Choose</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
 
-                                    {editRole === "STAFF" && <AccessPicker areas={areas} value={access} mode={accessModeChoice} onChange={pickAccess} />}
+                                    {editRole === "STAFF" && <AccessPicker areas={areas} value={access} onChange={setAccess} />}
 
                             <div className="space-y-2">
                                 <Label htmlFor="edit-status" className="text-sm font-semibold text-gray-700 dark:text-gray-300">

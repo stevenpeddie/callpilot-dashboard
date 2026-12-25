@@ -23,7 +23,7 @@ test('each ticked area opens its own page', () => {
   assert.equal(canOpenPage(person(['ats']), `${J}/workspace/contacts`), true);
   assert.equal(canOpenPage(person(['ai-calls']), '/dashboard/call-logs'), true);
 });
-test('owners, administrators, unrestricted staff and older servers see every page', () => {
+test('owners, administrators and older servers see every page', () => {
   for (const access of [undefined, { limited: false, areas: [] }]) assert.equal(canOpenPage(access, '/dashboard/users'), true);
 });
 test('every dashboard page is either open to all or has a rule', () => {

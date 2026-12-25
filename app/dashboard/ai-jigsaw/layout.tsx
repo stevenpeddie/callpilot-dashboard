@@ -25,7 +25,7 @@ export default function JigsawLayout({ children }: { children: React.ReactNode }
   const [plan, setPlan] = useState<string[] | undefined>();
   // A person with chosen access sees their areas only, within what the business has.
   const member = useMemberAccess();
-  const products = member?.limited ? member.areas.filter((area) => !plan || plan.includes(area)) : plan;
+  const products = member?.limited ? member.areas.filter((area) => !plan || plan.includes(area === 'timesheet-lane' ? 'timesheets' : area)) : plan;
   useEffect(() => {
     let active = true;
     if (!cookieUtils.get('access') && !cookieUtils.get('refresh')) { router.replace('/login'); return; }

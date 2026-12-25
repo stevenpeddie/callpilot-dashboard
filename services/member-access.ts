@@ -20,7 +20,7 @@ const PAGES: [RegExp, string[]][] = [
 ];
 const OPEN_PAGES = /^\/dashboard\/?$|^\/dashboard\/(profile|help|helps|sales-lane|tender-lane)(\/|$)|^\/dashboard\/ai-jigsaw\/?$/;
 // Availability has its own page for administrators. Chosen access uses the availability list inside Sales Lane.
-const JIGSAW_PAGES: Record<string, string[]> = { 'timesheet-lane': ['timesheets'], 'availability-agent': [], 'reference-checks': ['automations'], cleanup: ['ats'], sales: ['sales-lane'], automations: ['automations'], mobile: ['voip'], workspace: ['voip'] };
+const JIGSAW_PAGES: Record<string, string[]> = { 'availability-agent': [], 'reference-checks': ['automations'], cleanup: ['ats'], sales: ['sales-lane'], automations: ['automations'], mobile: ['voip'], workspace: ['voip'] };
 
 /** The areas that open a page. Null means everyone; an empty list means administrators only. */
 export function pageAreas(path: string): string[] | null {

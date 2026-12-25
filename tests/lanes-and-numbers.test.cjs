@@ -16,7 +16,7 @@ const J = '/dashboard/ai-jigsaw';
 test('Sales Agents opens Sales Lane and Tender Lane from the dashboard, Timesheets opens Timesheet Lane, and every lane opens only for people ticked for it', () => {
   const home = read('components/jigsaw/jigsaw-products.tsx');
   const { canOpenPage } = load('services/member-access.ts');
-  for (const [page, area] of [['sales-lane', 'sales-lane'], ['tender-lane', 'tender-lane'], ['timesheet-lane', 'timesheets']]) {
+  for (const [page, area] of [['sales-lane', 'sales-lane'], ['tender-lane', 'tender-lane'], ['timesheet-lane', 'timesheet-lane']]) {
     assert.ok(home.includes(page === 'timesheet-lane' ? '`${ROOT}/timesheet-lane`' : `['${page}', '`), page);
     assert.equal(canOpenPage({ limited: true, areas: [area] }, `${J}/${page}`), true, page);
     assert.equal(canOpenPage({ limited: true, areas: ['voip'] }, `${J}/${page}`), false, page);
@@ -36,9 +36,18 @@ test('pages that were only in the menu open from the AI Call Agent page', () => 
 });
 test('Debbie and Deborah get Phone and Timesheet Lane but not the sales pages', () => {
   const { staffTiles } = load('components/jigsaw/staff-home.tsx');
-  const names = Array.from(staffTiles(['voip', 'timesheets']), (tile) => tile.name);
+  const names = Array.from(staffTiles(['voip', 'timesheet-lane']), (tile) => tile.name);
   assert.ok(names.includes('VoIP') && names.includes('Timesheet Lane'));
   assert.ok(!names.includes('Sales Lane') && !names.includes('Availability Agent') && !names.includes('Financials'));
+});
+test('staff are given products, never everything, and only administrators have the full dashboard', () => {
+  const { accessText } = load('components/access-picker.tsx'), { withArea } = load('components/product-access.tsx');
+  assert.doesNotMatch(read('components/access-picker.tsx'), /VoIP Only|mode/);
+  const areas = ['voip', 'timesheet-lane', 'sales-lane', 'tender-lane'].map((key) => ({ key }));
+  assert.deepEqual(Array.from(withArea(areas, ['voip', 'tender-lane'], 'sales-lane', true)), ['voip', 'sales-lane', 'tender-lane']);
+  assert.deepEqual(Array.from(withArea(areas, ['voip'], 'voip', false)), []);
+  assert.equal(accessText('ADMINISTRATOR', false, [], []), 'Full Dashboard');
+  assert.equal(accessText('STAFF', true, ['voip', 'timesheet-lane'], [{ key: 'voip', name: 'VoIP' }, { key: 'timesheet-lane', name: 'Timesheet Lane' }]), 'VoIP, Timesheet Lane');
 });
 test('VoIP, Sales Lane and Tender Lane access shows those three and nothing else', () => {
   const access = { limited: true, areas: ['voip', 'sales-lane', 'tender-lane'] };
