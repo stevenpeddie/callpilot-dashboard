@@ -105,3 +105,8 @@ test('the phone page has a Messages tab with a count of new messages', () => {
   const page = read('components/voip-dashboard-content.tsx');
   assert.match(page, /data-tab="messages"/); assert.match(page, /useNewMessages\(\)/);
 });
+test('everything for AI calls opens from the AI Call Agent dropdown', () => {
+  const { AI_CALL_PAGES } = load('components/jigsaw/jigsaw-products.tsx');
+  assert.deepEqual(Array.from(AI_CALL_PAGES, (item) => item.name), ['Applicant Screening Call', 'Conversational Screening Call', 'AI Call Builder', 'Testing Screening', 'Call Activity']);
+  for (const item of AI_CALL_PAGES) assert.equal(!item.href, item.status === 'Coming Soon', item.name);
+});

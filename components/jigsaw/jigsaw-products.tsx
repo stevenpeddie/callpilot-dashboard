@@ -69,10 +69,21 @@ interface DropPage { name: string; href?: string; status?: 'Live' | 'Coming Soon
 function DropTile({ name, icon: Icon, tint, soon, live, pages, className = '', style }: { name: string; icon: typeof Phone; tint: string; soon?: boolean; live?: boolean; pages: DropPage[]; className?: string; style?: CSSProperties }) {
   return <details className={`jigsaw-drop ${className}`} style={style}>
     <summary className="jigsaw-card jigsaw-system-tile" aria-label={live ? `${name}: Live` : soon ? `${name}: Coming Soon` : name}><span className={`jigsaw-product-icon ${tint}`} aria-hidden="true"><Icon size={20} /></span><strong>{name}</strong>{soon && <span className="jigsaw-pill soon">Coming Soon</span>}{live && <i aria-hidden="true" />}<ChevronDown size={18} aria-hidden="true" /></summary>
-    <div>{pages.map((item) => { const inside = <><span>{item.name}</span>{item.status && <span className={`jigsaw-pill ${item.status === 'Live' ? 'live' : 'soon'}`}>{item.status}</span>}</>;
-      return item.href ? <Link key={item.name} href={item.href}>{inside}<ChevronRight size={16} aria-hidden="true" /></Link> : <p key={item.name}>{inside}</p>; })}</div>
+    <DropPages pages={pages} />
   </details>;
 }
+function DropPages({ pages }: { pages: DropPage[] }) {
+  return <div>{pages.map((item) => { const inside = <><span>{item.name}</span>{item.status && <span className={`jigsaw-pill ${item.status === 'Live' ? 'live' : 'soon'}`}>{item.status}</span>}</>;
+      return item.href ? <Link key={item.name} href={item.href}>{inside}<ChevronRight size={16} aria-hidden="true" /></Link> : <p key={item.name}>{inside}</p>; })}</div>;
+}
+/** Everything for AI calls, opened from the AI Call Agent box. Give the conversational call an href when its page exists. */
+export const AI_CALL_PAGES: DropPage[] = [
+  { name: 'Applicant Screening Call', href: `${ROOT}/products/screening` },
+  { name: 'Conversational Screening Call', status: 'Coming Soon' },
+  { name: 'AI Call Builder', href: '/dashboard/phone-call-flows' },
+  { name: 'Testing Screening', href: '/dashboard/testing-screening' },
+  { name: 'Call Activity', href: '/dashboard/call-logs' },
+];
 type DropProps = { plan?: string[]; className?: string; style?: CSSProperties };
 const inPlan = (plan: string[] | undefined, key: string) => !plan || plan.includes(key);
 /** Sales Agents: marked Coming Soon. Its dropdown opens the pages this business already has. */
@@ -158,15 +169,17 @@ export function JigsawHome({ overview }: { overview: Overview }) {
       <div className="jigsaw-map-hub"><img src="/callpilot-mark.png" alt="" /><strong>CallPilot</strong></div>
       {AI_TILES.map((item, index) => tile(item, 'jigsaw-map-node', spot(290 * index, 0, 274, 64)))}
       {PRODUCTS.map((item, index) => { const isLive = !item.soon && live(item.key);
+        if (isLive && item.key === 'ai-calls') return <details key={item.key} className="jigsaw-drop jigsaw-map-node jigsaw-drop-down" style={spot(0, 120 + index * 148, 300, 104)}><summary className="jigsaw-card jigsaw-map-product" aria-label={`${item.name}: Live`}><ProductIcon product={item} size={24} /><span><strong>{item.name}</strong><span className="jigsaw-pill live"><i aria-hidden="true" />Live</span></span><ChevronDown size={18} aria-hidden="true" /></summary><DropPages pages={AI_CALL_PAGES} /></details>;
         return <Link key={item.key} className="jigsaw-card jigsaw-map-node jigsaw-map-product" style={spot(index < 3 ? 0 : 844, 120 + (index % 3) * 148, 300, 104)} href={isLive ? WORKING_PAGE[item.key] : productPath(item.slug)}><ProductIcon product={item} size={24} /><span><strong>{item.name}</strong>{isLive ? <span className="jigsaw-pill live"><i aria-hidden="true" />Live</span> : <span className="jigsaw-pill soon">{item.soon ? 'Coming Soon' : 'Connect'}</span>}</span></Link>; })}
       {SYSTEM_TILES.map((item, index) => tile(item, 'jigsaw-map-node', spot(290 * index, 576, 274, 64)))}
     </div>}
     <div className={view === 'connected' ? 'jigsaw-boxes-view alternate' : 'jigsaw-boxes-view'}><div className="jigsaw-products compact">{PRODUCTS.map((item) => { const isLive = !item.soon && live(item.key);
-      return <section key={item.key} className={`jigsaw-card ${item.tint}`} aria-label={item.name}>
+      const calls = isLive && item.key === 'ai-calls';
+      return <section key={item.key} className={`jigsaw-card ${item.tint}${calls ? ' jigsaw-has-drop' : ''}`} aria-label={item.name}>
         <Link className="jigsaw-product-open" href={isLive ? WORKING_PAGE[item.key] : productPath(item.slug)} aria-label={`Open ${item.name}`} />
         <span className="jigsaw-product-top"><ProductIcon product={item} />{isLive && item.key === 'voip' ? <TelnyxStatus /> : isLive ? <span className="jigsaw-pill live"><i aria-hidden="true" />Live</span> : <ProductStatus product={item} products={products || []} connections={connections} />}</span>
         <strong>{item.name}</strong><span>{item.line}</span>
-        {item.soon ? <Link className="jigsaw-btn" href={productPath(item.slug)} aria-label={`View ${item.name}`}>View</Link> : <Link className="jigsaw-btn jigsaw-btn-primary" href={isLive ? WORKING_PAGE[item.key] : `${productPath(item.slug)}/connect`} aria-label={`${isLive ? 'Use' : 'Connect'} ${item.name}`}>{isLive ? 'Open' : 'Connect'}</Link>}
+        {calls ? <details className="jigsaw-drop jigsaw-drop-down"><summary className="jigsaw-btn jigsaw-btn-primary" aria-label={`Open ${item.name}`}>Open<ChevronDown size={16} aria-hidden="true" /></summary><DropPages pages={AI_CALL_PAGES} /></details> : item.soon ? <Link className="jigsaw-btn" href={productPath(item.slug)} aria-label={`View ${item.name}`}>View</Link> : <Link className="jigsaw-btn jigsaw-btn-primary" href={isLive ? WORKING_PAGE[item.key] : `${productPath(item.slug)}/connect`} aria-label={`${isLive ? 'Use' : 'Connect'} ${item.name}`}>{isLive ? 'Open' : 'Connect'}</Link>}
       </section>; })}</div>
     <section className="jigsaw-connected-systems" aria-label="Connected systems">
       <header><h2>Connected Systems</h2><Link className="jigsaw-btn" href={`${productPath('automation')}/connect`}>Connect to</Link></header>
