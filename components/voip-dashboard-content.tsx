@@ -2374,7 +2374,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                                             </button>
                                             {c.can_delete && c.uid && <button type="button" className="phone-message phone-bin" onClick={() => setDeletingCall(deletingCall === c.uid ? "" : c.uid!)} aria-expanded={deletingCall === c.uid} aria-label={`Delete ${c.contact_name || c.number || "this call"}`} title="Delete"><Trash2 /></button>}
                                         </li>
-                                        {c.uid && deletingCall === c.uid && <li><DeleteCall uid={c.uid} number={c.number} name={c.contact_name} onCancel={() => setDeletingCall("")} onDone={() => { setDeletingCall(""); callHistory.reload() }} /></li>}</React.Fragment>
+                                        {c.uid && deletingCall === c.uid && <li><DeleteCall uid={c.uid} number={c.number} name={c.contact_name} contactUid={c.contact_uid} onCancel={() => setDeletingCall("")} onDone={() => { setDeletingCall(""); callHistory.reload() }} /></li>}</React.Fragment>
                                     )
                                 })
                             )}

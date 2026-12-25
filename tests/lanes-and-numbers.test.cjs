@@ -125,4 +125,5 @@ test('client search is in the top bar for people who can open contacts, and show
 test('the phone page lets the owner delete a call or a number', () => {
   assert.match(read('components/voip-dashboard-content.tsx'), /c\.can_delete && c\.uid/);
   assert.match(read('components/delete-call.tsx'), /Delete Number/);
+  assert.match(read('components/delete-call.tsx'), /Delete Contact/);
 });
