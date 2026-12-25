@@ -312,10 +312,10 @@
 .jigsaw-lane-row strong{display:block;font-size:14px;line-height:19px;font-weight:600}.jigsaw-lane-row p{margin:0;font-size:14px;line-height:18px;white-space:pre-wrap;overflow-wrap:anywhere}.jigsaw-lane-row .jigsaw-btn{justify-content:center;width:100%}
 @media(max-width:820px){.jigsaw-lane-row{grid-template-columns:minmax(0,1fr);gap:8px}}
 .jigsaw-phone .phone-messages .jigsaw-conversation-history{min-height:150px;height:auto;max-height:320px}
-.jigsaw-lane{display:block;width:100%;height:calc(100dvh - 36px);border:0}
+.jigsaw-lane{display:block;width:100%;height:calc(100dvh - 40px);border:0}
 /* A lane fills the screen: no CallPilot menu, top bar or page path, only the link back */
 .jigsaw-shell[data-lane] :is(.jigsaw-brand,.jigsaw-breadcrumb){display:none}.jigsaw-shell[data-lane] .jigsaw-root .jigsaw-page{max-width:none;padding:0}
-.jigsaw-lane-bar{display:flex;align-items:center;height:36px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--paper)}.jigsaw-lane-bar a{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:var(--ink);font-size:13px;font-weight:600}.jigsaw-lane-bar a:hover{color:var(--blue)}
+.jigsaw-lane-bar{display:flex;align-items:center;height:40px;padding:0 10px;border-bottom:1px solid var(--line);background:var(--paper)}.jigsaw-lane-bar a{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--ink);border-radius:8px;color:var(--ink);font-size:13px;font-weight:600}.jigsaw-lane-bar a:hover{color:var(--blue)}
 /* Setup buttons and the buttons beside a page title are all one size */
 .jigsaw-shell .jigsaw-setup-action{display:flex;flex:none;align-items:center;justify-content:center;width:160px;height:36px;padding:0 8px;text-align:center}
 .jigsaw-shell .jigsaw-header-actions{align-items:center}.jigsaw-shell .jigsaw-header-actions .jigsaw-btn{justify-content:center;width:152px;height:36px;padding:0 8px;white-space:nowrap}
