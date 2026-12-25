@@ -334,7 +334,7 @@
 .jigsaw-drop>summary>i{margin-left:auto}.jigsaw-drop>div>*{gap:8px}.jigsaw-drop>div>*>span:first-child{margin-right:auto}.jigsaw-drop>div .jigsaw-pill{font-size:11px;padding:3px 8px;white-space:nowrap}
 /* AI Call Agent: its box opens the same dropdown, below it */
 .jigsaw-shell .jigsaw-drop.jigsaw-map-node.jigsaw-drop-down>div{top:calc(100% + 6px);bottom:auto}
-@media (min-width:768px){.jigsaw-drop-down.jigsaw-map-node>div{min-width:340px}.jigsaw-drop-down.jigsaw-map-node>div>*{min-height:36px;padding:6px 16px}}.jigsaw-drop>.jigsaw-map-product>svg{flex:none;margin-left:auto}
+@media (min-width:768px){.jigsaw-drop-down.jigsaw-map-node>div{min-width:340px}.jigsaw-drop-down.jigsaw-map-right>div{min-width:0}.jigsaw-drop-down.jigsaw-map-node>div>*{min-height:36px;padding:6px 16px}}.jigsaw-drop>.jigsaw-map-product>svg{flex:none;margin-left:auto}
 .jigsaw-products section.jigsaw-has-drop{overflow:visible!important}.jigsaw-products section.jigsaw-has-drop:before{border-radius:12px 12px 0 0}.jigsaw-products section.jigsaw-has-drop:has([open]){z-index:6;transform:none}
 .jigsaw-has-drop>.jigsaw-drop>summary{gap:6px}.jigsaw-has-drop>.jigsaw-drop>div{min-width:264px;left:auto}
 .jigsaw-drop>.jigsaw-map-product>span:not(.jigsaw-product-icon){display:grid;justify-items:start;gap:5px}

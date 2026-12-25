@@ -82,7 +82,7 @@ export const AI_CALL_PAGES: DropPage[] = [
   { name: 'Conversational Screening Call', status: 'Coming Soon' },
   { name: 'AI Call Builder', href: '/dashboard/phone-call-flows' },
   { name: 'AI Call Flow Options', href: '/dashboard/ai-call-flow-options' },
-  { name: 'Buy AI Number', href: '/dashboard/phone-number-buy' },
+  { name: 'Buy A Number', href: '/dashboard/phone-number-buy' },
   { name: 'Business Phone Numbers', href: '/dashboard/phone-numbers' },
   { name: 'AI Voices', href: '/dashboard/voices' },
   { name: 'Testing Screening', href: '/dashboard/testing-screening' },
@@ -180,7 +180,7 @@ export function JigsawHome({ overview }: { overview: Overview }) {
       <div className="jigsaw-map-hub"><img src="/callpilot-mark.png" alt="" /><strong>CallPilot</strong></div>
       {AI_TILES.map((item, index) => tile(item, 'jigsaw-map-node', spot(290 * index, 0, 274, 64)))}
       {PRODUCTS.map((item, index) => { const isLive = !item.soon && live(item.key);
-        const pages = isLive ? BOX_PAGES[item.key] : undefined; if (pages) return <details key={item.key} className="jigsaw-drop jigsaw-map-node jigsaw-drop-down" style={spot(index < 3 ? 0 : 844, 120 + (index % 3) * 148, 300, 104)}><summary className="jigsaw-card jigsaw-map-product" aria-label={`${item.name}: Live`}><ProductIcon product={item} size={24} /><span><strong>{item.name}</strong><span className="jigsaw-pill live"><i aria-hidden="true" />Live</span></span><ChevronDown size={18} aria-hidden="true" /></summary><DropPages pages={pages} /></details>;
+        const pages = isLive ? BOX_PAGES[item.key] : undefined; if (pages) return <details key={item.key} className={`jigsaw-drop jigsaw-map-node jigsaw-drop-down${index < 3 ? '' : ' jigsaw-map-right'}`} style={spot(index < 3 ? 0 : 844, 120 + (index % 3) * 148, 300, 104)}><summary className="jigsaw-card jigsaw-map-product" aria-label={`${item.name}: Live`}><ProductIcon product={item} size={24} /><span><strong>{item.name}</strong><span className="jigsaw-pill live"><i aria-hidden="true" />Live</span></span><ChevronDown size={18} aria-hidden="true" /></summary><DropPages pages={pages} /></details>;
         return <Link key={item.key} className="jigsaw-card jigsaw-map-node jigsaw-map-product" style={spot(index < 3 ? 0 : 844, 120 + (index % 3) * 148, 300, 104)} href={isLive ? WORKING_PAGE[item.key] : productPath(item.slug)}><ProductIcon product={item} size={24} /><span><strong>{item.name}</strong>{isLive ? <span className="jigsaw-pill live"><i aria-hidden="true" />Live</span> : <span className="jigsaw-pill soon">{item.soon ? 'Coming Soon' : 'Connect'}</span>}</span></Link>; })}
       {SYSTEM_TILES.map((item, index) => tile(item, 'jigsaw-map-node', spot(290 * index, 576, 274, 64)))}
     </div>}
