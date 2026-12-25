@@ -93,8 +93,12 @@ export const AUTOMATION_PAGES: DropPage[] = [
   { name: 'Automations', href: `${ROOT}/automations` },
   { name: 'Reference Checks', href: `${ROOT}/reference-checks` },
 ];
-/** Boxes that open a dropdown once they are live. */
-const BOX_PAGES: Record<string, DropPage[] | undefined> = { 'ai-calls': AI_CALL_PAGES, automations: AUTOMATION_PAGES };
+/** Every chatbot, opened from the Chatbot Agent box. Add each new one here. */
+export const CHATBOT_PAGES: DropPage[] = [
+  { name: 'Recruiter Chatbot', status: 'Coming Soon', href: `${ROOT}/products/chatbot` },
+];
+/** Boxes that open a dropdown: once they are live, or while Coming Soon. */
+const BOX_PAGES: Record<string, DropPage[] | undefined> = { 'ai-calls': AI_CALL_PAGES, automations: AUTOMATION_PAGES, chatbot: CHATBOT_PAGES };
 type DropProps = { plan?: string[]; className?: string; style?: CSSProperties };
 const inPlan = (plan: string[] | undefined, key: string) => !plan || plan.includes(key);
 /** Sales Agents: marked Coming Soon. Its dropdown opens the pages this business already has. */
@@ -180,17 +184,17 @@ export function JigsawHome({ overview }: { overview: Overview }) {
       <div className="jigsaw-map-hub"><img src="/callpilot-mark.png" alt="" /><strong>CallPilot</strong></div>
       {AI_TILES.map((item, index) => tile(item, 'jigsaw-map-node', spot(290 * index, 0, 274, 64)))}
       {PRODUCTS.map((item, index) => { const isLive = !item.soon && live(item.key);
-        const pages = isLive ? BOX_PAGES[item.key] : undefined; if (pages) return <details key={item.key} className={`jigsaw-drop jigsaw-map-node jigsaw-drop-down${index < 3 ? '' : ' jigsaw-map-right'}`} style={spot(index < 3 ? 0 : 844, 120 + (index % 3) * 148, 300, 104)}><summary className="jigsaw-card jigsaw-map-product" aria-label={`${item.name}: Live`}><ProductIcon product={item} size={24} /><span><strong>{item.name}</strong><span className="jigsaw-pill live"><i aria-hidden="true" />Live</span></span><ChevronDown size={18} aria-hidden="true" /></summary><DropPages pages={pages} /></details>;
+        const pages = isLive || item.soon ? BOX_PAGES[item.key] : undefined; if (pages) return <details key={item.key} className={`jigsaw-drop jigsaw-map-node jigsaw-drop-down${index < 3 ? '' : ' jigsaw-map-right'}`} style={spot(index < 3 ? 0 : 844, 120 + (index % 3) * 148, 300, 104)}><summary className="jigsaw-card jigsaw-map-product" aria-label={`${item.name}: ${isLive ? 'Live' : 'Coming Soon'}`}><ProductIcon product={item} size={24} /><span><strong>{item.name}</strong>{isLive ? <span className="jigsaw-pill live"><i aria-hidden="true" />Live</span> : <span className="jigsaw-pill soon">Coming Soon</span>}</span><ChevronDown size={18} aria-hidden="true" /></summary><DropPages pages={pages} /></details>;
         return <Link key={item.key} className="jigsaw-card jigsaw-map-node jigsaw-map-product" style={spot(index < 3 ? 0 : 844, 120 + (index % 3) * 148, 300, 104)} href={isLive ? WORKING_PAGE[item.key] : productPath(item.slug)}><ProductIcon product={item} size={24} /><span><strong>{item.name}</strong>{isLive ? <span className="jigsaw-pill live"><i aria-hidden="true" />Live</span> : <span className="jigsaw-pill soon">{item.soon ? 'Coming Soon' : 'Connect'}</span>}</span></Link>; })}
       {SYSTEM_TILES.map((item, index) => tile(item, 'jigsaw-map-node', spot(290 * index, 576, 274, 64)))}
     </div>}
     <div className={view === 'connected' ? 'jigsaw-boxes-view alternate' : 'jigsaw-boxes-view'}><div className="jigsaw-products compact">{PRODUCTS.map((item) => { const isLive = !item.soon && live(item.key);
-      const pages = isLive ? BOX_PAGES[item.key] : undefined;
+      const pages = isLive || item.soon ? BOX_PAGES[item.key] : undefined;
       return <section key={item.key} className={`jigsaw-card ${item.tint}${pages ? ' jigsaw-has-drop' : ''}`} aria-label={item.name}>
         <Link className="jigsaw-product-open" href={isLive ? WORKING_PAGE[item.key] : productPath(item.slug)} aria-label={`Open ${item.name}`} />
         <span className="jigsaw-product-top"><ProductIcon product={item} />{isLive && item.key === 'voip' ? <TelnyxStatus /> : isLive ? <span className="jigsaw-pill live"><i aria-hidden="true" />Live</span> : <ProductStatus product={item} products={products || []} connections={connections} />}</span>
         <strong>{item.name}</strong><span>{item.line}</span>
-        {pages ? <details className="jigsaw-drop jigsaw-drop-down"><summary className="jigsaw-btn jigsaw-btn-primary" aria-label={`Open ${item.name}`}>Open<ChevronDown size={16} aria-hidden="true" /></summary><DropPages pages={pages} /></details> : item.soon ? <Link className="jigsaw-btn" href={productPath(item.slug)} aria-label={`View ${item.name}`}>View</Link> : <Link className="jigsaw-btn jigsaw-btn-primary" href={isLive ? WORKING_PAGE[item.key] : `${productPath(item.slug)}/connect`} aria-label={`${isLive ? 'Use' : 'Connect'} ${item.name}`}>{isLive ? 'Open' : 'Connect'}</Link>}
+        {pages ? <details className="jigsaw-drop jigsaw-drop-down"><summary className={`jigsaw-btn${isLive ? ' jigsaw-btn-primary' : ''}`} aria-label={`${isLive ? 'Open' : 'View'} ${item.name}`}>{isLive ? 'Open' : 'View'}<ChevronDown size={16} aria-hidden="true" /></summary><DropPages pages={pages} /></details> : item.soon ? <Link className="jigsaw-btn" href={productPath(item.slug)} aria-label={`View ${item.name}`}>View</Link> : <Link className="jigsaw-btn jigsaw-btn-primary" href={isLive ? WORKING_PAGE[item.key] : `${productPath(item.slug)}/connect`} aria-label={`${isLive ? 'Use' : 'Connect'} ${item.name}`}>{isLive ? 'Open' : 'Connect'}</Link>}
       </section>; })}</div>
     <section className="jigsaw-connected-systems" aria-label="Connected systems">
       <header><h2>Connected Systems</h2><Link className="jigsaw-btn" href={`${productPath('automation')}/connect`}>Connect to</Link></header>
