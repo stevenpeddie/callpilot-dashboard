@@ -57,7 +57,8 @@ body aside:is(.cp-side){
   .jigsaw-products section .jigsaw-product-icons{flex-direction:column}
   .jigsaw-products section>strong{grid-area:1/2;line-height:22px}
   .jigsaw-shell .jigsaw-products section>strong+span{display:none}
-  .jigsaw-products section .jigsaw-pill{grid-area:2/2;justify-self:start;margin-top:6px}
+  .jigsaw-products section .jigsaw-product-top>:is(.jigsaw-pill,.jigsaw-line-status){grid-area:2/2;justify-self:start;margin-top:6px}
+  .jigsaw-products section>.jigsaw-drop{grid-area:1/3/4/4}
   .jigsaw-shell .jigsaw-products section .jigsaw-btn{grid-area:1/3/4/4;width:100%;min-width:0;margin:0;padding:0 8px}
   .jigsaw-shell .jigsaw-connected-systems>div{gap:8px}
   .jigsaw-shell .jigsaw-connected-systems .jigsaw-card,.jigsaw-shell .jigsaw-system-tile{min-height:54px;font-size:14px}
