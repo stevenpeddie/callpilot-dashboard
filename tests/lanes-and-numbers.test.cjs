@@ -112,3 +112,12 @@ test('everything for AI calls opens from the AI Call Agent dropdown', () => {
   assert.deepEqual(Array.from(CHATBOT_PAGES, (item) => [item.name, item.status]), [['Recruiter Chatbot', 'Coming Soon']]);
   for (const item of AI_CALL_PAGES) assert.equal(!item.href, item.status === 'Coming Soon', item.name);
 });
+test('client search is in the top bar for people who can open contacts, and shows the client company', () => {
+  assert.match(read('components/topbar.tsx'), /canOpenPage\(member, '\/dashboard\/ai-jigsaw\/workspace\/contacts'\) && <ContactSearch \/>/);
+  const { canOpenPage } = load('services/member-access.ts'), { contactCompany } = load('components/contact-search.tsx');
+  assert.equal(canOpenPage({ limited: true, areas: ['voip'] }, `${J}/workspace/contacts`), true);
+  assert.equal(canOpenPage({ limited: true, areas: ['tender-lane'] }, `${J}/workspace/contacts`), false);
+  assert.equal(contactCompany({ metadata: { company: { name: 'Northgate' } } }), 'Northgate');
+  assert.equal(contactCompany({ metadata: { companyName: 'Lomond' } }), 'Lomond');
+  assert.equal(contactCompany({ metadata: {} }), '');
+});

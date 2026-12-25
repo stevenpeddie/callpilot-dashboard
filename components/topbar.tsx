@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, ChevronDown, Settings, Phone, MessageSquare, ChevronUp, User, Check } from 'lucide-react';
 import { UserProfilePanel } from './user-profile-panel';
+import { ContactSearch } from './contact-search';
 import { cn } from '@/lib/utils';
+import { canOpenPage, useMemberAccess } from '@/services/member-access';
 import { profileService } from '@/services/profile-service';
 
 interface TopbarProps {
@@ -15,6 +17,7 @@ interface TopbarProps {
 
 export function Topbar({ onMenuClick, isSidebarOpen }: TopbarProps) {
   const pathname = usePathname();
+  const member = useMemberAccess();
   const [showUserPanel, setShowUserPanel] = useState(false);
   const [isOrgDropdownOpen, setIsOrgDropdownOpen] = useState(false);
   const [selectedOrg, setSelectedOrg] = useState('');
@@ -223,6 +226,8 @@ export function Topbar({ onMenuClick, isSidebarOpen }: TopbarProps) {
             )}
           </div>
         </div>
+
+        {canOpenPage(member, '/dashboard/ai-jigsaw/workspace/contacts') && <ContactSearch />}
 
         {/* Right section - Navigation and user */}
         <div className="flex items-center gap-2">

@@ -6,10 +6,21 @@ body aside:is(.cp-side){
   & .cp-menu-child{padding-left:44px!important;font-size:14px!important;line-height:20px;font-weight:500}
   & small,& .cp-menu-soon{font-size:13px!important;line-height:18px;font-weight:500}
 }
+/* Contact search in the top bar */
+.cp-search{position:relative;flex:1;max-width:420px;margin:0 24px;font-size:14px;color:#000}
+.cp-search label{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid #d9dde3;border-radius:10px;background:#fff}
+.cp-search label:focus-within{border-color:#1463ff}
+.cp-search input{flex:1;min-width:0;border:0;outline:0;background:none;color:#000;font-size:14px}.cp-search input::placeholder{color:#5b6472}
+.cp-search-results{position:absolute;top:46px;left:0;right:0;z-index:50;max-height:70vh;overflow:auto;padding:6px;border:1px solid #d9dde3;border-radius:12px;background:#fff;box-shadow:0 12px 32px #0002}
+.cp-search-results p{margin:0;padding:10px}
+.cp-search-results>div{display:flex;align-items:center;gap:6px;border-radius:8px}.cp-search-results>div:is(:hover,.active){background:#e8f0fd}
+.cp-search-results a:first-child{flex:1;min-width:0;padding:8px 10px}.cp-search-results a+a{display:grid;place-items:center;width:40px;height:40px;color:#1463ff}
+.cp-search-results :is(strong,span){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cp-search-results span{font-size:13px;line-height:18px}
 @media (max-width:767px),(max-height:500px) and (pointer:coarse){
   /* 16px stops the iPhone zooming in when a box is tapped */
   body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){font-size:16px!important}
   body header.sticky{height:52px;padding:0 14px}
+  .cp-search{display:none}
 
   /* Menu: the full height of the phone */
   body aside.cp-side{height:100dvh;border-radius:0;border-bottom:0}
