@@ -29,7 +29,6 @@ import {
   CreditCard,
   MessageSquare,
   HelpCircle,
-  Clock3,
   FlaskConical,
 } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -96,11 +95,10 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
       { icon: LayoutGrid, label: 'AI Control Centre', href: '/dashboard/control-centre', isBold: true },
       { icon: Layers, label: 'AI Jigsaw', href: '/dashboard/ai-jigsaw', isBold: true },
       { icon: Shuffle, label: 'AI Call Builder', href: '/dashboard/phone-call-flows', isBold: true },
-      // Other pages with a box on the dashboard are opened from there. Availability is inside Sales Lane.
+      // Other pages with a box on the dashboard are opened from there. Availability is inside Sales Lane, and Timesheet Lane is inside Timesheets.
       { icon: Zap, label: 'Automations', isBold: true, children: [
         { label: 'Reference Checks', href: '/dashboard/ai-jigsaw/reference-checks' },
       ] },
-      { icon: Clock3, label: 'Timesheet Lane', href: '/dashboard/ai-jigsaw/timesheet-lane', isBold: true },
       { label: 'Integrations', isHeader: true },
       { icon: Phone, label: 'Business Phone Numbers', href: '/dashboard/phone-numbers', isBold: true },
       { label: 'Report', isHeader: true },
@@ -118,7 +116,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
   ];
 
   // A client sees the menu items for their products only. Headings without items are dropped.
-  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'AI Call Builder': ['ai-calls'], 'Reference Checks': ['automations'], 'Timesheet Lane': ['timesheets'], 'Business Phone Numbers': ['voip'], 'Call Activity': ['ai-calls', 'voip'] };
+  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'AI Call Builder': ['ai-calls'], 'Reference Checks': ['automations'], 'Business Phone Numbers': ['voip'], 'Call Activity': ['ai-calls', 'voip'] };
   const allowed = (item: { label: string; href?: string; isHeader?: boolean }) => limited ? canOpenMenu(member, item) : !products || !!item.isHeader || (MENU_PLAN[item.label] || []).some((key) => key === '*' || products.includes(key));
   // A dropdown keeps only the pages this person can open, and goes when none are left.
   const planItems = menuItems.map((item) => item.children ? { ...item, children: item.children.filter((child) => child.href ? allowed(child) : (limited ? canOpenMenu(member, { href: '/dashboard/phone-call-flows' }) : allowed(child))) } : item).filter((item) => item.children ? item.children.length > 0 : allowed(item));

@@ -63,13 +63,27 @@ function SystemIcon({ name, icon: Icon, tint, size = 20 }: { name: string; icon:
   return <span className={`jigsaw-product-icon ${tint}`} aria-hidden="true">{hasBrandIcon(mark) ? <BrandIcon name={mark} size={size} /> : <Icon size={size} />}</span>;
 }
 
-/** Sales Agents: marked Coming Soon. Its dropdown opens the pages this business already has. */
-export const SALES_AGENTS = [{ key: 'sales-lane', name: 'Sales Lane' }, { key: 'tender-lane', name: 'Tender Lane' }];
-export function SalesAgentsBox({ plan, className = '', style }: { plan?: string[]; className?: string; style?: CSSProperties }) {
-  return <details className={`jigsaw-sales-agents ${className}`} style={style}>
-    <summary className="jigsaw-card jigsaw-system-tile"><span className="jigsaw-product-icon amber" aria-hidden="true"><TrendingUp size={20} /></span><strong>Sales Agents</strong><span className="jigsaw-pill soon">Coming Soon</span><ChevronDown size={18} aria-hidden="true" /></summary>
-    <div>{SALES_AGENTS.map((item) => !plan || plan.includes(item.key) ? <Link key={item.key} href={`${ROOT}/${item.key}`}>{item.name}<ChevronRight size={16} aria-hidden="true" /></Link> : <p key={item.key}>{item.name}</p>)}</div>
+/** A dashboard tile with a dropdown. A page this business does not have is shown but not linked. */
+interface DropPage { name: string; href?: string; status?: 'Live' | 'Coming Soon' | 'Connect' }
+function DropTile({ name, icon: Icon, tint, soon, live, pages, className = '', style }: { name: string; icon: typeof Phone; tint: string; soon?: boolean; live?: boolean; pages: DropPage[]; className?: string; style?: CSSProperties }) {
+  return <details className={`jigsaw-drop ${className}`} style={style}>
+    <summary className="jigsaw-card jigsaw-system-tile" aria-label={live ? `${name}: Live` : soon ? `${name}: Coming Soon` : name}><span className={`jigsaw-product-icon ${tint}`} aria-hidden="true"><Icon size={20} /></span><strong>{name}</strong>{soon && <span className="jigsaw-pill soon">Coming Soon</span>}{live && <i aria-hidden="true" />}<ChevronDown size={18} aria-hidden="true" /></summary>
+    <div>{pages.map((item) => { const inside = <><span>{item.name}</span>{item.status && <span className={`jigsaw-pill ${item.status === 'Live' ? 'live' : 'soon'}`}>{item.status}</span>}</>;
+      return item.href ? <Link key={item.name} href={item.href}>{inside}<ChevronRight size={16} aria-hidden="true" /></Link> : <p key={item.name}>{inside}</p>; })}</div>
   </details>;
+}
+type DropProps = { plan?: string[]; className?: string; style?: CSSProperties };
+const inPlan = (plan: string[] | undefined, key: string) => !plan || plan.includes(key);
+/** Sales Agents: marked Coming Soon. Its dropdown opens the pages this business already has. */
+export function SalesAgentsBox({ plan, ...rest }: DropProps) {
+  return <DropTile name="Sales Agents" icon={TrendingUp} tint="amber" soon pages={[['sales-lane', 'Sales Lane'], ['tender-lane', 'Tender Lane']].map(([key, name]) => ({ name, href: inPlan(plan, key) ? `${ROOT}/${key}` : undefined }))} {...rest} />;
+}
+/** Timesheets: the connected Timesheet Portal, and Timesheet Lane while it is marked Coming Soon. */
+export function TimesheetsBox({ plan, live, ...rest }: DropProps & { live: boolean }) {
+  return <DropTile name="Timesheets" icon={Clock3} tint="red" live={live} pages={[
+    { name: 'Timesheet Portal', status: live ? 'Live' : 'Connect', href: live ? `${ROOT}/timesheets` : productPath('automation/connect') },
+    { name: 'Timesheet Lane', status: 'Coming Soon', href: inPlan(plan, 'timesheets') ? `${ROOT}/timesheet-lane` : undefined },
+  ]} {...rest} />;
 }
 
 /** Six boxes. Each one opens full screen. */
@@ -132,6 +146,7 @@ export function JigsawHome({ overview }: { overview: Overview }) {
   const liveCount = PRODUCTS.filter((item) => !item.soon && live(item.key)).length;
   const [chosen, setView] = useState<'boxes' | 'connected'>(), view = chosen || (liveCount > 3 ? 'connected' : 'boxes');
   const tile = (item: SystemTile, className = '', style?: CSSProperties) => { if (item.name === 'Sales Agents') return <SalesAgentsBox key={item.name} plan={products} className={className} style={style} />;
+    if (item.name === 'Timesheets') return <TimesheetsBox key={item.name} plan={products} live={on('timesheets')} className={className} style={style} />;
     const isLive = !!item.layer && on(item.layer);
     return <Link key={item.name} style={style} className={`jigsaw-card jigsaw-system-tile ${className}`} href={isLive ? `${ROOT}/${item.page}` : productPath(item.connect)} aria-label={isLive ? `${item.name}: Live` : `Connect ${item.name}`}><SystemIcon name={item.name} icon={item.icon} tint={item.tint} /><strong>{item.name}</strong>{isLive ? <i aria-hidden="true" /> : <Plus className="jigsaw-add" size={20} aria-hidden="true" />}</Link>; };
   const extra = [...new Set(connections.filter((item) => item.status === 'connected').map((item) => item.name))];

@@ -172,11 +172,17 @@ test('a new client sees six boxes that open full screen, with no prices or other
 test('Sales Agents is on the dashboard in place of Social Media, and opens only the lanes in the plan', () => {
   const { JigsawHome } = load('components/jigsaw/jigsaw-products.tsx');
   const home = products => renderToStaticMarkup(React.createElement(JigsawHome, { overview: { ...overview([connection('voip')]), products } }));
-  const links = products => { const html = home(products), start = html.indexOf('jigsaw-sales-agents'); return Array.from(html.slice(start, html.indexOf('</details>', start)).matchAll(/href="\/dashboard\/ai-jigsaw\/([^"]+)"/g), match => match[1]); };
+  const links = products => { const html = home(products), start = html.indexOf('Sales Agents'); return Array.from(html.slice(start, html.indexOf('</details>', start)).matchAll(/href="\/dashboard\/ai-jigsaw\/([^"]+)"/g), match => match[1]); };
   assert.doesNotMatch(home(undefined), /Social Media/);
   assert.deepEqual(links(undefined), ['sales-lane', 'tender-lane']);
   assert.deepEqual(links(['voip', 'sales-lane']), ['sales-lane']);
   assert.deepEqual(links(['voip']), []);
+});
+test('Timesheets opens Timesheet Portal, marked Live only when connected, and Timesheet Lane, marked Coming Soon', () => {
+  const { TimesheetsBox } = load('components/jigsaw/jigsaw-products.tsx');
+  const pages = props => Array.from(renderToStaticMarkup(React.createElement(TimesheetsBox, props)).matchAll(/<(a|p)\b[^>]*><span>([^<]+)<\/span><span[^>]*>([^<]+)</g), match => [match[2], match[3], match[1] === 'a']);
+  assert.deepEqual(pages({ live: true }), [['Timesheet Portal', 'Live', true], ['Timesheet Lane', 'Coming Soon', true]]);
+  assert.deepEqual(pages({ live: false, plan: ['voip'] }), [['Timesheet Portal', 'Connect', true], ['Timesheet Lane', 'Coming Soon', false]]);
 });
 test('each live product has a Connect button and the chatbot does not until it is ready', () => {
   const { ProductScreen, PRODUCTS, pageInPlan, suggestField } = load('components/jigsaw/jigsaw-products.tsx');
@@ -204,7 +210,7 @@ test('the connected home shows each product and system once, and only calls conn
   const systems = html => [...boxes(html).matchAll(/aria-label="([^"]+): Live"/g)].map(match => decode(match[1]));
   const full = home(overview(keys.filter(key => key !== 'calendar').map(key => connection(key))));
   assert.deepEqual(systems(full), ['CRM / ATS', 'Timesheets', 'Accounts', 'ChatGPT', 'Claude']);
-  assert.equal((boxes(full).match(/jigsaw-pill live/g) || []).length, 4);
+  assert.equal((boxes(full).match(/jigsaw-pill live/g) || []).length, 5); // four boxes, and Timesheet Portal in its dropdown
   assert.match(boxes(full), /Checking Telnyx/); // VoIP says live only after Telnyx has answered
   assert.match(full, /jigsaw-map-hub/);
   const phone = home({ ...overview([connection('voip'), connection('xero')]), products: ['voip'] });

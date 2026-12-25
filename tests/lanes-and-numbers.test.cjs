@@ -13,18 +13,18 @@ function load(file) {
 }
 const J = '/dashboard/ai-jigsaw';
 
-test('Sales Agents opens Sales Lane and Tender Lane from the dashboard, Timesheet Lane is in the menu, and every lane opens only for people ticked for it', () => {
+test('Sales Agents opens Sales Lane and Tender Lane from the dashboard, Timesheets opens Timesheet Lane, and every lane opens only for people ticked for it', () => {
   const home = read('components/jigsaw/jigsaw-products.tsx');
   const { canOpenPage } = load('services/member-access.ts');
   for (const [page, area] of [['sales-lane', 'sales-lane'], ['tender-lane', 'tender-lane'], ['timesheet-lane', 'timesheets']]) {
-    assert.equal(home.includes(`{ key: '${page}', name:`), page !== 'timesheet-lane', page);
+    assert.ok(home.includes(page === 'timesheet-lane' ? '`${ROOT}/timesheet-lane`' : `['${page}', '`), page);
     assert.equal(canOpenPage({ limited: true, areas: [area] }, `${J}/${page}`), true, page);
     assert.equal(canOpenPage({ limited: true, areas: ['voip'] }, `${J}/${page}`), false, page);
   }
 });
 test('the left menu is short: Reference Checks is in Automations, and Availability is not in it', () => {
   const menu = read('components/sidebar.tsx'), start = menu.indexOf("label: 'AI Control Centre', href"), items = menu.slice(start, menu.indexOf('const settingsMenuItems'));
-  assert.deepEqual(Array.from(items.matchAll(/label: '([^']+)'(?!, isHeader)/g), (match) => match[1]), ['AI Control Centre', 'AI Jigsaw', 'AI Call Builder', 'Automations', 'Reference Checks', 'Timesheet Lane', 'Business Phone Numbers', 'Call Activity']);
+  assert.deepEqual(Array.from(items.matchAll(/label: '([^']+)'(?!, isHeader)/g), (match) => match[1]), ['AI Control Centre', 'AI Jigsaw', 'AI Call Builder', 'Automations', 'Reference Checks', 'Business Phone Numbers', 'Call Activity']);
 });
 test('Settings is an icon at the top right, not a menu button', () => {
   assert.doesNotMatch(read('components/sidebar.tsx'), /<span>Settings<\/span>/);
