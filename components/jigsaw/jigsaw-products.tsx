@@ -20,7 +20,7 @@ export function pageInPlan(products: string[] | undefined, page: string): boolea
   if (page === 'sales') return products.includes('sales') || products.includes('sales-lane');
   if (page === 'timesheet-lane') return products.includes('timesheets') || products.includes(page);
   if (page === 'setup' || page === 'activity' || page === 'workspace' || page === 'mobile') return products.length > 0;
-  return products.includes(({ cleanup: 'ats', 'availability-agent': 'sales-lane', 'reference-checks': 'automations' } as Record<string, string>)[page] || page);
+  return products.includes(({ cleanup: 'ats', 'availability-agent': 'sales-lane', availability: 'sales-lane', 'reference-checks': 'automations' } as Record<string, string>)[page] || page);
 }
 
 /** Clients see the name of the product they bought. */
@@ -105,7 +105,7 @@ type DropProps = { plan?: string[]; className?: string; style?: CSSProperties };
 const inPlan = (plan: string[] | undefined, key: string) => !plan || plan.includes(key);
 /** Sales Agents: marked Coming Soon. Its dropdown opens the pages this business already has. */
 export function SalesAgentsBox({ plan, ...rest }: DropProps) {
-  return <DropTile name="Sales Agents" icon={TrendingUp} tint="amber" soon pages={[['sales-lane', 'Sales Lane'], ['tender-lane', 'Tender Lane']].map(([key, name]) => ({ name, href: inPlan(plan, key) ? `${ROOT}/${key}` : undefined }))} {...rest} />;
+  return <DropTile name="Sales Agents" icon={TrendingUp} tint="amber" soon pages={[['sales-lane', 'Sales Lane', 'sales-lane'], ['tender-lane', 'Tender Lane', 'tender-lane'], ['availability', 'Availability Agent', 'sales-lane']].map(([key, name, product]) => ({ name, href: inPlan(plan, product) ? `${ROOT}/${key}` : undefined }))} {...rest} />;
 }
 /** Timesheets: the connected Timesheet Portal, and Timesheet Lane while it is marked Coming Soon. */
 export function TimesheetsBox({ plan, live, ...rest }: DropProps & { live: boolean }) {

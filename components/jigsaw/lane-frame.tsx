@@ -5,6 +5,7 @@ import { ArrowLeft } from 'lucide-react';
 
 const LANES = {
   'sales-lane': { name: 'Sales Lane', src: process.env.NEXT_PUBLIC_SALES_LANE_URL || '/lanes/sales-lane/index.html' },
+  availability: { name: 'Availability', src: '/lanes/availability/index.html' },
   'timesheet-lane': { name: 'Timesheet Lane', src: '/lanes/timesheet-lane/index.html' },
   'tender-lane': { name: 'Tender Lane', src: process.env.NEXT_PUBLIC_TENDER_LANE_URL || '/lanes/tender/' },
 };
