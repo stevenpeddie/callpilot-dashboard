@@ -81,6 +81,9 @@ test('Availability sits inside Sales Lane, and its settings page is for administ
   const { canOpenPage } = load('services/member-access.ts');
   assert.equal(canOpenPage({ limited: true, areas: ['sales-lane'] }, `${J}/availability-agent`), false);
   assert.equal(canOpenPage({ limited: false, areas: [] }, `${J}/availability-agent`), true);
+  assert.equal(canOpenPage({ limited: true, areas: ['sales-lane'] }, `${J}/availability`), true);
+  assert.equal(canOpenPage({ limited: true, areas: ['voip'] }, `${J}/availability`), false);
+  assert.match(read('components/jigsaw/jigsaw-products.tsx'), /'availability', 'Availability Agent', 'sales-lane'/);
 });
 test('the Timesheet Lane and Availability pages hold no real people or business details', () => {
   for (const file of ['timesheet-lane', 'availability']) {

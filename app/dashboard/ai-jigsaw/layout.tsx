@@ -20,7 +20,7 @@ export default function JigsawLayout({ children }: { children: React.ReactNode }
   // A product opens full screen, without the menu or top bar.
   const pathname = usePathname() || '';
   // Sales Lane, Timesheet Lane and Tender Lane have their own menus, so CallPilot's is not shown beside them.
-  const lane = /\/ai-jigsaw\/(sales-lane|timesheet-lane|tender-lane|sales(\/tenders)?)\/?$/.test(pathname);
+  const lane = /\/ai-jigsaw\/(sales-lane|timesheet-lane|tender-lane|availability|sales(\/tenders)?)\/?$/.test(pathname);
   const fullScreen = lane || /\/products\/./.test(pathname);
   const [authenticated, setAuthenticated] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
