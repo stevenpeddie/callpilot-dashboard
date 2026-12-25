@@ -111,7 +111,7 @@ test('the phone page has a Messages tab with a count of new messages', () => {
 test('everything for AI calls opens from the AI Call Agent dropdown', () => {
   const { AI_CALL_PAGES, AUTOMATION_PAGES, CHATBOT_PAGES } = load('components/jigsaw/jigsaw-products.tsx');
   assert.deepEqual(Array.from(AI_CALL_PAGES, (item) => item.name), ['Applicant Screening Call', 'Conversational Screening Call', 'AI Call Builder', 'AI Call Flow Options', 'Buy A Number', 'Business Phone Numbers', 'AI Voices', 'Testing Screening', 'Call Activity']);
-  assert.deepEqual(Array.from(AUTOMATION_PAGES, (item) => [item.name, item.status]), [['Automations', undefined], ['Onboarding', 'Live'], ['Documents Request', undefined], ['Reference Checks', 'Coming Soon']]);
+  assert.deepEqual(Array.from(AUTOMATION_PAGES, (item) => [item.name, item.status]), [['Onboarding', 'Live'], ['Documents Request', 'Live'], ['Reference Checks', 'Coming Soon'], ['CV Formatter', 'Coming Soon']]);
   assert.equal(AI_CALL_PAGES[0].status, 'Live');
   assert.deepEqual(Array.from(CHATBOT_PAGES, (item) => [item.name, item.status]), [['Recruiter Chatbot', 'Coming Soon']]);
   for (const item of AI_CALL_PAGES) assert.equal(!item.href, item.status === 'Coming Soon', item.name);

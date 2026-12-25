@@ -88,12 +88,12 @@ export const AI_CALL_PAGES: DropPage[] = [
   { name: 'Testing Screening', href: '/dashboard/testing-screening' },
   { name: 'Call Activity', href: '/dashboard/call-logs' },
 ];
-/** Everything opened from the Automation box. */
+/** Everything opened from the Automation box. Give CV Formatter an href when its page exists. */
 export const AUTOMATION_PAGES: DropPage[] = [
-  { name: 'Automations', href: `${ROOT}/automations` },
   { name: 'Onboarding', status: 'Live', href: `${ROOT}/automations?open=Onboarding` },
-  { name: 'Documents Request', href: `${ROOT}/automations?open=Documents` },
+  { name: 'Documents Request', status: 'Live', href: `${ROOT}/automations?open=Documents` },
   { name: 'Reference Checks', status: 'Coming Soon', href: `${ROOT}/reference-checks` },
+  { name: 'CV Formatter', status: 'Coming Soon' },
 ];
 /** Every chatbot, opened from the Chatbot Agent box. Add each new one here. */
 export const CHATBOT_PAGES: DropPage[] = [
