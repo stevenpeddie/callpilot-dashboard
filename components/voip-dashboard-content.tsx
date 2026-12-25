@@ -2293,7 +2293,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                                                     title="Click to dial number"
                                                 >
                                                     <Voicemail className="w-4 h-4 text-muted-foreground" />
-                                                    <span>{v.contact_name || v.from || "Unknown"}</span>
+                                                    {v.contact_uid ? <Link href={contactRecordHref(v.contact_uid)} onClick={(event) => event.stopPropagation()} title="Open details">{v.contact_name || v.from}</Link> : <span>{v.contact_name || v.from || "Unknown"}</span>}
                                                 </div>
                                                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                                     {!v.is_read && (
@@ -2354,7 +2354,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                                         <React.Fragment key={c.uid || c.id}><li className="phone-row">
                                             <span className="phone-avatar" aria-hidden="true">{c.contact_name ? c.contact_name.split(" ").slice(0, 2).map((part: string) => part[0]).join("").toUpperCase() : "?"}</span>
                                             <div className="min-w-0 flex-1">
-                                                <button type="button" className="phone-name" onClick={() => { setDialNumber(c.number); setCallType(c.channel === "whatsapp" ? "whatsapp" : "phone") }} title={c.contact_name ? c.number : "Fill dial box with this number"}>{c.contact_name || c.number}</button>
+                                                {c.contact_uid ? <Link href={contactRecordHref(c.contact_uid)} className="phone-name" title="Open details">{c.contact_name || c.number}</Link> : <button type="button" className="phone-name" onClick={() => { setDialNumber(c.number); setCallType(c.channel === "whatsapp" ? "whatsapp" : "phone") }} title={c.contact_name ? c.number : "Fill dial box with this number"}>{c.contact_name || c.number}</button>}
                                                 <div className="phone-detail"><Arrow data-kind={isMissed || ["no-answer", "no_answer", "failed", "busy"].includes(c.status) ? "missed" : incoming ? "incoming" : "outgoing"} aria-hidden="true" /><span>{detail}{c.has_voicemail ? " · Voicemail" : ""}</span></div>
                                                 {callFailureMessage(c) && <p className="phone-problem">{callFailureMessage(c)}</p>}
                                                 {c.match_state === "ambiguous" && <p className="phone-problem">Multiple contact matches</p>}
