@@ -14,7 +14,7 @@ const WORKSPACE_AREAS: Record<string, string[]> = { messages: ['voip', 'whatsapp
 export const workspaceAreas = (screen: string) => WORKSPACE_AREAS[screen] || ['voip'];
 
 const PAGES: [RegExp, string[]][] = [
-  [/^\/dashboard\/(phone-call-flows|ai-call-flow-options|configure|call-logs|report|testing-screening|voices)(\/|$)/, ['ai-calls']],
+  [/^\/dashboard\/(phone-call-flows|ai-call-flow-options|configure|call-logs|report|testing-screening|conversational-screening|voices)(\/|$)/, ['ai-calls']],
   [/^\/dashboard\/(voip|voip-reports)(\/|$)/, ['voip']],
   [/^\/dashboard\/ai-jigsaw\/workspace\/([^/]+)/, []],
 ];

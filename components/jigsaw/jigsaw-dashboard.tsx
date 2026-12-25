@@ -47,6 +47,8 @@ import { useMemberAccess, workspaceAreas } from '@/services/member-access';
 import { StaffHome } from './staff-home';
 
 const ROOT = '/dashboard/ai-jigsaw';
+const SALES_LANE_URL = process.env.NEXT_PUBLIC_SALES_LANE_URL || '/lanes/sales-lane/index.html';
+const TENDER_LANE_URL = process.env.NEXT_PUBLIC_TENDER_LANE_URL || '/lanes/tender/';
 const LAYERS = [
   { key: 'voip', name: 'VoIP Business Lines', short: 'VoIP Business Lines', icon: Phone, summary: 'Your business number inside CallPilot. Calls, recordings and voicemail in one place.', needs: 'Business number · Consultant extensions', features: ['Phone and WhatsApp calling', 'Call recordings & transcripts', 'Transfers and voicemail'], provider: '' },
   { key: 'ats', name: 'ATS / CRM', short: 'ATS / CRM', icon: Database, summary: 'Connect the right conversation to the right record. JobAdder is your first ATS connector.', needs: 'JobAdder administrator access', features: ['Phone and email matching', 'Notes, documents & statuses', 'Jobs and candidate skills'], provider: '' },

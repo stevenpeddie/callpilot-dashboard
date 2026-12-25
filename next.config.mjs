@@ -25,6 +25,10 @@ const nextConfig = {
         headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }],
       },
       {
+        source: "/dashboard/conversational-screening/:path*",
+        headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }],
+      },
+      {
         source: "/api/voice/:path*",
         headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }],
       },

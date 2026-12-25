@@ -197,7 +197,7 @@ function draw(){
  <div class="head"><div><h1>${e(c.name)}</h1><div class="sub">Starts ${e(c.when)}</div></div></div>
  <div class="tabs" role="tablist"><button role="tab" data-tab="req" aria-selected="${tab==='req'}">Requirements</button><button role="tab" data-tab="app" aria-selected="${tab==='app'}">Applicants <span class="cnt">${A.filter(a=>a.si>=3).length}</span></button></div>
  ${tab==='req'?reqView(c):appView(c)}`;
- 
+
 }
 /* ---------- email to the client ---------- */
 const mark=(a,k)=>{const col=COLS.find(x=>x.k===k);if(col.gas&&!isGas(a))return'n/a';const x=val(a,col);if(col.date)return x.v==='N'?'✗':x.v?(x.v==='Y'?'✓':fmt(x.v)):'–';return x.v==='N'?'✗':x.v?'✓':'–'};
