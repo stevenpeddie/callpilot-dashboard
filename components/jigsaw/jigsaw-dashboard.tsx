@@ -91,7 +91,7 @@ export function JigsawDashboard({ section }: { section: string[] }) {
   const current = section[0] || 'overview';
   const isWorkspace = current === 'workspace' || current === 'mobile';
   const activeLayer = LAYERS.find((layer) => layer.key === current);
-  const title = current === 'overview' ? 'AI Jigsaw' : isWorkspace ? 'Workspace' : current === 'cleanup' ? 'AI Candidate Clean-Up And Certificate Expiry' : current === 'automations' ? 'Automations' : current === 'setup' ? 'AI Jigsaw Setup' : current === 'timesheet-lane' ? 'Timesheet Lane' : current === 'reference-checks' ? 'Reference Checks' : current === 'availability-agent' ? 'Availability List Settings' : JIGSAW_SECTIONS.find(item => item.key === current)?.name || activeLayer?.name || 'AI Jigsaw';
+  const title = current === 'overview' ? 'AI Jigsaw' : isWorkspace ? 'Workspace' : current === 'cleanup' ? 'AI Candidate Clean-Up And Certificate Expiry' : current === 'automations' ? 'Automations' : current === 'setup' ? 'AI Jigsaw Setup' : current === 'timesheet-lane' ? 'Timesheet Lane' : current === 'availability' ? 'Availability Agent' : current === 'reference-checks' ? 'Reference Checks' : current === 'availability-agent' ? 'Availability List Settings' : JIGSAW_SECTIONS.find(item => item.key === current)?.name || activeLayer?.name || 'AI Jigsaw';
   const products = useProducts(), member = useMemberAccess(), limited = !!member?.limited, workspace = useWorkspaceTabs();
   const lane = current === 'sales-lane' || current === 'tender-lane' || current === 'timesheet-lane' || current === 'availability';
   const presentation = current === 'overview' || current === 'setup' || current === 'products' || current === 'activity' || lane;
