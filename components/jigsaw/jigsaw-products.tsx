@@ -78,7 +78,7 @@ function DropPages({ pages }: { pages: DropPage[] }) {
 }
 /** Everything for AI calls, opened from the AI Call Agent box. Give the conversational call an href when its page exists. */
 export const AI_CALL_PAGES: DropPage[] = [
-  { name: 'Applicant Screening Call', href: `${ROOT}/products/screening` },
+  { name: 'Applicant Screening Call', status: 'Live', href: `${ROOT}/products/screening` },
   { name: 'Conversational Screening Call', status: 'Coming Soon' },
   { name: 'AI Call Builder', href: '/dashboard/phone-call-flows' },
   { name: 'AI Call Flow Options', href: '/dashboard/ai-call-flow-options' },
@@ -91,7 +91,9 @@ export const AI_CALL_PAGES: DropPage[] = [
 /** Everything opened from the Automation box. */
 export const AUTOMATION_PAGES: DropPage[] = [
   { name: 'Automations', href: `${ROOT}/automations` },
-  { name: 'Reference Checks', href: `${ROOT}/reference-checks` },
+  { name: 'Onboarding', status: 'Live', href: `${ROOT}/automations?open=Onboarding` },
+  { name: 'Documents Request', href: `${ROOT}/automations?open=Documents` },
+  { name: 'Reference Checks', status: 'Coming Soon', href: `${ROOT}/reference-checks` },
 ];
 /** Every chatbot, opened from the Chatbot Agent box. Add each new one here. */
 export const CHATBOT_PAGES: DropPage[] = [

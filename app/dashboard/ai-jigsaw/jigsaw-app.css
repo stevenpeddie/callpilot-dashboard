@@ -338,3 +338,6 @@
 .jigsaw-products section.jigsaw-has-drop{overflow:visible!important}.jigsaw-products section.jigsaw-has-drop:before{border-radius:12px 12px 0 0}.jigsaw-products section.jigsaw-has-drop:has([open]){z-index:6;transform:none}
 .jigsaw-has-drop>.jigsaw-drop>summary{gap:6px}.jigsaw-has-drop>.jigsaw-drop>div{min-width:264px;left:auto}
 .jigsaw-drop>.jigsaw-map-product>span:not(.jigsaw-product-icon){display:grid;justify-items:start;gap:5px}
+.phone-delete{padding:10px 16px 14px;font-size:14px}.phone-delete>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.phone-delete button{min-height:40px;padding:0 14px;border:1px solid var(--line,#d0d5dd);border-radius:9px;background:#fff;color:#000;font-weight:600;cursor:pointer}.phone-delete button:disabled{opacity:.5}
+.jigsaw-phone .phone-message.phone-bin{background:var(--soft);color:var(--ink)}.jigsaw-phone .phone-delete{border-bottom:1px solid var(--line)}.jigsaw-phone .phone-delete button{background:var(--paper);color:var(--ink)}
+@media(max-width:640px){.jigsaw-phone .phone-row .phone-avatar{display:none}.jigsaw-phone .phone-row .phone-detail span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

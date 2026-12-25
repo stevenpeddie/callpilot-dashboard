@@ -210,7 +210,7 @@ test('the connected home shows each product and system once, and only calls conn
   const systems = html => [...boxes(html).matchAll(/aria-label="([^"]+): Live"/g)].map(match => decode(match[1]));
   const full = home(overview(keys.filter(key => key !== 'calendar').map(key => connection(key))));
   assert.deepEqual(systems(full), ['CRM / ATS', 'Timesheets', 'Accounts', 'ChatGPT', 'Claude']);
-  assert.equal((boxes(full).match(/jigsaw-pill live/g) || []).length, 5); // four boxes, and Timesheet Portal in its dropdown
+  assert.equal((boxes(full).match(/jigsaw-pill live/g) || []).length, 7); // four boxes, then Timesheet Portal, Applicant Screening Call and Onboarding in their dropdowns
   assert.match(boxes(full), /Checking Telnyx/); // VoIP says live only after Telnyx has answered
   assert.match(full, /jigsaw-map-hub/);
   const phone = home({ ...overview([connection('voip'), connection('xero')]), products: ['voip'] });

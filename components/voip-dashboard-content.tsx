@@ -3,6 +3,7 @@
 import { TelnyxStatus } from "@/components/jigsaw/telnyx-status"
 import { useInfiniteList } from "@/hooks/use-infinite-list"
 import { InfiniteListFooter } from "@/components/infinite-list-footer"
+import { DeleteCall } from "@/components/delete-call"
 
 import { PhoneMessages } from "@/components/jigsaw/message-conversations"
 import { useNewMessages } from "@/hooks/use-new-messages"
@@ -20,7 +21,7 @@ import { cookieUtils } from "@/services/auth-service"
 import { profileService } from "@/services/profile-service"
 import { useWhatsAppCalling } from "@/hooks/use-whatsapp-calling"
 import { callChannelLabel, isWhatsAppNumber, rtcCallChannel, whatsAppCalling, whatsAppPermissionAllowsCall } from "@/services/whatsapp-calling-service"
-import { MessageCircle,
+import { MessageCircle, Trash2,
     ArrowLeft,
     Phone,
     PhoneIncoming,
@@ -66,6 +67,8 @@ interface CallItem {
     duration: number;
     handled_by?: string | null;
     has_voicemail?: boolean;
+    /** True for the owner only. */
+    can_delete?: boolean;
     hangup_cause?: string;
     failure_reason?: string;
     provider_error_code?: string;
@@ -293,6 +296,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
     // List Data
     const callHistory = useInfiniteList<CallItem>(`/voice/api/calls/?filter=${currentTab === "missed" ? "missed" : ""}`, 'calls')
     const callsList = callHistory.items
+    const [deletingCall, setDeletingCall] = useState("")
     const [voicemailsList, setVoicemailsList] = useState<VoicemailItem[]>([])
     const [unreadVoicemails, setUnreadVoicemails] = useState<number>(0)
     const [listErrorMessage, setListErrorMessage] = useState<string | null>(null)
@@ -2347,7 +2351,7 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                                     const Arrow = incoming ? ArrowDownLeft : ArrowUpRight
 
                                     return (
-                                        <li key={c.uid || c.id} className="phone-row">
+                                        <React.Fragment key={c.uid || c.id}><li className="phone-row">
                                             <span className="phone-avatar" aria-hidden="true">{c.contact_name ? c.contact_name.split(" ").slice(0, 2).map((part: string) => part[0]).join("").toUpperCase() : "?"}</span>
                                             <div className="min-w-0 flex-1">
                                                 <button type="button" className="phone-name" onClick={() => { setDialNumber(c.number); setCallType(c.channel === "whatsapp" ? "whatsapp" : "phone") }} title={c.contact_name ? c.number : "Fill dial box with this number"}>{c.contact_name || c.number}</button>
@@ -2368,7 +2372,9 @@ export function VoipDashboardContent({ flowUid, embedded = false, prefillNumber,
                                             >
                                                 <Phone />
                                             </button>
+                                            {c.can_delete && c.uid && <button type="button" className="phone-message phone-bin" onClick={() => setDeletingCall(deletingCall === c.uid ? "" : c.uid!)} aria-expanded={deletingCall === c.uid} aria-label={`Delete ${c.contact_name || c.number || "this call"}`} title="Delete"><Trash2 /></button>}
                                         </li>
+                                        {c.uid && deletingCall === c.uid && <li><DeleteCall uid={c.uid} number={c.number} name={c.contact_name} onCancel={() => setDeletingCall("")} onDone={() => { setDeletingCall(""); callHistory.reload() }} /></li>}</React.Fragment>
                                     )
                                 })
                             )}

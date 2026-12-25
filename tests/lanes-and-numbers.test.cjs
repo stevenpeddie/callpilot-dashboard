@@ -108,7 +108,8 @@ test('the phone page has a Messages tab with a count of new messages', () => {
 test('everything for AI calls opens from the AI Call Agent dropdown', () => {
   const { AI_CALL_PAGES, AUTOMATION_PAGES, CHATBOT_PAGES } = load('components/jigsaw/jigsaw-products.tsx');
   assert.deepEqual(Array.from(AI_CALL_PAGES, (item) => item.name), ['Applicant Screening Call', 'Conversational Screening Call', 'AI Call Builder', 'AI Call Flow Options', 'Buy A Number', 'Business Phone Numbers', 'AI Voices', 'Testing Screening', 'Call Activity']);
-  assert.deepEqual(Array.from(AUTOMATION_PAGES, (item) => item.name), ['Automations', 'Reference Checks']);
+  assert.deepEqual(Array.from(AUTOMATION_PAGES, (item) => [item.name, item.status]), [['Automations', undefined], ['Onboarding', 'Live'], ['Documents Request', undefined], ['Reference Checks', 'Coming Soon']]);
+  assert.equal(AI_CALL_PAGES[0].status, 'Live');
   assert.deepEqual(Array.from(CHATBOT_PAGES, (item) => [item.name, item.status]), [['Recruiter Chatbot', 'Coming Soon']]);
   for (const item of AI_CALL_PAGES) assert.equal(!item.href, item.status === 'Coming Soon', item.name);
 });
@@ -120,4 +121,8 @@ test('client search is in the top bar for people who can open contacts, and show
   assert.equal(contactCompany({ metadata: { company: { name: 'Northgate' } } }), 'Northgate');
   assert.equal(contactCompany({ metadata: { companyName: 'Lomond' } }), 'Lomond');
   assert.equal(contactCompany({ metadata: {} }), '');
+});
+test('the phone page lets the owner delete a call or a number', () => {
+  assert.match(read('components/voip-dashboard-content.tsx'), /c\.can_delete && c\.uid/);
+  assert.match(read('components/delete-call.tsx'), /Delete Number/);
 });
