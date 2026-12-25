@@ -7,6 +7,7 @@ import { useSearchParams } from 'next/navigation';
 import { BrandIcon, hasBrandIcon } from './brand-icons';
 import { TelnyxStatus } from './telnyx-status';
 import { jigsaw, results, type Overview } from '@/services/jigsaw-service';
+import { profileService } from '@/services/profile-service';
 
 const ROOT = '/dashboard/ai-jigsaw';
 
@@ -152,6 +153,19 @@ function MapLines({ live, products }: { live: boolean[]; products: boolean[] }) 
 /** The clean home page once a business is connected. Figures and charts are one click away in Activity. */
 export function JigsawHome({ overview }: { overview: Overview }) {
   const connections = useConnections(), products = overview.products;
+  const [conversationalScreening, setConversationalScreening] = useState(false);
+  useEffect(() => {
+    let active = true;
+    profileService.getOrganization().then(({ data }) => {
+      if (active) setConversationalScreening(data?.conversational_screening_enabled === true);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+  const callPages = AI_CALL_PAGES.map((page): DropPage =>
+    conversationalScreening && page.name === 'Conversational Screening Call'
+      ? { ...page, href: '/dashboard/conversational-screening', status: 'Live' }
+      : page,
+  );
   const on = (key: string) => (!products || products.includes(key)) && overview.layers.some((layer) => layer.key === key && layer.enabled && layer.status === 'connected');
   const live = (key: string) => key === 'automations' ? (!products || products.includes(key)) && ['ats', 'whatsapp', 'microsoft365'].some(on) : on(key);
   // Open on the branches once enough is connected to fill them; a newer account opens on the boxes.
@@ -169,7 +183,7 @@ export function JigsawHome({ overview }: { overview: Overview }) {
       <div className="jigsaw-map-hub"><img src="/callpilot-mark.png" alt="" /><strong>CallPilot</strong></div>
       {AI_TILES.map((item, index) => tile(item, 'jigsaw-map-node', spot(290 * index, 0, 274, 64)))}
       {PRODUCTS.map((item, index) => { const isLive = !item.soon && live(item.key);
-        if (isLive && item.key === 'ai-calls') return <details key={item.key} className="jigsaw-drop jigsaw-map-node jigsaw-drop-down" style={spot(0, 120 + index * 148, 300, 104)}><summary className="jigsaw-card jigsaw-map-product" aria-label={`${item.name}: Live`}><ProductIcon product={item} size={24} /><span><strong>{item.name}</strong><span className="jigsaw-pill live"><i aria-hidden="true" />Live</span></span><ChevronDown size={18} aria-hidden="true" /></summary><DropPages pages={AI_CALL_PAGES} /></details>;
+        if (isLive && item.key === 'ai-calls') return <details key={item.key} className="jigsaw-drop jigsaw-map-node jigsaw-drop-down" style={spot(0, 120 + index * 148, 300, 104)}><summary className="jigsaw-card jigsaw-map-product" aria-label={`${item.name}: Live`}><ProductIcon product={item} size={24} /><span><strong>{item.name}</strong><span className="jigsaw-pill live"><i aria-hidden="true" />Live</span></span><ChevronDown size={18} aria-hidden="true" /></summary><DropPages pages={callPages} /></details>;
         return <Link key={item.key} className="jigsaw-card jigsaw-map-node jigsaw-map-product" style={spot(index < 3 ? 0 : 844, 120 + (index % 3) * 148, 300, 104)} href={isLive ? WORKING_PAGE[item.key] : productPath(item.slug)}><ProductIcon product={item} size={24} /><span><strong>{item.name}</strong>{isLive ? <span className="jigsaw-pill live"><i aria-hidden="true" />Live</span> : <span className="jigsaw-pill soon">{item.soon ? 'Coming Soon' : 'Connect'}</span>}</span></Link>; })}
       {SYSTEM_TILES.map((item, index) => tile(item, 'jigsaw-map-node', spot(290 * index, 576, 274, 64)))}
     </div>}
@@ -179,7 +193,7 @@ export function JigsawHome({ overview }: { overview: Overview }) {
         <Link className="jigsaw-product-open" href={isLive ? WORKING_PAGE[item.key] : productPath(item.slug)} aria-label={`Open ${item.name}`} />
         <span className="jigsaw-product-top"><ProductIcon product={item} />{isLive && item.key === 'voip' ? <TelnyxStatus /> : isLive ? <span className="jigsaw-pill live"><i aria-hidden="true" />Live</span> : <ProductStatus product={item} products={products || []} connections={connections} />}</span>
         <strong>{item.name}</strong><span>{item.line}</span>
-        {calls ? <details className="jigsaw-drop jigsaw-drop-down"><summary className="jigsaw-btn jigsaw-btn-primary" aria-label={`Open ${item.name}`}>Open<ChevronDown size={16} aria-hidden="true" /></summary><DropPages pages={AI_CALL_PAGES} /></details> : item.soon ? <Link className="jigsaw-btn" href={productPath(item.slug)} aria-label={`View ${item.name}`}>View</Link> : <Link className="jigsaw-btn jigsaw-btn-primary" href={isLive ? WORKING_PAGE[item.key] : `${productPath(item.slug)}/connect`} aria-label={`${isLive ? 'Use' : 'Connect'} ${item.name}`}>{isLive ? 'Open' : 'Connect'}</Link>}
+        {calls ? <details className="jigsaw-drop jigsaw-drop-down"><summary className="jigsaw-btn jigsaw-btn-primary" aria-label={`Open ${item.name}`}>Open<ChevronDown size={16} aria-hidden="true" /></summary><DropPages pages={callPages} /></details> : item.soon ? <Link className="jigsaw-btn" href={productPath(item.slug)} aria-label={`View ${item.name}`}>View</Link> : <Link className="jigsaw-btn jigsaw-btn-primary" href={isLive ? WORKING_PAGE[item.key] : `${productPath(item.slug)}/connect`} aria-label={`${isLive ? 'Use' : 'Connect'} ${item.name}`}>{isLive ? 'Open' : 'Connect'}</Link>}
       </section>; })}</div>
     <section className="jigsaw-connected-systems" aria-label="Connected systems">
       <header><h2>Connected Systems</h2><Link className="jigsaw-btn" href={`${productPath('automation')}/connect`}>Connect to</Link></header>
