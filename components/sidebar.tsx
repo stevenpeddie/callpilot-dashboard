@@ -96,9 +96,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
       { icon: Layers, label: 'AI Jigsaw', href: '/dashboard/ai-jigsaw', isBold: true },
       { icon: Phone, label: 'AI Call', isBold: true, children: [
         { label: 'AI Call Builder', href: '/dashboard/phone-call-flows' },
-        { label: 'Buy A Number', href: '/dashboard/phone-number-buy' },
-        { label: 'Testing Screening', href: '/dashboard/testing-screening' },
-        { label: 'Call Activity', href: '/dashboard/call-logs' },
+        { label: 'Business Numbers', href: '/dashboard/phone-numbers' },
       ] },
       // Kept short on purpose. Everything else opens from its box on the dashboard: Automations and Reference Checks from
       // Automation, Timesheet Lane from Timesheets, and Availability inside Sales Lane.
@@ -115,7 +113,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
   ];
 
   // A client sees the menu items for their products only. Headings without items are dropped.
-  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'AI Call Builder': ['ai-calls'], 'Buy A Number': ['ai-calls', 'voip'], 'Testing Screening': ['ai-calls'], 'Call Activity': ['ai-calls', 'voip'] };
+  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'AI Call Builder': ['ai-calls'], 'Business Numbers': ['ai-calls', 'voip'] };
   const allowed = (item: { label: string; href?: string; isHeader?: boolean }) => limited ? canOpenMenu(member, item) : !products || !!item.isHeader || (MENU_PLAN[item.label] || []).some((key) => key === '*' || products.includes(key));
   // A dropdown keeps only the pages this person can open, and goes when none are left.
   const planItems = menuItems.map((item) => item.children ? { ...item, children: item.children.filter((child) => child.href ? allowed(child) : (limited ? canOpenMenu(member, { href: '/dashboard/phone-call-flows' }) : allowed(child))) } : item).filter((item) => item.children ? item.children.length > 0 : allowed(item));
