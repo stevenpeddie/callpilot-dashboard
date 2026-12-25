@@ -54,7 +54,7 @@ chown -R --reference="$OLD" "$NEW"; chmod --reference="$OLD" "$NEW"
 echo "Built."
 
 answers() { for _ in $(seq 40); do
-  [ "$(curl -s -o /dev/null -m 5 -w '%{http_code}' "$URL/login")" = 200 ] && [ "$(curl -s -m 5 "$URL/lanes/availability/index.html" | cksum)" = "$1" ] && return 0
+  [ "$(curl -s -o /dev/null -m 5 -w '%{http_code}' "$URL/login")" = 200 ] && { [ -z "${1:-}" ] || [ "$(curl -s -m 5 "$URL/lanes/availability/index.html" | cksum)" = "$1" ]; } && return 0
   sleep 2; done; return 1; }
 point() { ln -sfn "$1" "$LINK.new"; mv -Tf "$LINK.new" "$LINK"; systemctl restart "$SERVICE"; }
 
@@ -68,6 +68,6 @@ if answers "$(cksum < "$NEW/public/lanes/availability/index.html")"; then
   printf '\nINSTALLED: %s\nPrevious version kept in: %s\n' "${TARGET:0:7}" "$OLD"
 else
   point "$OLD"
-  answers "$(cksum < "$OLD/public/lanes/availability/index.html")" && echo "Old version is back and answering." || echo "OLD VERSION IS BACK BUT NOT ANSWERING. Check: systemctl status $SERVICE"
+  answers && echo "Old version is back and answering." || echo "OLD VERSION IS BACK BUT NOT ANSWERING. Check: systemctl status $SERVICE"
   printf '\nNOT INSTALLED: the new version did not answer.\n'; exit 1
 fi
