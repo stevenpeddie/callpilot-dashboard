@@ -95,10 +95,8 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
       { icon: LayoutGrid, label: 'AI Control Centre', href: '/dashboard/control-centre', isBold: true },
       { icon: Layers, label: 'AI Jigsaw', href: '/dashboard/ai-jigsaw', isBold: true },
       { icon: Shuffle, label: 'AI Call Builder', href: '/dashboard/phone-call-flows', isBold: true },
-      // Other pages with a box on the dashboard are opened from there. Availability is inside Sales Lane, and Timesheet Lane is inside Timesheets.
-      { icon: Zap, label: 'Automations', isBold: true, children: [
-        { label: 'Reference Checks', href: '/dashboard/ai-jigsaw/reference-checks' },
-      ] },
+      // Other pages with a box on the dashboard are opened from there: Automations and Reference Checks from Automation,
+      // Timesheet Lane from Timesheets, and Availability inside Sales Lane.
       { label: 'Integrations', isHeader: true },
       { icon: Phone, label: 'Business Phone Numbers', href: '/dashboard/phone-numbers', isBold: true },
       { label: 'Report', isHeader: true },
@@ -116,7 +114,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
   ];
 
   // A client sees the menu items for their products only. Headings without items are dropped.
-  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'AI Call Builder': ['ai-calls'], 'Reference Checks': ['automations'], 'Business Phone Numbers': ['voip'], 'Call Activity': ['ai-calls', 'voip'] };
+  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'AI Call Builder': ['ai-calls'], 'Business Phone Numbers': ['voip'], 'Call Activity': ['ai-calls', 'voip'] };
   const allowed = (item: { label: string; href?: string; isHeader?: boolean }) => limited ? canOpenMenu(member, item) : !products || !!item.isHeader || (MENU_PLAN[item.label] || []).some((key) => key === '*' || products.includes(key));
   // A dropdown keeps only the pages this person can open, and goes when none are left.
   const planItems = menuItems.map((item) => item.children ? { ...item, children: item.children.filter((child) => child.href ? allowed(child) : (limited ? canOpenMenu(member, { href: '/dashboard/phone-call-flows' }) : allowed(child))) } : item).filter((item) => item.children ? item.children.length > 0 : allowed(item));
@@ -186,7 +184,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
                   </section>
                 );
               }
-              const isActive = pathname === item.href || (item.href === '/dashboard/ai-jigsaw' && pathname.startsWith('/dashboard/ai-jigsaw/') && !/\/(timesheet-lane|reference-checks)(\/|$)/.test(pathname));
+              const isActive = pathname === item.href || (item.href === '/dashboard/ai-jigsaw' && pathname.startsWith('/dashboard/ai-jigsaw/') && !/\/timesheet-lane(\/|$)/.test(pathname));
               return (
                 <Link
                   key={index}

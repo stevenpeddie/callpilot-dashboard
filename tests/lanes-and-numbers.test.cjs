@@ -22,9 +22,9 @@ test('Sales Agents opens Sales Lane and Tender Lane from the dashboard, Timeshee
     assert.equal(canOpenPage({ limited: true, areas: ['voip'] }, `${J}/${page}`), false, page);
   }
 });
-test('the left menu is short: Reference Checks is in Automations, and Availability is not in it', () => {
+test('the left menu is short: Automations and Reference Checks open from the dashboard, and Availability is not in it', () => {
   const menu = read('components/sidebar.tsx'), start = menu.indexOf("label: 'AI Control Centre', href"), items = menu.slice(start, menu.indexOf('const settingsMenuItems'));
-  assert.deepEqual(Array.from(items.matchAll(/label: '([^']+)'(?!, isHeader)/g), (match) => match[1]), ['AI Control Centre', 'AI Jigsaw', 'AI Call Builder', 'Automations', 'Reference Checks', 'Business Phone Numbers', 'Call Activity']);
+  assert.deepEqual(Array.from(items.matchAll(/label: '([^']+)'(?!, isHeader)/g), (match) => match[1]), ['AI Control Centre', 'AI Jigsaw', 'AI Call Builder', 'Business Phone Numbers', 'Call Activity']);
 });
 test('Settings is an icon at the top right, not a menu button', () => {
   assert.doesNotMatch(read('components/sidebar.tsx'), /<span>Settings<\/span>/);
@@ -106,7 +106,8 @@ test('the phone page has a Messages tab with a count of new messages', () => {
   assert.match(page, /data-tab="messages"/); assert.match(page, /useNewMessages\(\)/);
 });
 test('everything for AI calls opens from the AI Call Agent dropdown', () => {
-  const { AI_CALL_PAGES } = load('components/jigsaw/jigsaw-products.tsx');
-  assert.deepEqual(Array.from(AI_CALL_PAGES, (item) => item.name), ['Applicant Screening Call', 'Conversational Screening Call', 'AI Call Builder', 'Testing Screening', 'Call Activity']);
+  const { AI_CALL_PAGES, AUTOMATION_PAGES } = load('components/jigsaw/jigsaw-products.tsx');
+  assert.deepEqual(Array.from(AI_CALL_PAGES, (item) => item.name), ['Applicant Screening Call', 'Conversational Screening Call', 'AI Call Builder', 'AI Call Flow Options', 'Buy AI Number', 'Business Phone Numbers', 'AI Voices', 'Testing Screening', 'Call Activity']);
+  assert.deepEqual(Array.from(AUTOMATION_PAGES, (item) => item.name), ['Automations', 'Reference Checks']);
   for (const item of AI_CALL_PAGES) assert.equal(!item.href, item.status === 'Coming Soon', item.name);
 });

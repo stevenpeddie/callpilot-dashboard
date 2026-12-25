@@ -15,6 +15,7 @@ export const STAFF_TILES: { key: string; name: string; icon: typeof Phone; tint:
   { key: 'ai-calls', name: 'AI Calls', icon: Mic, tint: 'blue', href: '/dashboard/phone-call-flows' },
   { key: 'ai-calls', name: 'Testing Screening', icon: ClipboardCheck, tint: 'red', href: '/dashboard/testing-screening' },
   { key: 'automations', name: 'Automations', icon: Zap, tint: 'amber', href: `${ROOT}/automations` },
+  { key: 'automations', name: 'Reference Checks', icon: ClipboardCheck, tint: 'mint', href: `${ROOT}/reference-checks` },
   { key: 'calendar', name: 'Calendar', icon: Calendar, tint: 'mint', href: `${ROOT}/calendar` },
   { key: 'timesheets', name: 'Timesheets', icon: Clock3, tint: 'red', href: `${ROOT}/timesheets` },
   { key: 'timesheet-lane', name: 'Timesheet Lane', icon: Clock3, tint: 'blue', href: `${ROOT}/timesheet-lane` },
