@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { BarChart3, Calendar, ChevronRight, Clock3, Database, FileText, Mail, MessageSquareText, Mic, Phone, TrendingUp, UserCheck, Zap } from 'lucide-react';
+import { BarChart3, Calendar, ChevronRight, Clock3, Database, FileText, Mail, MessageSquareText, Mic, Phone, TrendingUp, Zap } from 'lucide-react';
 import type { MemberAccess } from '@/services/member-access';
 
 const ROOT = '/dashboard/ai-jigsaw';
@@ -19,7 +19,6 @@ export const STAFF_TILES: { key: string; name: string; icon: typeof Phone; tint:
   { key: 'timesheets', name: 'Timesheet Lane', icon: Clock3, tint: 'blue', href: `${ROOT}/timesheet-lane` },
   { key: 'xero', name: 'Financials', icon: BarChart3, tint: 'mint', href: `${ROOT}/xero` },
   { key: 'sales-lane', name: 'Sales Lane', icon: TrendingUp, tint: 'blue', href: `${ROOT}/sales-lane` },
-  { key: 'sales-lane', name: 'Availability Agent', icon: UserCheck, tint: 'mint', href: `${ROOT}/availability-agent` },
   { key: 'tender-lane', name: 'Tender Lane', icon: FileText, tint: 'amber', href: `${ROOT}/tender-lane` },
 ];
 /** VoIP includes messages and contacts, so a VoIP person sees those tiles too. */

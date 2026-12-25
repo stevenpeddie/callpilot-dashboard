@@ -28,7 +28,6 @@ import {
   Code,
   Globe,
   Phone,
-  TrendingUp,
   Mic,
   Shuffle,
   User,
@@ -110,11 +109,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
       { icon: MessageCircle, label: 'Chatbot Agent', isBold: true, children: [
         { label: 'Recruiter Chatbot', href: '/dashboard/ai-jigsaw/products/chatbot' },
       ] },
-      { icon: TrendingUp, label: 'Sales Agents', isBold: true, children: [
-        { label: 'Sales Lane', href: '/dashboard/ai-jigsaw/sales-lane' },
-        { label: 'Tender Lane', href: '/dashboard/ai-jigsaw/tender-lane' },
-        { label: 'Availability Agent', href: '/dashboard/ai-jigsaw/availability-agent' },
-      ] },
+      // Sales Agents is a box on the dashboard, not a menu item.
       { icon: BarChart3, label: 'Financials', isBold: true, children: [
         { label: 'Timesheet Lane', href: '/dashboard/ai-jigsaw/timesheet-lane' },
         { label: 'Accounts Agent', href: '/dashboard/ai-jigsaw/xero' },
@@ -138,7 +133,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
   ];
 
   // A client sees the menu items for their products only. Headings without items are dropped.
-  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'Sales Lane': ['sales-lane'], 'Tender Lane': ['tender-lane'], 'Timesheet Lane': ['timesheets'], 'Availability Agent': ['sales-lane'], 'Accounts Agent': ['xero'], 'Applicant Screening Call': ['ai-calls'], 'Conversational Screening Call': ['ai-calls'], 'Recruiter Chatbot': ['chatbot'], 'Connect ATS': ['ats'], 'Business Phone Numbers': ['voip'], 'AI Call Builder': ['ai-calls'], 'Testing Screening': ['ai-calls'], 'Call Activity': ['ai-calls', 'voip'] };
+  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'Timesheet Lane': ['timesheets'], 'Accounts Agent': ['xero'], 'Applicant Screening Call': ['ai-calls'], 'Conversational Screening Call': ['ai-calls'], 'Recruiter Chatbot': ['chatbot'], 'Connect ATS': ['ats'], 'Business Phone Numbers': ['voip'], 'AI Call Builder': ['ai-calls'], 'Testing Screening': ['ai-calls'], 'Call Activity': ['ai-calls', 'voip'] };
   const allowed = (item: { label: string; href?: string; isHeader?: boolean }) => limited ? canOpenMenu(member, item) : !products || !!item.isHeader || (MENU_PLAN[item.label] || []).some((key) => key === '*' || products.includes(key));
   // A dropdown keeps only the pages this person can open, and goes when none are left.
   const planItems = menuItems.map((item) => item.children ? { ...item, children: item.children.filter((child) => child.href ? allowed(child) : (limited ? canOpenMenu(member, { href: '/dashboard/phone-call-flows' }) : allowed(child))) } : item).filter((item) => item.children ? item.children.length > 0 : allowed(item));

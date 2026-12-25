@@ -162,9 +162,11 @@ test('a new client sees six boxes that open full screen, with no prices or other
   const boxes = [...html.matchAll(/<section\b[^>]*class="jigsaw-card [a-z]+"[^>]*>([\s\S]*?)<\/section>/g)].map(match => [label(match[1].match(/<strong>([\s\S]*?)<\/strong>/)[1]), match[1].match(/href="([^"]+)"/)[1].split('/').pop()]);
   assert.deepEqual([...html.matchAll(/href="([^"]+)\/connect"/g)].map(match => match[1].split('/').pop()), ['voip', 'screening', 'automation', 'messages', 'email']);
   assert.deepEqual(boxes, [['VoIP', 'voip'], ['AI Call Agent', 'screening'], ['Chatbot Agent', 'chatbot'], ['Automation', 'automation'], ['Messages', 'messages'], ['Email', 'email']]);
-  assert.equal((html.match(/Coming Soon/g) || []).length, 1);
+  assert.equal((html.match(/Coming Soon/g) || []).length, 2);
+  assert.match(html, /<summary>[\s\S]*Sales Agents[\s\S]*Sales Lane[\s\S]*Tender Lane/);
+  assert.doesNotMatch(html, /href="[^"]*(sales|tender)-lane"/);
   assert.equal(rows(html).length, 0);
-  assert.doesNotMatch(html, /\$|£|Sales Lane|Tender Lane|Financials|Timesheets|jigsaw-ticker|jigsaw-dial|billing/);
+  assert.doesNotMatch(html, /\$|£|Financials|Timesheets|jigsaw-ticker|jigsaw-dial|billing/);
 });
 
 test('each live product has a Connect button and the chatbot does not until it is ready', () => {

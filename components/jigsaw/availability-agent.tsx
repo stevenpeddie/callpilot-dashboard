@@ -27,6 +27,12 @@ export function AvailabilityAgent() {
   const act = (row: Candidate, action: string, done: string) => run(row.uid, () => apiRequest(`${PATH}${row.uid}/${action}/`, { method: 'POST', body: '{}' }), done);
   const save = () => draft && run('settings', () => apiRequest(PATH, { method: 'PATCH', body: JSON.stringify({ enabled: draft.enabled, folder_id: draft.folder_id.trim(), folder_mode: draft.folder_mode, poll_enabled: draft.poll_enabled }) }), 'Settings saved.');
   const set = (values: Partial<AvailabilitySettings>) => setDraft((current) => current && { ...current, ...values });
+  const addFile = (file?: File) => file && run('file', async () => {
+    let values: JsonRecord;
+    try { values = JSON.parse(await file.text()); } catch { throw new Error('Choose the Availability details file (.json).'); }
+    if (!values || typeof values !== 'object' || !values.people || !values.clients) throw new Error('Choose the Availability details file (.json).');
+    await apiRequest('/lanes/live/availability/', { method: 'PATCH', body: JSON.stringify({ people: values.people, clients: values.clients, verified_field: values.verified_field || null }) });
+  }, 'Details added. Open Availability in Sales Lane to see them.');
   const rows = (data?.results || []).filter((row) => row.status !== 'dismissed');
   return <div className="jigsaw-stack">
     {(failure || feedback) && <div className={`jigsaw-notice${failure ? ' error' : ''}`} role={failure ? 'alert' : 'status'}><Info size={16} /><div>{failure || feedback}</div></div>}
@@ -45,6 +51,10 @@ export function AvailabilityAgent() {
       <label className="jigsaw-field">Availability List folder number<input className="jigsaw-input" inputMode="numeric" value={draft.folder_id} onChange={(event) => set({ folder_id: event.target.value })} /></label>
       <label className="jigsaw-field">Adding to the list<select className="jigsaw-input" value={draft.folder_mode} onChange={(event) => set({ folder_mode: event.target.value as AvailabilitySettings['folder_mode'] })}><option value="ask_first">Ask me first</option><option value="automatic">Automatic</option></select></label>
       <div><button type="button" className="jigsaw-btn jigsaw-btn-primary" disabled={!!busy} onClick={save}>{busy === 'settings' && <Loader2 size={14} className="animate-spin" />}Save settings</button></div>
+    </div></section>}
+    {draft && <section className="jigsaw-card"><div className="jigsaw-card-header"><h2>Candidate And Client Details</h2></div><div className="jigsaw-card-pad jigsaw-form">
+      <p className="jigsaw-small">Add your prepared sites, bans, cards and client requirements. This replaces any added before.</p>
+      <label className="jigsaw-field">Availability details file<input className="jigsaw-input" type="file" accept=".json,application/json" disabled={!!busy} onChange={(event) => { void addFile(event.target.files?.[0]); event.target.value = ''; }} /></label>
     </div></section>}
   </div>;
 }

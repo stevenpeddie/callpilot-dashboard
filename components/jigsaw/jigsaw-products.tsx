@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { createContext, useContext, useEffect, useState, type CSSProperties, type FormEvent } from 'react';
-import { ArrowLeft, BarChart3, Check, ChevronRight, Clock3, Database, Mail, MessageCircle, MessagesSquare, MessageSquareText, Mic, Phone, Plug, Plus, Search, Share2, Sparkles, Zap } from 'lucide-react';
+import { ArrowLeft, BarChart3, Check, ChevronDown, ChevronRight, Clock3, Database, Mail, MessageCircle, MessagesSquare, MessageSquareText, Mic, Phone, Plug, Plus, Search, Share2, Sparkles, TrendingUp, Zap } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { BrandIcon, hasBrandIcon } from './brand-icons';
 import { TelnyxStatus } from './telnyx-status';
@@ -63,6 +63,16 @@ function SystemIcon({ name, icon: Icon, tint, size = 20 }: { name: string; icon:
   return <span className={`jigsaw-product-icon ${tint}`} aria-hidden="true">{hasBrandIcon(mark) ? <BrandIcon name={mark} size={size} /> : <Icon size={size} />}</span>;
 }
 
+/** Sales Agents: marked Coming Soon. Its dropdown opens the pages this business already has. */
+export const SALES_AGENTS = [{ key: 'sales-lane', name: 'Sales Lane', line: 'Leads, contacts, rates and Availability' }, { key: 'tender-lane', name: 'Tender Lane', line: 'Tenders, questions and answers' }];
+export function SalesAgentsBox({ plan }: { plan?: string[] }) {
+  return <details className="jigsaw-card jigsaw-sales-agents blue">
+    <summary><span className="jigsaw-product-icon blue" aria-hidden="true"><i /><TrendingUp size={28} /></span><strong>Sales Agents</strong><span className="jigsaw-pill soon"><i aria-hidden="true" />Coming Soon</span><ChevronDown size={20} aria-hidden="true" /></summary>
+    <div>{SALES_AGENTS.map((item) => { const text = <><strong>{item.name}</strong><span>{item.line}</span></>;
+      return !plan || plan.includes(item.key) ? <Link key={item.key} href={`${ROOT}/${item.key}`}>{text}<ChevronRight size={18} aria-hidden="true" /></Link> : <p key={item.key}>{text}</p>; })}</div>
+  </details>;
+}
+
 /** Six boxes. Each one opens full screen. */
 export function JigsawProducts({ products = [] }: { products?: string[] }) {
   const connections = useConnections();
@@ -74,6 +84,7 @@ export function JigsawProducts({ products = [] }: { products?: string[] }) {
       <strong>{item.name}</strong><span>{item.line}</span>
       {item.soon ? <Link className="jigsaw-btn" href={productPath(item.slug)} aria-label={`View ${item.name}`}>View</Link> : <Link className="jigsaw-btn jigsaw-btn-primary" href={`${productPath(item.slug)}/connect`} aria-label={`${connectLabel(item, connections)} ${item.name}`}>{connectLabel(item, connections)}</Link>}
     </section>)}</div>
+    <SalesAgentsBox plan={products} />
   </div>;
 }
 
@@ -146,6 +157,7 @@ export function JigsawHome({ overview }: { overview: Overview }) {
       <div>{[...SYSTEM_TILES, ...AI_TILES].map((item) => tile(item))}
         {extra.map((name) => <span key={name} className="jigsaw-card jigsaw-system-tile"><span className="jigsaw-product-icon blue" aria-hidden="true"><Plug size={20} /></span><strong>{name}</strong><i aria-hidden="true" /></span>)}</div>
     </section></div>
+    <SalesAgentsBox plan={products} />
   </div>;
 }
 

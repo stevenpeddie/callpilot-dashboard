@@ -13,11 +13,11 @@ function load(file) {
 }
 const J = '/dashboard/ai-jigsaw';
 
-test('every lane is in the left menu and opens only for people ticked for it', () => {
+test('Timesheet Lane is in the left menu, Sales Agents is not, and every lane opens only for people ticked for it', () => {
   const menu = read('components/sidebar.tsx');
   const { canOpenPage } = load('services/member-access.ts');
-  for (const [page, area] of [['sales-lane', 'sales-lane'], ['tender-lane', 'tender-lane'], ['timesheet-lane', 'timesheets'], ['availability-agent', 'sales-lane']]) {
-    assert.ok(menu.includes(`${J}/${page}'`), page);
+  for (const [page, area] of [['sales-lane', 'sales-lane'], ['tender-lane', 'tender-lane'], ['timesheet-lane', 'timesheets']]) {
+    assert.equal(menu.includes(`href: '${J}/${page}'`), page === 'timesheet-lane', page);
     assert.equal(canOpenPage({ limited: true, areas: [area] }, `${J}/${page}`), true, page);
     assert.equal(canOpenPage({ limited: true, areas: ['voip'] }, `${J}/${page}`), false, page);
   }
@@ -25,7 +25,7 @@ test('every lane is in the left menu and opens only for people ticked for it', (
 test('the lanes sit inside their dropdowns', () => {
   const menu = read('components/sidebar.tsx');
   const group = (name) => { const start = menu.indexOf(`label: '${name}'`); return Array.from(menu.slice(start, menu.indexOf('] }', start)).matchAll(/\{ label: '([^']+)'/g), (match) => match[1]); };
-  assert.deepEqual(group('Sales Agents'), ['Sales Lane', 'Tender Lane', 'Availability Agent']);
+  assert.ok(!menu.includes("label: 'Sales Agents'"));
   assert.deepEqual(group('Financials'), ['Timesheet Lane', 'Accounts Agent']);
   assert.deepEqual(group('AI Call Agent'), ['Applicant Screening Call', 'Conversational Screening Call', 'AI Call Builder', 'Testing Screening']);
   assert.deepEqual(group('Chatbot Agent'), ['Recruiter Chatbot']);
@@ -48,6 +48,24 @@ test('Sales Lane holds no business details, so one client cannot see another\'s'
   const page = read('public/lanes/sales-lane/index.html');
   for (const value of ['Recruitment Direct', 'rd1.co.uk', '01324', 'Herkimer', '12.71', 'Scottish Water']) assert.ok(!page.includes(value), value);
   assert.match(page, /\/lanes\/sales\/company\//);
+});
+test('Availability sits inside Sales Lane, and its settings page follows Sales Lane access', () => {
+  const page = read('public/lanes/sales-lane/index.html');
+  assert.match(page, /\.\.\/availability\/index\.html/); assert.match(page, /\['avail','Availability'/);
+  const { canOpenPage } = load('services/member-access.ts');
+  assert.equal(canOpenPage({ limited: true, areas: ['sales-lane'] }, `${J}/availability-agent`), true);
+  assert.equal(canOpenPage({ limited: true, areas: ['voip'] }, `${J}/availability-agent`), false);
+});
+test('the Timesheet Lane and Availability pages hold no real people or business details', () => {
+  for (const file of ['timesheet-lane', 'availability']) {
+    const page = read(`public/lanes/${file}/index.html`);
+    for (const value of ['Peddie', 'rd1.co.uk', 'Recruitment Direct', 'Blyth', 'claude.ai']) assert.ok(!page.includes(value), `${file} ${value}`);
+    assert.match(page, /lanes\/live/);
+  }
+});
+test('Sales Lane opens on the business\'s own leads and labels the samples', () => {
+  const page = read('public/lanes/sales-lane/index.html');
+  assert.match(page, /\/lanes\/sales\/leads\//); assert.match(page, /Demo: sample clients and figures/);
 });
 test('no screen names one owner or uses block capitals for the Help steps', () => {
   assert.doesNotMatch(read('components/jigsaw/jigsaw-dashboard.tsx'), /Steven/);
