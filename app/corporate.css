@@ -64,10 +64,8 @@ body:not(:has(.jigsaw-shell)){
 /* Signed-out pages */
 .cp-page::before{content:"";position:fixed;inset:0 0 auto;z-index:5;height:6px;background:linear-gradient(90deg,#1463FF 25%,#E03131 25% 50%,#F07A1A 50% 75%,#2EC4A0 75%)}
 .cp-login-panel{display:grid;place-content:center;justify-items:center;aspect-ratio:1;border:1px solid #E6E8EC;border-radius:24px}.dark .cp-login-panel{border-color:#2C2C2C}
-.cp-login-panel>span{position:relative;display:grid;place-items:center;width:230px;height:230px;margin-bottom:34px;border-radius:50%;background:#fff}.cp-login-panel img{width:140px}
-.cp-login-panel i{position:absolute;inset:0;border:7px solid;border-color:#1463FF #E03131 #F07A1A #2EC4A0;border-radius:50%;animation:cp-turn 1.8s linear infinite}.cp-login-panel i+i{inset:-20px;border-width:3px;opacity:.6;animation-duration:3.2s;animation-direction:reverse}
-.cp-login-panel strong{font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1.1}.cp-login-panel p{margin-top:8px;font-size:15px;font-weight:500}
-@keyframes cp-turn{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.cp-login-panel i{animation:none}}
+.cp-login-panel>span{display:grid;place-items:center;margin-bottom:26px}.cp-login-panel img{width:190px;height:190px}
+.cp-login-panel strong{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.1}.cp-login-panel p{margin-top:8px;font-size:15px;font-weight:500}
 /* Black mode is true black, never navy */
 .dark body:not(:has(.jigsaw-shell)){
   & [class*="dark:bg-gray-9"]:not(button,a){background-color:var(--paper)}& [class*="dark:bg-gray-8"]:not(button,a){background-color:var(--soft)}& [class*="dark:border-gray-"]{border-color:var(--line)}
@@ -77,7 +75,6 @@ body:not(:has(.jigsaw-shell)) :is(.bg-violet-50,.bg-violet-100){background-color
 
 .cp-logo{display:inline-flex;align-items:center;gap:.42em;line-height:1;color:#000}.cp-logo svg{flex:none}.cp-logo strong{font-weight:700;letter-spacing:-.025em}.dark .cp-logo{color:#fff}
 .dark .jigsaw-auth{background:#000;color:#fff}
-.dark .cp-login-panel>span{background:#000}
 
 /* Professional scale: boxes, buttons and fields sized to match the writing */
 body:not(:has(.jigsaw-shell)){
@@ -89,6 +86,5 @@ body:not(:has(.jigsaw-shell)){
   & :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea,button[role=combobox]){border-radius:9px;font-weight:500}
   & :is([role=dialog],[role=alertdialog]){border-top-width:4px;border-radius:14px}
 }
-.cp-login-panel>span{width:150px;height:150px;margin-bottom:28px}.cp-login-panel img{width:92px}.cp-login-panel i{border-width:5px}.cp-login-panel i+i{inset:-14px;border-width:2px}
 
 .cp-menu-child{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;margin:1px 0;padding:7px 10px 7px 44px!important;font-size:13px!important;line-height:16px;font-weight:500;color:inherit}.cp-menu-child small,.cp-menu-soon{display:block;font-size:13px;line-height:14px;font-weight:400}

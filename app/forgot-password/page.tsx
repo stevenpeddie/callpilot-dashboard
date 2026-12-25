@@ -72,7 +72,7 @@ export default function ForgotPasswordPage() {
                         {/* LEFT: centered video card (hidden on mobile) */}
                         <div className="hidden lg:block order-2 lg:order-1">
                             <div className="cp-login-panel" aria-hidden="true">
-                                <span><i /><i /><img src="/callpilot-mark.png" alt="" /></span>
+                                <span><img src="/callpilot-mark.png" alt="" /></span>
                                 <strong>CallPilot</strong>
                                 <p>VoIP + Automation + ATS</p>
                             </div>
