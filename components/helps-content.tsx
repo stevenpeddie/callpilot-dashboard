@@ -87,7 +87,7 @@ const docSections: Section[] = [
   },
   {
     id: "step-3",
-    title: "Step 3 · Buy AI Number",
+    title: "Step 3 · Buy A Number",
     group: "setup",
     icon: Phone,
     blocks: [
@@ -95,13 +95,13 @@ const docSections: Section[] = [
         title: "Managing Active Phone Numbers",
         purpose: "This dashboard displays all provisioned phone numbers in your organization. You can see their active status, and release or provision numbers from here.",
         steps: [
-          "Navigate to 'Business Phone Numbers' in the sidebar menu.",
+          "Navigate to 'Business Telephone Numbers' under AI Call in the menu.",
           "Check the list to see the status of each active number.",
-          "Click the '+ Buy AI Number' button at the top-right to provision a new business line.",
+          "Click the '+ Buy A Number' button at the top-right to provision a new business line.",
           "To disconnect a number permanently, click the 'Release' button on its row."
         ],
         actions: [
-          { name: "+ Buy AI Number", description: "Launches the number search and selection wizard to purchase a new phone number." },
+          { name: "+ Buy A Number", description: "Launches the number search and selection wizard to purchase a new phone number." },
           { name: "Release", description: "Instantly terminates the selected phone number, removing it from your active lines." }
         ],
         screenshots: ["/help/Buy_AI_Number_1.png"]
@@ -113,10 +113,10 @@ const docSections: Section[] = [
           "Select the provisioned phone number you want to claim.",
           "Choose an existing payment card from the payment method dropdown list.",
           "If no card is saved, click '+ Add payment method' to add one.",
-          "Click 'Buy AI Number' to finalize your recurring order."
+          "Click 'Buy A Number' to finalize your recurring order."
         ],
         actions: [
-          { name: "Buy AI Number", description: "Performs verification and charges the monthly fee, activating the number on your account." },
+          { name: "Buy A Number", description: "Performs verification and charges the monthly fee, activating the number on your account." },
           { name: "+ Add payment method", description: "Opens a secure form to record a new credit or debit card." }
         ],
         screenshots: ["/help/Buy_AI_Number_2.png"]

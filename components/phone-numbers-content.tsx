@@ -649,7 +649,7 @@ export function PhoneNumbersContent() {
                                             <ArrowLeft className="w-4 h-4 mr-2" /> Cancel
                                         </Button>
                                         <Button type="submit" disabled={isLoading || !selectedPmForTopUp} className="cursor-pointer bg-black dark:bg-gray-100 text-white dark:text-gray-900 hover:bg-gray-900 dark:hover:bg-gray-200 font-bold px-6 py-2 rounded-xl flex items-center justify-center gap-2 transition-all duration-200 disabled:opacity-50">
-                                            {isLoading ? "Processing..." : "Buy AI Number"}
+                                            {isLoading ? "Processing..." : "Buy A Number"}
                                         </Button>
                                     </div>
                                 </form>
@@ -698,7 +698,7 @@ export function PhoneNumbersContent() {
             <div className="p-4 md:p-8 space-y-8">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-lg font-semibold text-foreground tracking-tight">Business Phone Numbers</h1>
+                        <h1 className="text-lg font-semibold text-foreground tracking-tight">Business Telephone Numbers</h1>
                         <p className="text-muted-foreground mt-2">Manage your purchased AI automated phone numbers</p>
                     </div>
                 </div>
@@ -708,7 +708,7 @@ export function PhoneNumbersContent() {
                         <ArrowLeft size={18} /> Back
                     </Button>
                     <Button variant="default" className="bg-black dark:bg-gray-100 text-white dark:text-gray-900 hover:bg-gray-900 dark:hover:bg-gray-200 font-semibold transition-all duration-200 gap-2 px-8" onClick={handleBuyNumber} disabled={isLoading}>
-                        <Plus size={18} /> Buy AI Number
+                        <Plus size={18} /> Buy A Number
                     </Button>
                 </div>
 

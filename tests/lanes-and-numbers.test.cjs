@@ -24,7 +24,8 @@ test('Sales opens Sales Lane and Tender Lane from the dashboard, Timesheets open
 });
 test('the left menu is short: Automations and Reference Checks open from the dashboard, and Availability is not in it', () => {
   const menu = read('components/sidebar.tsx'), start = menu.indexOf("label: 'AI Control Centre', href"), items = menu.slice(start, menu.indexOf('const settingsMenuItems'));
-  assert.deepEqual(Array.from(items.matchAll(/label: '([^']+)'(?!, isHeader)/g), (match) => match[1]), ['AI Control Centre', 'AI Jigsaw', 'AI Call', 'AI Call Builder', 'Business Numbers']);
+  assert.deepEqual(Array.from(items.matchAll(/label: '([^']+)'(?!, isHeader)/g), (match) => match[1]), ['AI Control Centre', 'AI Jigsaw', 'AI Call', 'AI Call Builder', 'Testing Screening', 'Business Telephone Numbers', 'AI Voices', 'Reports', 'Screening Results', 'Call Activity']);
+  assert.match(read('components/phone-numbers-content.tsx'), /Buy A Number/); // buying a number is inside Business Telephone Numbers
 });
 test('Settings is an icon at the top right, not a menu button', () => {
   assert.doesNotMatch(read('components/sidebar.tsx'), /<span>Settings<\/span>/);
@@ -108,9 +109,9 @@ test('the phone page has a Messages tab with a count of new messages', () => {
   const page = read('components/voip-dashboard-content.tsx');
   assert.match(page, /data-tab="messages"/); assert.match(page, /useNewMessages\(\)/);
 });
-test('everything for AI calls opens from the AI Call Agent dropdown', () => {
+test('the AI Call Agent dropdown shows the two screening calls and nothing else', () => {
   const { AI_CALL_PAGES, AUTOMATION_PAGES, CHATBOT_PAGES } = load('components/jigsaw/jigsaw-products.tsx');
-  assert.deepEqual(Array.from(AI_CALL_PAGES, (item) => item.name), ['Applicant Screening Call', 'Conversational Screening Call', 'AI Call Builder', 'AI Call Flow Options', 'Buy A Number', 'Business Phone Numbers', 'AI Voices', 'Testing Screening', 'Call Activity']);
+  assert.deepEqual(Array.from(AI_CALL_PAGES, (item) => item.name), ['Applicant Screening Call', 'Conversational Screening Call']);
   assert.deepEqual(Array.from(AUTOMATION_PAGES, (item) => [item.name, item.status]), [['Onboarding', 'Live'], ['Documents Request', 'Live'], ['Reference Checks', 'Coming Soon'], ['CV Formatter', 'Coming Soon']]);
   assert.equal(AI_CALL_PAGES[0].status, 'Live');
   assert.deepEqual(Array.from(CHATBOT_PAGES, (item) => [item.name, item.status]), [['Recruiter Chatbot', 'Coming Soon']]);

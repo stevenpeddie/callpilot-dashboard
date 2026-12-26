@@ -30,6 +30,7 @@ import {
   MessageSquare,
   HelpCircle,
   FlaskConical,
+  BarChart3,
 } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -96,7 +97,13 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
       { icon: Layers, label: 'AI Jigsaw', href: '/dashboard/ai-jigsaw', isBold: true },
       { icon: Phone, label: 'AI Call', isBold: true, children: [
         { label: 'AI Call Builder', href: '/dashboard/phone-call-flows' },
-        { label: 'Business Numbers', href: '/dashboard/phone-numbers' },
+        { label: 'Testing Screening', href: '/dashboard/testing-screening' },
+        { label: 'Business Telephone Numbers', href: '/dashboard/phone-numbers' },
+        { label: 'AI Voices', href: '/dashboard/voices' },
+      ] },
+      { icon: BarChart3, label: 'Reports', isBold: true, children: [
+        { label: 'Screening Results', href: '/dashboard/report' },
+        { label: 'Call Activity', href: '/dashboard/call-logs' },
       ] },
       // Kept short on purpose. Everything else opens from its box on the dashboard: Automations and Reference Checks from
       // Automation, Timesheet Lane from Timesheets, and Availability inside Sales Lane.
@@ -113,7 +120,10 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
   ];
 
   // A client sees the menu items for their products only. Headings without items are dropped.
-  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'AI Call Builder': ['ai-calls'], 'Business Numbers': ['ai-calls', 'voip'] };
+  const MENU_PLAN: Record<string, string[]> = { 'AI Control Centre': [], 'AI Jigsaw': ['*'], 'AI Call Builder': ['ai-calls'], 'Testing Screening': ['ai-calls'], 'Business Telephone Numbers': ['ai-calls', 'voip'], 'AI Voices': ['ai-calls'], 'Screening Results': ['ai-calls'], 'Call Activity': ['ai-calls'] };
+  // Pages opened from inside a menu page keep that menu line lit: buying a number, the flow options and one report.
+  const INSIDE: [RegExp, string][] = [[/^\/dashboard\/(phone-number-buy|number-list)/, '/dashboard/phone-numbers'], [/^\/dashboard\/(ai-call-flow-options|configure)/, '/dashboard/phone-call-flows'], [/^\/dashboard\/report\//, '/dashboard/report']];
+  const menuPath = INSIDE.find(([page]) => page.test(pathname))?.[1] || pathname;
   const allowed = (item: { label: string; href?: string; isHeader?: boolean }) => limited ? canOpenMenu(member, item) : !products || !!item.isHeader || (MENU_PLAN[item.label] || []).some((key) => key === '*' || products.includes(key));
   // A dropdown keeps only the pages this person can open, and goes when none are left.
   const planItems = menuItems.map((item) => item.children ? { ...item, children: item.children.filter((child) => child.href ? allowed(child) : (limited ? canOpenMenu(member, { href: '/dashboard/phone-call-flows' }) : allowed(child))) } : item).filter((item) => item.children ? item.children.length > 0 : allowed(item));
@@ -137,7 +147,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
 
       {/* Sidebar */}
       <aside
-        className={`cp-side fixed left-0 top-0 h-[90vh] md:h-screen w-full md:w-60 bg-white dark:bg-gray-950 border-r border-b md:border-b-0 border-gray-200 dark:border-gray-800 rounded-b-3xl md:rounded-none flex flex-col transition-transform duration-300 z-50 md:relative md:translate-x-0 md:z-auto ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+        className={`cp-side fixed left-0 top-0 h-[90vh] md:h-screen w-full md:w-[272px] bg-white dark:bg-gray-950 border-r border-b md:border-b-0 border-gray-200 dark:border-gray-800 rounded-b-3xl md:rounded-none flex flex-col transition-transform duration-300 z-50 md:relative md:translate-x-0 md:z-auto ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
           }`}
       >
         {/* Header - Logo area */}
@@ -168,7 +178,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
                 );
               }
               if (item.children) {
-                const inside = item.children.some((child) => pathname === child.href);
+                const inside = item.children.some((child) => menuPath === child.href);
                 const open = openGroups[item.label] ?? inside;
                 return (
                   <section key={index} className="cp-menu-group">
@@ -178,7 +188,7 @@ export function Sidebar({ isOpen, onClose, products }: SidebarProps) {
                       <ChevronDown aria-hidden="true" className={`!w-4 !h-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
                     </button>
                     {open && item.children.map((child) => child.href
-                      ? <Link key={child.label} href={child.href} aria-current={pathname === child.href ? 'page' : undefined} className={`cp-menu-child rounded-lg transition-colors ${pathname === child.href ? 'bg-gray-200 dark:bg-gray-800' : 'hover:bg-gray-100 dark:hover:bg-gray-800'}`}>{child.label}{child.soon && <small>Coming soon</small>}</Link>
+                      ? <Link key={child.label} href={child.href} aria-current={menuPath === child.href ? 'page' : undefined} className={`cp-menu-child rounded-lg transition-colors ${menuPath === child.href ? 'bg-gray-200 dark:bg-gray-800' : 'hover:bg-gray-100 dark:hover:bg-gray-800'}`}>{child.label}{child.soon && <small>Coming soon</small>}</Link>
                       : <span key={child.label} className="cp-menu-child">{child.label}<small>Coming soon</small></span>)}
                   </section>
                 );

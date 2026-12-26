@@ -488,7 +488,7 @@ export function PhoneNumberBuyForm() {
                 {/* Header */}
                 <div className="space-y-4">
                     <div>
-                        <h1 className="text-lg font-semibold text-gray-900 dark:text-gray-100 tracking-tight">Buy Phone Number</h1>
+                        <h1 className="text-lg font-semibold text-gray-900 dark:text-gray-100 tracking-tight">Buy A Number</h1>
                         <p className="text-gray-500 dark:text-gray-400 mt-2">Select country and payment method to purchase</p>
                     </div>
                 </div>
@@ -598,7 +598,7 @@ export function PhoneNumberBuyForm() {
                                         disabled={isLoading || !selectedPmForTopUp || !selectedCountry}
                                         className="cursor-pointer bg-black dark:bg-gray-100 text-white dark:text-gray-900 hover:bg-gray-900 dark:hover:bg-gray-200 font-bold px-6 py-2 rounded-xl flex items-center justify-center gap-2 transition-all duration-200 disabled:opacity-50"
                                     >
-                                        {isLoading ? "Processing..." : "Buy AI Number"}
+                                        {isLoading ? "Processing..." : "Buy A Number"}
                                     </Button>
                                 </div>
                             </form>

@@ -189,8 +189,8 @@ test('every box around CallPilot opens the same dropdown, and each line shows it
   assert.deepEqual(pairs(atsPages({ Ashby: false, Greenhouse: false, JobAdder: true, RecruitCRM: false })), [['JobAdder', 'Live'], ['Greenhouse', 'Connect'], ['Ashby', 'Connect'], ['RecruitCRM', 'Connect']]);
   assert.equal(pairs(atsPages({ Ashby: true, JobAdder: false }))[0][0], 'Ashby');
   assert.ok(pairs(atsPages(undefined)).every(item => item[1] === undefined)); // nothing is called Live before the server answers
-  assert.deepEqual(pairs(assistantPages({ openai: true, anthropic: false })), [['Claude', 'Connect'], ['ChatGPT', 'Live'], ['Grok', 'Coming Soon']]);
-  assert.deepEqual(pairs(messagePages(true)), [['WhatsApp', 'Live'], ['SMS', 'Live']]);
+  assert.deepEqual(pairs(assistantPages({ openai: true, anthropic: false })), [['Claude', 'Connect'], ['ChatGPT', 'Live'], ['Grok', 'Connect']]);
+  assert.deepEqual(pairs(messagePages(true)), [['WhatsApp', 'Live'], ['SMS', 'Coming Soon']]);
   assert.deepEqual(pairs(emailPages(true)), [['Microsoft', 'Live'], ['Google', 'Coming Soon']]);
   assert.deepEqual(pairs(voipPages(true)).map(item => item[0]), ['Phone', 'Calls', 'Voicemail']);
 });
@@ -234,7 +234,7 @@ test('the connected home shows each product and system once, and only calls conn
   const systems = html => [...boxes(html).matchAll(/aria-label="([^"]+): Live"/g)].map(match => decode(match[1]));
   const full = home(overview(keys.filter(key => key !== 'calendar').map(key => connection(key))));
   assert.deepEqual(systems(full), ['CRM / ATS', 'Timesheets', 'Financials', 'AI Assistant']);
-  assert.equal((boxes(full).match(/jigsaw-pill live/g) || []).length, 12); // four boxes, then Timesheet Portal, Xero, Applicant Screening Call, Onboarding, Documents Request, WhatsApp, SMS and Microsoft in their dropdowns
+  assert.equal((boxes(full).match(/jigsaw-pill live/g) || []).length, 11); // four boxes, then Timesheet Portal, Xero, Applicant Screening Call, Onboarding, Documents Request, WhatsApp and Microsoft in their dropdowns
   assert.match(boxes(full), /Checking Telnyx/); // VoIP says live only after Telnyx has answered
   assert.match(full, /jigsaw-map-hub/);
   const phone = home({ ...overview([connection('voip'), connection('xero')]), products: ['voip'] });

@@ -6,7 +6,7 @@ const ROOT = '/dashboard/ai-jigsaw';
 
 export const JIGSAW_SETUP_STEPS = [
   { title: 'Team Access', description: 'Add users. Each signs in with their email and a verification code.', href: '/dashboard/users', label: 'Manage users' },
-  { title: 'Business Phone Numbers', description: 'Connect your Telnyx number. Set extensions, voicemail, recording notice and routing.', href: '/dashboard/phone-numbers', label: 'Phone numbers' },
+  { title: 'Business Telephone Numbers', description: 'Connect your Telnyx number. Set extensions, voicemail, recording notice and routing.', href: '/dashboard/phone-numbers', label: 'Phone numbers' },
   { title: 'ATS/CRM', description: 'Authorise API access, then map statuses and skills.', href: `${ROOT}/ats`, label: 'Connect ATS' },
   { title: 'WhatsApp & SMS', description: 'Link your WhatsApp Business Account, load approved templates and set SMS fallback.', href: `${ROOT}/whatsapp`, label: 'WhatsApp settings' },
   { title: 'AI Providers', description: 'Connect OpenAI and Claude.', href: `${ROOT}/ai`, label: 'Connect AI' },
@@ -19,7 +19,7 @@ export const JIGSAW_SETUP_STEPS = [
 
 /** Setup navigation uses the existing integration screens; it never changes credentials or live mode. */
 // The plan key each step needs; steps without one apply to every client.
-const STEP_PLAN: Record<string, string> = { 'Business Phone Numbers': 'voip', 'ATS/CRM': 'ats', 'WhatsApp & SMS': 'whatsapp', 'AI Providers': 'ai', 'Microsoft 365': 'microsoft365', Timesheets: 'timesheets', Accounting: 'xero', Automations: 'automations', 'Test & Go Live': 'voip' };
+const STEP_PLAN: Record<string, string> = { 'Business Telephone Numbers': 'voip', 'ATS/CRM': 'ats', 'WhatsApp & SMS': 'whatsapp', 'AI Providers': 'ai', 'Microsoft 365': 'microsoft365', Timesheets: 'timesheets', Accounting: 'xero', Automations: 'automations', 'Test & Go Live': 'voip' };
 
 export function JigsawSetup() {
   const products = useProducts();

@@ -80,17 +80,10 @@ function DropPages({ pages, icon }: { pages: DropPage[]; icon: typeof Phone }) {
   return <div>{pages.map((item, index) => { const inside = <><SystemIcon name={item.name} icon={item.icon || icon} tint={MARK_TINTS[item.name] || LINE_TINTS[index % 4]} size={14} /><span className="jigsaw-drop-name">{item.name}</span>{item.status && <span className={`jigsaw-pill ${item.status === 'Live' ? 'live' : item.status === 'Connect' ? 'ready' : 'soon'}`}>{item.status}</span>}</>;
       return item.href ? <Link key={item.name} href={item.href}>{inside}<ChevronRight size={16} aria-hidden="true" /></Link> : <p key={item.name}>{inside}</p>; })}</div>;
 }
-/** Everything for AI calls, opened from the AI Call Agent box. Give the conversational call an href when its page exists. */
+/** The calls themselves, opened from the AI Call Agent box. Building, testing, numbers, voices and reports are in the menu. Give the conversational call an href when its page exists. */
 export const AI_CALL_PAGES: DropPage[] = [
   { name: 'Applicant Screening Call', status: 'Live', href: `${ROOT}/products/screening` },
   { name: 'Conversational Screening Call', status: 'Coming Soon' },
-  { name: 'AI Call Builder', href: '/dashboard/phone-call-flows' },
-  { name: 'AI Call Flow Options', href: '/dashboard/ai-call-flow-options' },
-  { name: 'Buy A Number', href: '/dashboard/phone-number-buy' },
-  { name: 'Business Phone Numbers', href: '/dashboard/phone-numbers' },
-  { name: 'AI Voices', href: '/dashboard/voices' },
-  { name: 'Testing Screening', href: '/dashboard/testing-screening' },
-  { name: 'Call Activity', href: '/dashboard/call-logs' },
 ];
 /** Everything opened from the Automation box. Give CV Formatter an href when its page exists. */
 export const AUTOMATION_PAGES: DropPage[] = [
@@ -124,7 +117,11 @@ export const voipPages = (live: boolean): DropPage[] => live ? [
   { name: 'Calls', icon: Clock3, href: `${ROOT}/workspace/calls` },
   { name: 'Voicemail', icon: Voicemail, href: `${ROOT}/workspace/voicemail` },
 ] : [{ name: 'Phone', status: 'Connect', href: productPath('voip') }];
-export const messagePages = (live: boolean): DropPage[] => ['WhatsApp', 'SMS'].map((name) => ({ name, status: live ? 'Live' : 'Connect', href: live ? `${ROOT}/workspace/messages` : productPath('messages') }));
+/** SMS is Coming Soon until Steven says it is live. */
+export const messagePages = (live: boolean): DropPage[] => [
+  { name: 'WhatsApp', status: live ? 'Live' : 'Connect', href: live ? `${ROOT}/workspace/messages` : productPath('messages') },
+  { name: 'SMS', status: 'Coming Soon' },
+];
 /** Google has no sign-in on the server yet. */
 export const emailPages = (live: boolean): DropPage[] => [
   { name: 'Microsoft', status: live ? 'Live' : 'Connect', href: live ? `${ROOT}/microsoft365` : productPath('email') },
@@ -154,12 +151,12 @@ export function FinancialsBox({ plan, business = '', live, ...rest }: DropProps 
   ]} {...rest} />;
 }
 
-/** AI Assistant: each one shows its own connection. Grok has no connection on the server yet. */
+/** AI Assistant: each one shows its own connection. Grok opens its connection form. */
 const ASSISTANTS = [['Claude', 'amber'], ['ChatGPT', 'mint'], ['Grok', 'red']];
 export const assistantPages = (joined: Joined): DropPage[] => [
   { name: 'Claude', status: joinedStatus(joined, 'anthropic'), href: `${ROOT}/ai` },
   { name: 'ChatGPT', status: joinedStatus(joined, 'openai'), href: `${ROOT}/ai` },
-  { name: 'Grok', status: 'Coming Soon' },
+  { name: 'Grok', status: 'Connect', href: `${productPath('automation')}/connect?system=Grok` },
 ];
 
 /** Six boxes. Each one opens full screen. */
