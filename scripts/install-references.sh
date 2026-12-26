@@ -4,7 +4,7 @@ set -uo pipefail
 export GIT_TERMINAL_PROMPT=0 GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="*"
 API_BASE=9e83db6fc5c1fc7e7f95a7fe8afd9b24b8b398f3
 API_TARGET=63fd9af6512d724d217bee6c09c72774469e683a
-WEB_TARGET=f8ffe834196c0617d8caefcaee0057d06c388420
+WEB_TARGET=7fb0dcbc513c9f3ca606c3b058f6091f30e137e1
 API="${API:-callpilot-api}"; WEBDIR="${WEBDIR:-/var/www/recruitment-direct-website}"; WEBSVC="${WEBSVC:-rd1-website}"
 API_URL="${API_URL:-http://127.0.0.1:8000}"; WEB_URL="${WEB_URL:-http://localhost:3000}"; KEEP="${KEEP:-/root/reference-before-$(date +%Y%m%d-%H%M%S)}"
 mkdir -p "$KEEP"; LOG="$KEEP/log"
