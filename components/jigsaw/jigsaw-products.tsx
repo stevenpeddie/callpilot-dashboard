@@ -177,7 +177,7 @@ export function JigsawProducts({ products = [] }: { products?: string[] }) {
 type SystemTile = { name: string; layer?: string; icon: typeof Phone; tint: string };
 const AI_TILES: SystemTile[] = [
   { name: 'AI Assistant', layer: 'ai', icon: Sparkles, tint: 'mint' },
-  { name: 'Any API', icon: Plug, tint: 'blue' },
+  { name: 'API', icon: Plug, tint: 'blue' },
 ];
 const SYSTEM_TILES: SystemTile[] = [
   { name: 'CRM / ATS', layer: 'ats', icon: Database, tint: 'blue' },
@@ -245,7 +245,7 @@ export function JigsawHome({ overview }: { overview: Overview }) {
     if (item.name === 'Financials') return <FinancialsBox key={item.name} plan={products} business={overview.organization?.uid} live={on('xero')} className={className} style={style} />;
     if (item.name === 'CRM / ATS') return <DropTile key={item.name} name={item.name} icon={item.icon} tint={item.tint} live={on('ats')} pages={atsPages(joined.ats)} className={className} style={style} />;
     if (item.name === 'AI Assistant') return <DropTile key={item.name} name={item.name} icon={item.icon} tint={item.tint} marks={ASSISTANTS} live={on('ai')} pages={assistantPages(joined.providers)} className={`jigsaw-drop-down jigsaw-tile-wide ${className}`} style={style} />;
-    return <DropTile key={item.name} name={item.name} icon={item.icon} tint={item.tint} live={extra.length > 0} pages={[...extra.map((name): DropPage => ({ name, status: 'Live' })), { name: 'Connect Any System', status: 'Coming Soon' }]} className={`jigsaw-drop-down jigsaw-tile-wide ${className}`} style={style} />; };
+    return <DropTile key={item.name} name={item.name} icon={item.icon} tint={item.tint} live={extra.length > 0} pages={[...extra.map((name): DropPage => ({ name, status: 'Live' })), { name: 'Connect to any API', status: 'Connect', href: `${productPath('automation')}/connect` }]} className={`jigsaw-drop-down jigsaw-tile-wide ${className}`} style={style} />; };
   return <div className="jigsaw-overview">
     <header className="jigsaw-heading"><h1>Your Dashboard</h1><div className="jigsaw-header-actions"><div className="jigsaw-view" role="group" aria-label="Dashboard view">{([['boxes', 'Boxes'], ['connected', 'Connected']] as const).map(([key, label]) => <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)}>{label}</button>)}</div><Link className="jigsaw-btn" href={`${ROOT}/activity`}>View activity</Link><Link className="jigsaw-btn jigsaw-btn-primary" href={`${ROOT}/workspace/calls`}>Open workspace</Link></div></header>
     {view === 'connected' && <div className="jigsaw-map" role="group" aria-label="Everything connected to CallPilot">
