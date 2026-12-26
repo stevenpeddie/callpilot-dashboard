@@ -175,7 +175,7 @@ test('Sales is on the dashboard in place of Social Media, and opens only the lan
   const home = products => renderToStaticMarkup(React.createElement(JigsawHome, { overview: { ...overview([connection('voip')]), products } }));
   const links = products => { const html = home(products), start = html.indexOf('<strong>Sales</strong>'); return Array.from(html.slice(start, html.indexOf('</details>', start)).matchAll(/href="\/dashboard\/ai-jigsaw\/([^"]+)"/g), match => match[1]); };
   assert.doesNotMatch(home(undefined), /Social Media/);
-  assert.deepEqual(links(undefined), ['sales-lane', 'availability', 'tender-lane']);
+  assert.deepEqual(links(undefined), ['sales-lane', 'tender-lane', 'availability']);
   assert.deepEqual(links(['voip', 'sales-lane']), ['sales-lane', 'availability']);
   assert.deepEqual(links(['voip']), []);
 });
@@ -191,7 +191,7 @@ test('every box around CallPilot opens the same dropdown, and each line shows it
   assert.ok(pairs(atsPages(undefined)).every(item => item[1] === undefined)); // nothing is called Live before the server answers
   assert.deepEqual(pairs(assistantPages({ openai: true, anthropic: false })), [['Claude', 'Connect'], ['ChatGPT', 'Live'], ['Grok', 'Connect']]);
   assert.deepEqual(pairs(messagePages(true)), [['WhatsApp', 'Live'], ['SMS', 'Coming Soon']]);
-  assert.deepEqual(pairs(emailPages(true)), [['Microsoft', 'Live'], ['Google', 'Coming Soon']]);
+  assert.deepEqual(pairs(emailPages(true)), [['Microsoft', 'Live'], ['Google', 'Connect']]);
   assert.deepEqual(pairs(voipPages(true)).map(item => item[0]), ['Phone', 'Calls', 'Voicemail']);
 });
 test('Financials opens Xero, marked Live only when connected, and Accounts Agent, Live only for the business it runs for', () => {
@@ -234,7 +234,7 @@ test('the connected home shows each product and system once, and only calls conn
   const systems = html => [...boxes(html).matchAll(/aria-label="([^"]+): Live"/g)].map(match => decode(match[1]));
   const full = home(overview(keys.filter(key => key !== 'calendar').map(key => connection(key))));
   assert.deepEqual(systems(full), ['CRM / ATS', 'Timesheets', 'Financials', 'AI Assistant']);
-  assert.equal((boxes(full).match(/jigsaw-pill live/g) || []).length, 11); // four boxes, then Timesheet Portal, Xero, Applicant Screening Call, Onboarding, Documents Request, WhatsApp and Microsoft in their dropdowns
+  assert.equal((boxes(full).match(/jigsaw-pill live/g) || []).length, 12); // four boxes, then Timesheet Portal, Xero, Applicant Screening Call, Onboarding, Documents Request, Reference Checks, WhatsApp and Microsoft in their dropdowns
   assert.match(boxes(full), /Checking Telnyx/); // VoIP says live only after Telnyx has answered
   assert.match(full, /jigsaw-map-hub/);
   const phone = home({ ...overview([connection('voip'), connection('xero')]), products: ['voip'] });

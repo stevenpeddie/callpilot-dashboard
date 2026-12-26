@@ -16,7 +16,7 @@ interface DeleteContactButtonProps {
   iconOnly?: boolean;
 }
 
-/** The API removes the local directory entry and, for the owner, their calls. */
+/** The API removes the local directory entry and, for the owner, them from every list. */
 export function DeleteContactButton({ contact, onDeleted, disabled = false, iconOnly = true }: DeleteContactButtonProps) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -57,7 +57,7 @@ export function DeleteContactButton({ contact, onDeleted, disabled = false, icon
       <AlertDialogHeader>
         <AlertDialogTitle className="break-words">Delete {contact.name}?</AlertDialogTitle>
         <AlertDialogDescription>
-          This removes the contact from CallPilot. When the owner deletes a contact, all their calls and voicemails go too. The connected ATS record stays unchanged, and future syncs will not restore this contact.
+          This removes the contact from CallPilot. When the owner deletes a contact, their calls, voicemails, messages, alerts and documents leave every list too. The connected ATS record stays unchanged, and future syncs will not restore this contact.
         </AlertDialogDescription>
       </AlertDialogHeader>
       {error && <p role="alert" className="text-sm text-destructive break-words">{error}</p>}

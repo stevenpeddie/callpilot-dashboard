@@ -89,7 +89,7 @@ export const AI_CALL_PAGES: DropPage[] = [
 export const AUTOMATION_PAGES: DropPage[] = [
   { name: 'Onboarding', status: 'Live', href: `${ROOT}/automations?open=Onboarding` },
   { name: 'Documents Request', status: 'Live', href: `${ROOT}/automations?open=Documents` },
-  { name: 'Reference Checks', status: 'Coming Soon', href: `${ROOT}/reference-checks` },
+  { name: 'Reference Checks', status: 'Live', href: `${ROOT}/reference-checks` },
   { name: 'CV Formatter', status: 'Coming Soon' },
 ];
 /** Every chatbot, opened from the Chatbot Agent box. Add each new one here. */
@@ -122,16 +122,15 @@ export const messagePages = (live: boolean): DropPage[] => [
   { name: 'WhatsApp', status: live ? 'Live' : 'Connect', href: live ? `${ROOT}/workspace/messages` : productPath('messages') },
   { name: 'SMS', status: 'Coming Soon' },
 ];
-/** Google has no sign-in on the server yet. */
 export const emailPages = (live: boolean): DropPage[] => [
   { name: 'Microsoft', status: live ? 'Live' : 'Connect', href: live ? `${ROOT}/microsoft365` : productPath('email') },
-  { name: 'Google', status: 'Coming Soon' },
+  { name: 'Google', status: 'Connect', href: `${productPath('email')}/connect?system=Gmail` },
 ];
 type DropProps = { plan?: string[]; className?: string; style?: CSSProperties };
 const inPlan = (plan: string[] | undefined, key: string) => !plan || plan.includes(key);
 /** Sales: marked Coming Soon. Its dropdown opens the pages this business already has. */
 export function SalesAgentsBox({ plan, ...rest }: DropProps) {
-  return <DropTile name="Sales" icon={TrendingUp} tint="amber" soon pages={[['sales-lane', 'Sales Lane'], ['availability', 'Availability Agent', 'sales-lane'], ['tender-lane', 'Tender Lane']].map(([page, name, key = page]) => ({ name, href: inPlan(plan, key) ? `${ROOT}/${page}` : undefined }))} {...rest} />;
+  return <DropTile name="Sales" icon={TrendingUp} tint="amber" soon pages={[['sales-lane', 'Sales Lane'], ['tender-lane', 'Tender Lane'], ['availability', 'Availability Agent', 'sales-lane']].map(([page, name, key = page]) => ({ name, href: inPlan(plan, key) ? `${ROOT}/${page}` : undefined }))} {...rest} />;
 }
 /** Timesheets: the connected Timesheet Portal, and Timesheet Lane while it is marked Coming Soon. */
 export function TimesheetsBox({ plan, live, ...rest }: DropProps & { live: boolean }) {
