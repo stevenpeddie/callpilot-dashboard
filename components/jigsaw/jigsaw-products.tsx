@@ -226,7 +226,7 @@ export function JigsawHome({ overview }: { overview: Overview }) {
   }, []);
   const callPages = AI_CALL_PAGES.map((page): DropPage =>
     conversationalScreening && page.name === 'Conversational Screening Call'
-      ? { ...page, href: '/dashboard/conversational-screening', status: 'Live' }
+      ? { ...page, href: '/dashboard/conversational-screening' } // opens for testing; stays Coming Soon until Steven says it is live
       : page,
   );
   const on = (key: string) => (!products || products.includes(key)) && overview.layers.some((layer) => layer.key === key && layer.enabled && layer.status === 'connected');

@@ -130,3 +130,9 @@ test('the phone page lets the owner delete a call or a number', () => {
   assert.match(read('components/delete-call.tsx'), /Delete Number/);
   assert.match(read('components/delete-call.tsx'), /Delete Contact/);
 });
+
+test('the conversational call is Coming Soon until it is released', () => {
+  const source = require('node:fs').readFileSync(require('node:path').join(__dirname, '../components/jigsaw/jigsaw-products.tsx'), 'utf8');
+  assert.match(source, /name: 'Conversational Screening Call', status: 'Coming Soon'/);
+  assert.doesNotMatch(source, /conversational-screening', status: 'Live'/);
+});
