@@ -137,3 +137,6 @@ test('the conversational call is Coming Soon until it is released', () => {
   assert.match(source, /name: 'Conversational Screening Call', status: 'Coming Soon'/);
   assert.doesNotMatch(source, /conversational-screening', status: 'Live'/);
 });
+test('no lane has an SMS button while SMS is Coming Soon', () => {
+  for (const lane of ['sales-lane', 'timesheet-lane', 'availability']) assert.doesNotMatch(read(`public/lanes/${lane}/index.html`), /href="sms:|by WhatsApp and SMS/, lane);
+});
